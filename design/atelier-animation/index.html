@@ -5,21 +5,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
-/* Layout: site column (pill, outlined title), a 16:9 diorama stage with a control deck, then the technical sheet as cards and tables.
-   Tokens come from lib/presentation/theme.dart (OupiColors) and minuitsoixante.fr. */
+/* Mise en page : colonne du site (pastille, titre contoure), scene panoramique au cadrage de la reference,
+   pupitre de commandes, puis fiche technique. Couleurs : lib/presentation/theme.dart + minuitsoixante.fr. */
 :root{
   --cream:#FDF8EF; --sage-soft:#ECEFDA; --ink:#3B2820; --muted:#86695A; --line:#EEDFCB;
   --apricot:#F59A4F; --apricot-ink:#B0531A; --apricot-soft:#FDE6CF; --sage:#BFC796; --sage-ink:#55622F; --leaf:#8BAA48;
-  --sky:#DCEEF8; --night:#26305A; --frame:#2E2630; --surface:#FFFFFF;
+  --sky:#DCEEF8; --frame:#2E2630; --surface:#FFFFFF;
   --oupi:#FCE3C8; --lala:#DCE8F6; --totu:#E8DFF6; --ibou:#E3EBD6;
   --display:"Fredoka","Baloo 2",ui-rounded,system-ui,sans-serif;
   --body:"Nunito",ui-rounded,system-ui,sans-serif;
   color-scheme:light;
 }
 [hidden]{display:none!important}
-html,body{background:var(--sage-soft);color:var(--ink)}
+html,body{background:var(--sage-soft);color:var(--ink);margin:0}
 body{font-family:var(--body);font-size:16px;line-height:1.5}
-.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px;display:flex;flex-direction:column;gap:22px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px;display:flex;flex-direction:column;gap:22px}
 .pill{display:inline-flex;align-items:center;gap:8px;border:2px dashed #B7B48C;border-radius:999px;padding:6px 14px;font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sage-ink);background:#F4F6E8;align-self:flex-start}
 .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--leaf)}
 .outlined{color:#fff;font-family:var(--display);font-weight:700;letter-spacing:.01em;
@@ -27,13 +27,14 @@ body{font-family:var(--body);font-size:16px;line-height:1.5}
 h1{font-size:clamp(36px,6vw,64px);line-height:1.05;margin:0;text-wrap:balance}
 h2{font-size:clamp(26px,3.6vw,38px);line-height:1.1;margin:18px 0 0;text-wrap:balance}
 h3{font-family:var(--display);font-weight:600;font-size:20px;margin:0}
-.lead{margin:0;color:var(--muted);font-size:clamp(16px,1.9vw,18px);max-width:68ch}
+.lead{margin:0;color:var(--muted);font-size:clamp(16px,1.9vw,18px);max-width:70ch}
 
-.stage{position:relative;width:100%;max-width:100%;aspect-ratio:16/9;border-radius:clamp(16px,3vw,34px);border:clamp(5px,1vw,11px) solid var(--frame);overflow:hidden;background:#BFE0F4;box-shadow:0 24px 44px -22px rgba(46,38,48,.55)}
+.stage{position:relative;width:100%;aspect-ratio:1600/681;border-radius:clamp(14px,3vw,34px);border:clamp(4px,1vw,11px) solid var(--frame);overflow:hidden;background:#8FC6EE;box-shadow:0 24px 44px -22px rgba(46,38,48,.55)}
 .stage svg{display:block;width:100%;height:100%}
-.bubble{position:absolute;transform:translate(-50%,-100%);max-width:min(46%,340px);background:var(--surface);color:var(--ink);font:700 clamp(12px,1.6vw,18px)/1.3 var(--body);padding:.55em .9em;border-radius:18px;border:3px solid var(--ink);box-shadow:0 4px 0 rgba(59,40,32,.18);pointer-events:none;text-align:center;opacity:0}
+.bubble{position:absolute;transform:translate(-50%,-100%);max-width:min(46%,340px);background:var(--surface);color:var(--ink);font:700 clamp(11px,1.5vw,17px)/1.3 var(--body);padding:.5em .85em;border-radius:18px;border:3px solid var(--ink);box-shadow:0 4px 0 rgba(59,40,32,.18);pointer-events:none;text-align:center;opacity:0}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-13px;width:18px;height:18px;background:var(--surface);border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
 .bubble b{display:block;font-family:var(--display);font-weight:600;font-size:.8em;letter-spacing:.04em}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font:700 18px var(--display);color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none}
 
 .deck{display:grid;grid-template-columns:1fr;gap:12px;background:var(--cream);border:2px solid var(--line);border-radius:24px;padding:14px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
@@ -51,23 +52,28 @@ h3{font-family:var(--display);font-weight:600;font-size:20px;margin:0}
 .toggle input{position:absolute;opacity:0;pointer-events:none}
 .toggle span{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;border:2px dashed var(--line);font-weight:800;font-size:13px;color:var(--muted)}
 .toggle input:checked+span{border-style:solid;border-color:var(--leaf);background:#EEF5E4;color:var(--sage-ink)}
+.range{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:var(--surface);font-weight:800;font-size:13px;color:var(--muted)}
+.range input{width:120px;accent-color:var(--apricot-ink)}
 .chip:focus-visible,.act:focus-visible,.toggle input:focus-visible+span{outline:3px solid var(--apricot-ink);outline-offset:3px}
 
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:18px}
 .card{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .card p{margin:0;color:var(--muted)}
+.card ul{margin:0;padding-left:20px;color:var(--muted)}
+.card li+li{margin-top:4px}
 .tree{font:600 14px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--cream);border-radius:14px;padding:12px 14px;margin:0;overflow-x:auto;white-space:pre;color:var(--ink)}
 .tree em{font-style:normal;color:var(--apricot-ink)}
-.chars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px}
+.chars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:16px}
 .cc{border-radius:24px;padding:12px}
 .cc .in{border:2px dashed rgba(59,40,32,.18);border-radius:16px;padding:12px 14px 16px;display:flex;flex-direction:column;gap:8px;height:100%}
-.cc img{width:100%;height:150px;object-fit:contain;object-position:center}
 .cc .eb{font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
 .cc .nm{font-size:28px;line-height:1.1;margin:0}
 .cc ul{margin:0;padding-left:18px;font-size:14px;color:var(--muted)}
-.sw{display:flex;flex-wrap:wrap;gap:6px}
-.sw span{display:inline-flex;align-items:center;gap:6px;font:700 12px/1 ui-monospace,Menlo,monospace;background:rgba(255,255,255,.7);border-radius:999px;padding:4px 8px 4px 4px}
-.sw i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(59,40,32,.2)}
+.cmp{position:relative;background:linear-gradient(#FFFFFF,#F4EFE6);border-radius:14px;aspect-ratio:1/1.05;overflow:hidden}
+.cmp svg{width:100%;height:100%;display:block}
+.cmp-ctl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--muted)}
+.cmp-ctl input{flex:1;accent-color:var(--apricot-ink)}
+.sheet{width:100%;border-radius:12px;background:rgba(255,255,255,.65)}
 .c-oupi{background:var(--oupi)}.c-oupi .eb{color:#C46F33}
 .c-lala{background:var(--lala)}.c-lala .eb{color:#4F7FB3}
 .c-totu{background:var(--totu)}.c-totu .eb{color:#8467BC}
@@ -78,74 +84,57 @@ th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vert
 th{font:600 13px/1.2 var(--display);letter-spacing:.03em;background:var(--cream)}
 tr:last-child td{border-bottom:0}
 td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.palette div{border-radius:14px;padding:44px 10px 8px;font:700 12px/1.3 var(--body);border:1px solid rgba(59,40,32,.12)}
-.palette code{font:600 12px ui-monospace,Menlo,monospace;display:block}
+.tag{display:inline-block;font:800 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 8px}
+.tag.ok{background:#EEF5E4;color:var(--sage-ink)}.tag.re{background:var(--apricot-soft);color:var(--apricot-ink)}
 </style>
 
 <div class="wrap">
   <header style="display:flex;flex-direction:column;gap:12px">
-    <span class="pill">Atelier d'animation · fiche technique</span>
+    <span class="pill">Atelier d'animation · marionnettes HD</span>
     <h1 class="outlined">Oupi et ses amis en mouvement</h1>
-    <p class="lead">Les quatre personnages sont dessinés en vecteur et articulés os par os : tête, yeux, paupières, bouche, torse, bras en deux segments, jambes en deux segments. Choisis un personnage, puis lance une action pour valider le style avant d'écrire l'histoire.</p>
+    <p class="lead">Les personnages et le parc sont ceux des images de référence, au pixel près : rien n'est redessiné. Chaque personnage est découpé en couches (tête, yeux, bouche, bras, jambes, pousse) que l'on articule comme une marionnette. Choisis un personnage, lance une action et compare avec la référence grâce au calque.</p>
   </header>
 
   <div class="stage" id="stage">
-    <svg id="svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Oupi, Lala, Totu et Papi Ibou dans le parc">
-      <defs id="defs">
-        <filter id="felt" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="n"/>
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
-          <feTurbulence type="fractalNoise" baseFrequency="1.1 1.6" numOctaves="2" seed="9" result="n2"/>
-          <feColorMatrix in="n2" type="matrix" values="0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .38  0 0 0 -1.1 .62" result="grain"/>
-          <feComposite in="grain" in2="d" operator="in" result="g"/>
-          <feBlend in="g" in2="d" mode="multiply"/>
-        </filter>
-        <filter id="blur3" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter>
-        <filter id="blur6" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
-        <filter id="blur12" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
-        <linearGradient id="leafG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A6D677"/><stop offset="1" stop-color="#5A973B"/></linearGradient>
-        <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FB6EC"/><stop offset=".55" stop-color="#BFE0F4"/><stop offset="1" stop-color="#F1F6E9"/></linearGradient>
-        <radialGradient id="sunG"><stop offset="0" stop-color="#FFFDF0" stop-opacity="1"/><stop offset=".3" stop-color="#FFF4C8" stop-opacity=".75"/><stop offset="1" stop-color="#FFF4C8" stop-opacity="0"/></radialGradient>
-        <linearGradient id="farG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D3E6B6"/><stop offset="1" stop-color="#BBD69A"/></linearGradient>
-        <linearGradient id="midG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B5D58C"/><stop offset="1" stop-color="#97C26C"/></linearGradient>
-        <linearGradient id="groundG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6CF77"/><stop offset=".5" stop-color="#93C163"/><stop offset="1" stop-color="#7EAF52"/></linearGradient>
-        <radialGradient id="crownG" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#D6DFA8"/><stop offset=".6" stop-color="#B2C182"/><stop offset="1" stop-color="#8E9F62"/></radialGradient>
-        <radialGradient id="cloudG" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#F6F8FB"/><stop offset="1" stop-color="#DCE5EF"/></radialGradient>
-        <linearGradient id="towerG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F7E3B8"/><stop offset="1" stop-color="#E2C48E"/></linearGradient>
-        <linearGradient id="slideG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE9EA"/><stop offset="1" stop-color="#EBC3C6"/></linearGradient>
+    <svg id="svg" viewBox="0 0 1600 681" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Lala, Oupi, Totu et Papi Ibou dans le parc">
+      <defs>
+        <radialGradient id="shadowG"><stop offset="0" stop-color="#2F4A1C" stop-opacity=".42"/><stop offset=".6" stop-color="#2F4A1C" stop-opacity=".18"/><stop offset="1" stop-color="#2F4A1C" stop-opacity="0"/></radialGradient>
+        <filter id="backLeg" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".8 0 0 0 0  0 .8 0 0 0  0 0 .82 0 0  0 0 0 1 0"/></filter>
       </defs>
-      <g id="L-sky"></g>
-      <g id="L-far"></g>
-      <g id="L-mid"></g>
-      <g id="L-stage"><g id="ground"></g><g id="chars"></g></g>
-      <g id="L-front"></g>
+      <g id="cam">
+        <g id="L-bg"><image href="park/bg.webp" x="0" y="0" width="1600" height="681"/></g>
+        <g id="L-clouds"></g>
+        <g id="L-world"><g id="shadows"></g><g id="chars"></g><g id="flies"></g></g>
+        <g id="L-front"></g>
+        <image id="refimg" href="ref/parc-reference.webp" x="0" y="0" width="1600" height="681" opacity="0" style="pointer-events:none"/>
+      </g>
     </svg>
-    <div class="bubble" id="bubble-oupi"></div><div class="bubble" id="bubble-lala"></div><div class="bubble" id="bubble-totu"></div><div class="bubble" id="bubble-ibou"></div>
+    <div class="bubble" id="bubble-lala"></div><div class="bubble" id="bubble-oupi"></div><div class="bubble" id="bubble-totu"></div><div class="bubble" id="bubble-ibou"></div>
+    <div class="loading" id="loading">Chargement des marionnettes…</div>
   </div>
 
   <div class="deck">
     <div class="row" role="group" aria-label="Personnage">
       <span class="row-label">Personnage</span>
       <button class="chip all" type="button" data-pick="all" aria-pressed="true">Toute la bande</button>
-      <button class="chip" type="button" data-pick="oupi" aria-pressed="false"><img src="ref/oupi-face.webp" alt="">Oupi</button>
       <button class="chip" type="button" data-pick="lala" aria-pressed="false"><img src="ref/lala-face.webp" alt="">Lala</button>
+      <button class="chip" type="button" data-pick="oupi" aria-pressed="false"><img src="ref/oupi-face.webp" alt="">Oupi</button>
       <button class="chip" type="button" data-pick="totu" aria-pressed="false"><img src="ref/totu-face.webp" alt="">Totu</button>
       <button class="chip" type="button" data-pick="ibou" aria-pressed="false"><img src="ref/ibou-face.webp" alt="">Papi Ibou</button>
     </div>
     <div class="row" role="group" aria-label="Actions">
       <span class="row-label">Action</span>
-      <button class="act walk" type="button" data-act="walk"><svg viewBox="0 0 24 24"><path d="M13 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM9 8l-3 3 2 1 2-2v4l-2 6h2l2-5 2 5h2l-2-6V9l3 2 1-2-4-3z" fill="currentColor"/></svg>Marcher</button>
-      <button class="act jump" type="button" data-act="jump"><svg viewBox="0 0 24 24"><path d="M12 3l5 6h-3v5h-4V9H7zM5 19h14v2H5z" fill="currentColor"/></svg>Sauter</button>
-      <button class="act talk" type="button" data-act="talk"><svg viewBox="0 0 24 24"><path d="M4 4h16v11H9l-5 4z" fill="currentColor"/></svg>Parler</button>
-      <button class="act surprise" type="button" data-act="surprise"><svg viewBox="0 0 24 24"><path d="M11 3h2v12h-2zM11 18h2v3h-2z" fill="currentColor"/></svg>Être surpris</button>
+      <button class="act walk" type="button" data-act="walk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM9 8l-3 3 2 1 2-2v4l-2 6h2l2-5 2 5h2l-2-6V9l3 2 1-2-4-3z" fill="currentColor"/></svg>Marcher</button>
+      <button class="act jump" type="button" data-act="jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5 6h-3v5h-4V9H7zM5 19h14v2H5z" fill="currentColor"/></svg>Sauter</button>
+      <button class="act talk" type="button" data-act="talk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v11H9l-5 4z" fill="currentColor"/></svg>Parler</button>
+      <button class="act surprise" type="button" data-act="surprise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v12h-2zM11 18h2v3h-2z" fill="currentColor"/></svg>Être surpris</button>
     </div>
-    <div class="row" role="group" aria-label="Options">
+    <div class="row" role="group" aria-label="Réglages">
       <span class="row-label">Réglages</span>
       <label class="toggle"><input type="checkbox" id="optSlow"><span>Ralenti ×0,3</span></label>
       <label class="toggle"><input type="checkbox" id="optCam" checked><span>Caméra lente</span></label>
-      <label class="toggle"><input type="checkbox" id="optFelt" checked><span>Texture feutrine</span></label>
       <label class="toggle"><input type="checkbox" id="optVoice" checked><span>Voix</span></label>
+      <label class="range">Calque référence <input type="range" id="optRef" min="0" max="100" value="0" aria-label="Opacité du calque de référence"></label>
     </div>
   </div>
 
@@ -153,493 +142,289 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 
   <div class="grid2">
     <section class="card">
-      <h3>Squelette commun</h3>
-      <p>Chaque os est un groupe SVG avec son point de pivot. Les animations écrivent deux couches : l'idle (respiration, clignements) et l'action en cours. Elles s'additionnent, donc un personnage continue de respirer pendant qu'il parle.</p>
-<pre class="tree">racine        <em>(x, y, échelle)</em>
-├─ ombre au sol
-└─ corps      <em>pivot aux pieds · squash &amp; stretch</em>
-   ├─ cuisse G/D  <em>pivot hanche</em>
-   │  └─ mollet   <em>pivot genou</em> → pied
-   ├─ torse       <em>pivot bassin · respiration</em>
-   ├─ bras G/D    <em>pivot épaule</em>
-   │  └─ avant-bras <em>pivot coude</em> → patte
-   └─ tête        <em>pivot cou</em>
-      ├─ oreilles G/D <em>pivot à la base</em>
-      ├─ visage   <em>glisse pour tourner la tête</em>
-      │  ├─ œil G/D → pupille, paupière
-      │  ├─ sourcils, nez, joues
-      │  └─ bouche <em>5 formes : repos, A, É, O, M</em>
-      └─ pousse   <em>pivot à la tige</em></pre>
+      <h3>Comment la fidélité est verrouillée</h3>
+      <ul>
+        <li><strong>Personnages :</strong> les pixels viennent des fiches 4 vues. Face pour jouer, profils pour marcher. Aucune couleur n'est retouchée, aucune vue n'est retournée en miroir.</li>
+        <li><strong>Décor :</strong> c'est l'image du parc. Les personnages d'origine en ont été retirés et les zones comblées ; nuages, papillons et collines du premier plan sont détachés pour la profondeur.</li>
+        <li><strong>Taille et place :</strong> chaque personnage reprend la taille et la place qu'il a dans l'image du parc. Le curseur « Calque référence » superpose l'image d'origine pour vérifier.</li>
+        <li><strong>Contrôle :</strong> sous chaque fiche, la marionnette au repos est superposée à la fiche ; le curseur fait passer de l'une à l'autre.</li>
+      </ul>
     </section>
     <section class="card">
-      <h3>Principes appliqués</h3>
-      <p><strong>Squash &amp; stretch.</strong> Le corps s'écrase avant un saut (−20 %), s'étire au décollage (+20 %) et s'écrase à l'atterrissage, à volume constant : la largeur compense la hauteur.</p>
-      <p><strong>Anticipation.</strong> Chaque action commence par un petit mouvement contraire : se tasser avant de sauter, se pencher en arrière avant de marcher, se baisser avant la surprise.</p>
-      <p><strong>Follow-through.</strong> Les oreilles, la pousse et les bras finissent leur mouvement après le corps, avec un léger rebond.</p>
-      <p><strong>Idle.</strong> Respiration de 1,7 s, tête qui oscille, pousse qui se balance, clignement toutes les 2 à 5,5 s, regard qui bouge de temps en temps.</p>
-      <p><strong>Profondeur.</strong> Cinq plans de parallaxe (ciel, collines, parc, scène, premier plan flou) suivent une caméra qui zoome et glisse lentement.</p>
+      <h3>Squelette d'une marionnette</h3>
+<pre class="tree">racine        <em>(position, échelle, vue)</em>
+├─ ombre au sol
+└─ corps      <em>pivot aux pieds · squash &amp; stretch</em>
+   ├─ jambes G/D <em>pivot hanche</em>  (profil : 1 jambe + son double)
+   ├─ torse + culotte
+   ├─ tête       <em>pivot cou</em>
+   │  ├─ pousse  <em>pivot tige</em>
+   │  ├─ yeux G/D → paupière <em>(fourrure voisine)</em>
+   │  ├─ sourcils G/D
+   │  └─ bouche  <em>la vraie bouche, étirée : M, É, O, A</em>
+   └─ bras G/D   <em>pivot épaule</em>  (Ibou : bec + pattes)</pre>
     </section>
-  </div>
-
-  <div class="chars">
-    <article class="cc c-oupi"><div class="in"><img src="ref/oupi-sheet.webp" alt="Fiche de référence d'Oupi, quatre vues"><span class="eb">Bébé koala · héros</span><h3 class="nm outlined">Oupi</h3>
-      <div class="sw"><span><i style="background:#F59A4F"></i>#F59A4F</span><span><i style="background:#FBD9B2"></i>#FBD9B2</span><span><i style="background:#ADBD88"></i>#ADBD88</span><span><i style="background:#2E6FB8"></i>#2E6FB8</span><span><i style="background:#5B3A2E"></i>#5B3A2E</span></div>
-      <ul><li>Tête : 47 % de la hauteur, oreilles rondes sur pivot.</li><li>Cœur clair sur le front, nez brun brillant.</li><li>Culotte bouffante sauge à volants.</li></ul></div></article>
-    <article class="cc c-lala"><div class="in"><img src="ref/lala-sheet.webp" alt="Fiche de référence de Lala, quatre vues"><span class="eb">Petite lapine</span><h3 class="nm outlined">Lala</h3>
-      <div class="sw"><span><i style="background:#F8E8D8"></i>#F8E8D8</span><span><i style="background:#F2A99B"></i>#F2A99B</span><span><i style="background:#9DBFE6"></i>#9DBFE6</span><span><i style="background:#7A4A22"></i>#7A4A22</span></div>
-      <ul><li>Oreilles tombantes à pivot haut : elles traînent et rebondissent.</li><li>Petit nez rose, yeux bruns.</li><li>Culotte bleu ciel à volants.</li></ul></div></article>
-    <article class="cc c-totu"><div class="in"><img src="ref/totu-sheet.webp" alt="Fiche de référence de Totu, quatre vues"><span class="eb">Bébé tortue · lent</span><h3 class="nm outlined">Totu</h3>
-      <div class="sw"><span><i style="background:#A5C477"></i>#A5C477</span><span><i style="background:#86A85A"></i>#86A85A</span><span><i style="background:#F1E4BC"></i>#F1E4BC</span><span><i style="background:#8A5A33"></i>#8A5A33</span><span><i style="background:#B39AD9"></i>#B39AD9</span></div>
-      <ul><li>Grosse tête ronde tachetée, yeux ambrés.</li><li>Carapace visible sur les côtés, plastron crème.</li><li>Timings × 1,4 : il fait tout plus lentement.</li></ul></div></article>
-    <article class="cc c-ibou"><div class="in"><img src="ref/ibou-sheet.webp" alt="Fiche de référence de Papi Ibou, quatre vues"><span class="eb">Le hibou du parc</span><h3 class="nm outlined">Papi Ibou</h3>
-      <div class="sw"><span><i style="background:#A97C57"></i>#A97C57</span><span><i style="background:#F6ECDD"></i>#F6ECDD</span><span><i style="background:#97AB74"></i>#97AB74</span><span><i style="background:#D3A65A"></i>#D3A65A</span><span><i style="background:#F2B451"></i>#F2B451</span></div>
-      <ul><li>Ailes en deux segments à la place des bras.</li><li>Bec articulé : la mâchoire du bas s'ouvre pour parler.</li><li>Lunettes dorées, cape sauge à bouton.</li></ul></div></article>
   </div>
 
   <div class="tbl">
     <table>
-      <thead><tr><th>Action</th><th>Durée</th><th>Étapes</th><th>Courbes</th></tr></thead>
+      <thead><tr><th>Élément</th><th>Origine</th><th>Détail</th></tr></thead>
       <tbody>
-        <tr><td><strong>Marcher</strong></td><td class="num">1,6 s</td><td>Anticipation (penché en arrière) → 4 pas : jambe levée, bras opposé, rebond du corps, tête et visage tournés dans le sens de la marche → arrêt avec dépassement</td><td>sine.out, linéaire pour le cycle, back.out(2)</td></tr>
-        <tr><td><strong>Sauter</strong></td><td class="num">1,5 s</td><td>Tassement 0,22 s (−20 %) → étirement +20 % et décollage de 170 px, bras en l'air, jambes repliées → chute étirée → écrasement à l'atterrissage → retour élastique</td><td>power2.out / power2.in, elastic.out(1, 0,4)</td></tr>
-        <tr><td><strong>Parler</strong></td><td class="num">voix</td><td>Bulle, sourcils levés, hochements de tête, geste du bras. La bouche suit le volume de la voix ElevenLabs (M, É, O, A), ou des syllabes si le son est coupé</td><td>sine.inOut, changements de bouche toutes les 70 ms</td></tr>
-        <tr><td><strong>Être surpris</strong></td><td class="num">1,6 s</td><td>Petit tassement et yeux plissés → bond de 45 px, yeux agrandis de 30 %, pupilles rétrécies, sourcils hauts, bouche en O, bras écartés, oreilles dressées → tremblement → retour</td><td>back.out(3), elastic.out pour les yeux</td></tr>
+        <tr><td>Fourrure, couleurs, lumière des personnages</td><td><span class="tag ok">Référence</span></td><td>Pixels des fiches 4 vues, découpés sans retouche</td></tr>
+        <tr><td>Bouche qui parle</td><td><span class="tag ok">Référence</span></td><td>La bouche d'origine, étirée ou écrasée verticalement selon le son</td></tr>
+        <tr><td>Paupières</td><td><span class="tag re">Retouche</span></td><td>Fourrure du visage reconstituée à partir des pixels voisins + trait de cils</td></tr>
+        <tr><td>Visage sous les yeux, la bouche, les sourcils</td><td><span class="tag re">Retouche</span></td><td>Comblé avec la couleur et le grain de la fourrure voisine (visible seulement quand la bouche se ferme)</td></tr>
+        <tr><td>Bras baissés</td><td><span class="tag re">Pose</span></td><td>Les fiches sont en T ; les bras tournent à l'épaule pour la pose de repos</td></tr>
+        <tr><td>Parc</td><td><span class="tag ok">Référence</span></td><td>Image du parc ; zones des personnages d'origine comblées (visibles quand ils se déplacent)</td></tr>
       </tbody>
     </table>
   </div>
 
-  <section class="card">
-    <h3>Charte</h3>
-    <p>Couleurs et typographies reprises de l'appli (<code>lib/presentation/theme.dart</code>) et de minuitsoixante.fr. Titres en Fredoka blanc contouré d'encre, textes en Nunito.</p>
-    <div class="palette">
-      <div style="background:#FDF8EF">Crème<code>#FDF8EF</code></div>
-      <div style="background:#ECEFDA">Sauge douce<code>#ECEFDA</code></div>
-      <div style="background:#3B2820;color:#FDF8EF">Encre<code>#3B2820</code></div>
-      <div style="background:#F59A4F">Abricot<code>#F59A4F</code></div>
-      <div style="background:#BFC796">Sauge<code>#BFC796</code></div>
-      <div style="background:#8BAA48">Feuille<code>#8BAA48</code></div>
-      <div style="background:#DCEEF8">Ciel<code>#DCEEF8</code></div>
-      <div style="background:#D4E3AE">Prairie<code>#D4E3AE</code></div>
-      <div style="background:#26305A;color:#F4EFE6">Nuit<code>#26305A</code></div>
-    </div>
-  </section>
+  <div class="chars" id="cards"></div>
+
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Action</th><th>Durée</th><th>Étapes</th><th>Principes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Marcher</strong></td><td class="num">≈ 4 s</td><td>Se tasse, pivote vers la vue de profil, 4 pas (jambe et son double en alternance, rebond, tête qui suit), demi-tour, 4 pas de retour, se remet de face</td><td>Anticipation, rebond, follow-through de la tête et de la pousse</td></tr>
+        <tr><td><strong>Sauter</strong></td><td class="num">1,4 s</td><td>Tassement (−14 %) → étirement (+14 %) et décollage, bras en l'air → chute → écrasement à l'atterrissage → retour élastique</td><td>Squash &amp; stretch à volume constant, ombre qui rétrécit</td></tr>
+        <tr><td><strong>Parler</strong></td><td class="num">voix</td><td>Bulle, sourcils levés, hochements, geste du bras ; la bouche suit le volume de la voix ElevenLabs (M, É, O, A)</td><td>Synchro labiale, mouvements secondaires</td></tr>
+        <tr><td><strong>Être surpris</strong></td><td class="num">1,6 s</td><td>Petit tassement, yeux plissés → bond, yeux agrandis, sourcils hauts, bouche en O, bras écartés → tremblement → retour</td><td>Anticipation, exagération, dépassement</td></tr>
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <script src="vendor/gsap.min.js"></script>
 <script>
 (function(){
-const NS='http://www.w3.org/2000/svg';
+const RIG={"oupi":{"front":{"w":531,"h":702,"parts":[{"n":"sprout","f":"oupi-f-sprout.webp","x":208,"y":0,"w":156,"h":147,"px":265.0,"py":139.0,"z":1},{"n":"legL","f":"oupi-f-legL.webp","x":139,"y":569,"w":130,"h":133,"px":210.0,"py":596.0,"z":2},{"n":"legR","f":"oupi-f-legR.webp","x":267,"y":569,"w":134,"h":133,"px":328.0,"py":596.0,"z":2},{"n":"body","f":"oupi-f-body.webp","x":132,"y":386,"w":273,"h":241,"px":265.0,"py":598.0,"z":3},{"n":"head","f":"oupi-f-head.webp","x":0,"y":0,"w":531,"h":403,"px":265.0,"py":400.0,"z":4},{"n":"eyeL","f":"oupi-f-eyeL.webp","x":138,"y":238,"w":95,"h":101,"px":185.0,"py":288.0,"z":5},{"n":"eyeR","f":"oupi-f-eyeR.webp","x":304,"y":236,"w":97,"h":101,"px":352.0,"py":286.0,"z":5},{"n":"mouth","f":"oupi-f-mouth.webp","x":226,"y":316,"w":92,"h":67,"px":271.0,"py":320.0,"z":5.2},{"n":"lidL","f":"oupi-f-lidL.webp","x":138,"y":238,"w":95,"h":101,"px":185.0,"py":241.0,"z":5.5},{"n":"lidR","f":"oupi-f-lidR.webp","x":304,"y":236,"w":97,"h":101,"px":352.0,"py":239.0,"z":5.5},{"n":"browL","f":"oupi-f-browL.webp","x":163,"y":200,"w":38,"h":23,"px":193.0,"py":212.0,"z":5.6},{"n":"browR","f":"oupi-f-browR.webp","x":337,"y":200,"w":39,"h":25,"px":357.0,"py":211.0,"z":5.6},{"n":"armL","f":"oupi-f-armL.webp","x":55,"y":394,"w":150,"h":78,"px":168.0,"py":437.0,"z":6},{"n":"armR","f":"oupi-f-armR.webp","x":329,"y":394,"w":152,"h":79,"px":365.0,"py":437.0,"z":6}]},"p1":{"w":255,"h":660,"parts":[{"n":"leg","f":"oupi-p1-leg.webp","x":81,"y":549,"w":113,"h":111,"px":140.0,"py":572.0,"z":2},{"n":"body","f":"oupi-p1-body.webp","x":26,"y":353,"w":229,"h":239,"px":127.5,"py":600.0,"z":3},{"n":"head","f":"oupi-p1-head.webp","x":0,"y":0,"w":249,"h":372,"px":123.0,"py":372.0,"z":4}]},"p3":{"w":263,"h":670,"parts":[{"n":"leg","f":"oupi-p3-leg.webp","x":65,"y":549,"w":130,"h":121,"px":134.0,"py":572.0,"z":2},{"n":"body","f":"oupi-p3-body.webp","x":7,"y":353,"w":221,"h":226,"px":131.5,"py":610.0,"z":3},{"n":"head","f":"oupi-p3-head.webp","x":0,"y":0,"w":263,"h":372,"px":128.5,"py":372.0,"z":4}]}},"lala":{"front":{"w":502,"h":684,"parts":[{"n":"sprout","f":"lala-f-sprout.webp","x":173,"y":0,"w":163,"h":124,"px":256.0,"py":116.0,"z":1},{"n":"legL","f":"lala-f-legL.webp","x":144,"y":574,"w":110,"h":110,"px":195.0,"py":600.0,"z":2},{"n":"legR","f":"lala-f-legR.webp","x":252,"y":574,"w":121,"h":110,"px":312.0,"py":600.0,"z":2},{"n":"body","f":"lala-f-body.webp","x":47,"y":381,"w":341,"h":228,"px":255.0,"py":603.0,"z":3},{"n":"head","f":"lala-f-head.webp","x":0,"y":10,"w":502,"h":388,"px":255.0,"py":395.0,"z":4},{"n":"eyeL","f":"lala-f-eyeL.webp","x":130,"y":222,"w":97,"h":110,"px":178.0,"py":270.0,"z":5},{"n":"eyeR","f":"lala-f-eyeR.webp","x":292,"y":220,"w":97,"h":98,"px":340.0,"py":268.0,"z":5},{"n":"mouth","f":"lala-f-mouth.webp","x":225,"y":301,"w":68,"h":58,"px":259.0,"py":305.0,"z":5.2},{"n":"lidL","f":"lala-f-lidL.webp","x":130,"y":222,"w":97,"h":97,"px":178.0,"py":225.0,"z":5.5},{"n":"lidR","f":"lala-f-lidR.webp","x":292,"y":220,"w":97,"h":97,"px":340.0,"py":223.0,"z":5.5},{"n":"browL","f":"lala-f-browL.webp","x":156,"y":179,"w":39,"h":24,"px":175.0,"py":189.0,"z":5.6},{"n":"browR","f":"lala-f-browR.webp","x":322,"y":180,"w":40,"h":24,"px":345.0,"py":189.0,"z":5.6},{"n":"armL","f":"lala-f-armL.webp","x":51,"y":389,"w":149,"h":69,"px":166.0,"py":425.0,"z":6},{"n":"armR","f":"lala-f-armR.webp","x":306,"y":388,"w":161,"h":79,"px":339.0,"py":425.0,"z":6}]},"p1":{"w":269,"h":672,"parts":[{"n":"leg","f":"lala-p1-leg.webp","x":87,"y":569,"w":111,"h":103,"px":144.0,"py":592.0,"z":2},{"n":"body","f":"lala-p1-body.webp","x":34,"y":367,"w":235,"h":234,"px":134.5,"py":612.0,"z":3},{"n":"head","f":"lala-p1-head.webp","x":0,"y":0,"w":265,"h":386,"px":132.0,"py":386.0,"z":4}]},"p3":{"w":263,"h":673,"parts":[{"n":"leg","f":"lala-p3-leg.webp","x":86,"y":569,"w":113,"h":104,"px":138.0,"py":592.0,"z":2},{"n":"body","f":"lala-p3-body.webp","x":1,"y":367,"w":229,"h":233,"px":131.5,"py":613.0,"z":3},{"n":"head","f":"lala-p3-head.webp","x":0,"y":0,"w":263,"h":386,"px":119.52884615384616,"py":386.0,"z":4}]}},"totu":{"front":{"w":402,"h":741,"parts":[{"n":"sprout","f":"totu-f-sprout.webp","x":114,"y":0,"w":150,"h":112,"px":188.0,"py":104.0,"z":1},{"n":"legL","f":"totu-f-legL.webp","x":74,"y":643,"w":127,"h":97,"px":130.0,"py":668.0,"z":2},{"n":"legR","f":"totu-f-legR.webp","x":199,"y":643,"w":131,"h":98,"px":272.0,"py":668.0,"z":2},{"n":"body","f":"totu-f-body.webp","x":55,"y":416,"w":292,"h":257,"px":200.0,"py":672.0,"z":3},{"n":"head","f":"totu-f-head.webp","x":4,"y":108,"w":393,"h":325,"px":200.0,"py":430.0,"z":4},{"n":"eyeL","f":"totu-f-eyeL.webp","x":34,"y":234,"w":119,"h":142,"px":93.0,"py":300.0,"z":5},{"n":"eyeR","f":"totu-f-eyeR.webp","x":247,"y":230,"w":119,"h":144,"px":306.0,"py":300.0,"z":5},{"n":"mouth","f":"totu-f-mouth.webp","x":159,"y":339,"w":86,"h":56,"px":203.0,"py":343.0,"z":5.2},{"n":"lidL","f":"totu-f-lidL.webp","x":34,"y":238,"w":119,"h":125,"px":93.0,"py":241.0,"z":5.5},{"n":"lidR","f":"totu-f-lidR.webp","x":247,"y":238,"w":119,"h":125,"px":306.0,"py":241.0,"z":5.5},{"n":"browL","f":"totu-f-browL.webp","x":64,"y":180,"w":41,"h":28,"px":85.0,"py":193.0,"z":5.6},{"n":"browR","f":"totu-f-browR.webp","x":293,"y":179,"w":43,"h":27,"px":315.0,"py":191.0,"z":5.6},{"n":"armL","f":"totu-f-armL.webp","x":0,"y":443,"w":121,"h":101,"px":82.0,"py":478.0,"z":6},{"n":"armR","f":"totu-f-armR.webp","x":283,"y":443,"w":119,"h":105,"px":321.0,"py":478.0,"z":6}]},"p1":{"w":315,"h":733,"parts":[{"n":"leg","f":"totu-p1-leg.webp","x":115,"y":616,"w":122,"h":117,"px":177.0,"py":639.0,"z":2},{"n":"body","f":"totu-p1-body.webp","x":41,"y":393,"w":269,"h":268,"px":157.5,"py":673.0,"z":3},{"n":"head","f":"totu-p1-head.webp","x":0,"y":0,"w":315,"h":412,"px":151.0,"py":412.0,"z":4}]},"p3":{"w":315,"h":737,"parts":[{"n":"leg","f":"totu-p3-leg.webp","x":88,"y":616,"w":124,"h":121,"px":149.0,"py":639.0,"z":2},{"n":"body","f":"totu-p3-body.webp","x":14,"y":393,"w":260,"h":271,"px":157.5,"py":677.0,"z":3},{"n":"head","f":"totu-p3-head.webp","x":0,"y":0,"w":315,"h":412,"px":155.5,"py":412.0,"z":4}]}},"ibou":{"front":{"w":448,"h":719,"parts":[{"n":"sprout","f":"ibou-f-sprout.webp","x":155,"y":0,"w":141,"h":101,"px":224.0,"py":93.0,"z":1},{"n":"body","f":"ibou-f-body.webp","x":0,"y":361,"w":448,"h":303,"px":225.0,"py":679.0,"z":3},{"n":"head","f":"ibou-f-head.webp","x":9,"y":2,"w":424,"h":376,"px":225.0,"py":372.0,"z":4},{"n":"eyeL","f":"ibou-f-eyeL.webp","x":101,"y":222,"w":99,"h":93,"px":150.0,"py":268.0,"z":5},{"n":"eyeR","f":"ibou-f-eyeR.webp","x":251,"y":222,"w":99,"h":93,"px":300.0,"py":268.0,"z":5},{"n":"beakBot","f":"ibou-f-beakBot.webp","x":202,"y":308,"w":57,"h":32,"px":230.0,"py":312.0,"z":5.2},{"n":"beakTop","f":"ibou-f-beakTop.webp","x":201,"y":261,"w":59,"h":55,"px":230.0,"py":312.0,"z":5.3},{"n":"lidL","f":"ibou-f-lidL.webp","x":100,"y":221,"w":101,"h":95,"px":150.0,"py":224.0,"z":5.5},{"n":"lidR","f":"ibou-f-lidR.webp","x":250,"y":221,"w":101,"h":95,"px":300.0,"py":224.0,"z":5.5},{"n":"footL","f":"ibou-f-footL.webp","x":94,"y":648,"w":129,"h":71,"px":160.0,"py":662.0,"z":7},{"n":"footR","f":"ibou-f-footR.webp","x":221,"y":648,"w":132,"h":71,"px":288.0,"py":662.0,"z":7}]},"p1":{"w":299,"h":714,"parts":[{"n":"body","f":"ibou-p1-body.webp","x":14,"y":357,"w":285,"h":313,"px":149.5,"py":654.0,"z":3},{"n":"head","f":"ibou-p1-head.webp","x":0,"y":0,"w":293,"h":376,"px":146.5,"py":376.0,"z":4},{"n":"leg","f":"ibou-p1-leg.webp","x":69,"y":645,"w":211,"h":69,"px":146.0,"py":650.0,"z":7}]},"p3":{"w":299,"h":719,"parts":[{"n":"body","f":"ibou-p3-body.webp","x":0,"y":357,"w":282,"h":321,"px":149.5,"py":659.0,"z":3},{"n":"head","f":"ibou-p3-head.webp","x":2,"y":0,"w":297,"h":376,"px":152.5,"py":376.0,"z":4},{"n":"leg","f":"ibou-p3-leg.webp","x":18,"y":645,"w":212,"h":74,"px":150.0,"py":650.0,"z":7}]}}};
+const PARK={"w":1600,"h":681,"front":{"x":0,"y":455,"w":1600,"h":226},"clouds":[{"x":398,"y":99,"w":223,"h":136},{"x":1118,"y":64,"w":196,"h":106},{"x":960,"y":191,"w":107,"h":66},{"x":248,"y":220,"w":146,"h":117}],"butterflies":[{"x":426,"y":198,"w":38,"h":36},{"x":353,"y":234,"w":34,"h":30},{"x":461,"y":256,"w":31,"h":28},{"x":486,"y":240,"w":31,"h":32},{"x":535,"y":283,"w":26,"h":26},{"x":509,"y":305,"w":24,"h":22}]};
 const $=s=>document.querySelector(s);
-const svg=$('#svg'),defs=$('#defs');
-let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
 
-/* =========================================================
-   DÉCOR — 5 plans de parallaxe
-   ========================================================= */
-const blob=(cx,cy,r,n,fill,extra='')=>{let s='';for(let i=0;i<n;i++){const a=i/n*Math.PI*2;s+=`<circle cx="${(cx+Math.cos(a)*r*.62).toFixed(1)}" cy="${(cy+Math.sin(a)*r*.5).toFixed(1)}" r="${(r*.52).toFixed(1)}" fill="${fill}" ${extra}/>`}return s+`<circle cx="${cx}" cy="${cy}" r="${r*.7}" fill="${fill}" ${extra}/>`};
-function cloud(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="34" rx="120" ry="16" fill="#C9D9E8" opacity=".55" filter="url(#blur6)"/>
-  <circle cx="-62" cy="6" r="40" fill="url(#cloudG)"/><circle cx="-14" cy="-22" r="56" fill="url(#cloudG)"/><circle cx="44" cy="-8" r="46" fill="url(#cloudG)"/><circle cx="86" cy="12" r="32" fill="url(#cloudG)"/><rect x="-100" y="4" width="214" height="40" rx="20" fill="url(#cloudG)"/></g>`}
-let sky=`<rect x="-200" y="-200" width="2000" height="1300" fill="url(#skyG)"/>
-<circle cx="190" cy="40" r="420" fill="url(#sunG)"/>
-<g id="rays" opacity=".35">${[0,1,2,3].map(i=>`<path d="M120 -40 L${700+i*170} 900 L${620+i*170} 900Z" fill="#FFFBE6" opacity="${.28-i*.05}"/>`).join('')}</g>
-<g id="clouds"><g class="cl">${cloud(520,150,1)}</g><g class="cl">${cloud(1180,110,1.15)}</g><g class="cl">${cloud(1500,230,.7)}</g><g class="cl">${cloud(900,260,.55)}</g></g>`;
-$('#L-sky').innerHTML=sky;
-
-let far=`<g filter="url(#blur3)"><path d="M-200 560 C100 470 360 520 600 540 C840 560 1020 470 1280 500 C1460 520 1620 480 1800 500 L1800 1100 L-200 1100Z" fill="url(#farG)"/>`;
-for(let i=0;i<14;i++){const x=-100+i*135+rnd()*40,y=505+rnd()*40,r=26+rnd()*18;far+=`<g>${blob(x,y,r,6,['#A9C98A','#B7D19A','#C3D6A0'][i%3])}</g>`}
-far+=`</g>`;
-$('#L-far').innerHTML=far;
-
-// mid: big felt tree, swing, slide tower, bushes, mushrooms
-let mid=`<path d="M-200 640 C120 590 400 612 640 626 C900 640 1100 600 1340 612 C1520 622 1640 600 1800 610 L1800 1100 L-200 1100Z" fill="url(#midG)"/>`;
-// tree
-mid+=`<g filter="url(#felt)" class="feltable"><path d="M150 690 C140 600 132 520 150 440 C160 400 176 400 182 440 C196 520 190 600 196 690Z" fill="#8E9C6B"/><path d="M164 520 C130 490 110 470 96 440 M176 560 C210 520 230 500 246 470" stroke="#8E9C6B" stroke-width="16" fill="none" stroke-linecap="round"/>
-${blob(170,330,150,9,'url(#crownG)')}</g>
-<g opacity=".35" stroke="#7F9157" stroke-width="3" fill="none">${Array.from({length:38},()=>{const a=rnd()*6.28,r=rnd()*130,x=170+Math.cos(a)*r,y=330+Math.sin(a)*r*.8;return `<path d="M${x.toFixed(0)} ${y.toFixed(0)} c6 -8 14 -2 10 6 c-4 6 -12 2 -8 -4"/>`}).join('')}</g>`;
-// swing
-mid+=`<g filter="url(#felt)" class="feltable" stroke-linecap="round"><path d="M372 470 L340 700 M372 470 L404 700" stroke="#C7A9DE" stroke-width="20" fill="none"/><path d="M588 470 L556 700 M588 470 L620 700" stroke="#C7A9DE" stroke-width="20" fill="none"/><path d="M360 470 H600" stroke="#F4B6C4" stroke-width="22"/>
- <g id="swingSeat"><path d="M452 474 V610 M508 474 V610" stroke="#B59A86" stroke-width="4"/><rect x="436" y="604" width="88" height="18" rx="9" fill="#E9C9A1"/></g></g>`;
-// slide tower
-mid+=`<g filter="url(#felt)" class="feltable"><path d="M1290 560 C1250 610 1190 660 1120 700" stroke="url(#slideG)" stroke-width="56" fill="none" stroke-linecap="round"/>
-<rect x="1290" y="420" width="130" height="290" rx="20" fill="url(#towerG)"/><path d="M1328 560 v-46 a27 27 0 0 1 54 0 v46z" fill="#C99E66"/>
-<rect x="1278" y="410" width="154" height="30" rx="15" fill="#8FB4DE"/><path d="M1282 412 L1355 300 L1428 412Z" fill="#F3C694"/><path d="M1355 300 L1428 412 L1392 412Z" fill="#E2AC74"/>
-<path d="M1430 470 L1470 710 M1470 470 L1510 710" stroke="#C7A9DE" stroke-width="10"/>${[0,1,2,3,4].map(i=>`<path d="M${1434+i*8} ${500+i*45} H${1476+i*8}" stroke="#C7A9DE" stroke-width="8"/>`).join('')}</g>
-<path d="M1300 300 L1355 300" stroke="none"/>`;
-// bushes
-[[300,690,'#F4A7B5'],[660,660,'#9EC0E3'],[760,670,'#9CC27A'],[1000,650,'#C7B4E6'],[1180,676,'#9EC0E3'],[1560,660,'#9CC27A']].forEach(([x,y,c],i)=>{mid+=`<g filter="url(#felt)" class="feltable"><ellipse cx="${x}" cy="${y+30}" rx="70" ry="10" fill="#6E9A4C" opacity=".35" filter="url(#blur6)"/>${blob(x,y,44+(i%3)*8,7,c)}</g>`});
-// mushrooms & flowers
-[[540,712,1],[600,722,.7],[1050,708,.8]].forEach(([x,y,s])=>{mid+=`<g transform="translate(${x} ${y}) scale(${s})" filter="url(#felt)" class="feltable"><rect x="-10" y="-34" width="20" height="36" rx="9" fill="#F7EBD7"/><path d="M-34 -28 Q0 -74 34 -28 Q0 -20 -34 -28Z" fill="#E7A27B"/><circle cx="-12" cy="-44" r="5" fill="#FFF4E4"/><circle cx="10" cy="-38" r="4" fill="#FFF4E4"/></g>`});
-mid+=`<g id="flies">${[0,1,2,3].map(i=>`<g><path d="M0 0 C-12 -16 -22 -4 0 0 M0 0 C12 -16 22 -4 0 0" fill="${['#F4B6C4','#F6D365','#C7B4E6','#F6D365'][i]}"/></g>`).join('')}</g>`;
-$('#L-mid').innerHTML=mid;
-
-// ground plane (stage layer)
-let gr=`<path d="M-200 720 C200 690 600 706 900 700 C1200 694 1500 690 1800 704 L1800 1100 L-200 1100Z" fill="url(#groundG)"/>`;
-for(let i=0;i<110;i++){const x=-100+rnd()*1800,y=716+rnd()*200;const c=['#86B85A','#9FCB70','#7FAE52'][i%3];gr+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} q2 -9 5 -12 M${(x+4).toFixed(0)} ${y.toFixed(0)} q-2 -8 -6 -10" stroke="${c}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`}
-const petals=['#F4A7B5','#F6D365','#FFFFFF','#C7B4E6','#F2A76A'];
-for(let i=0;i<26;i++){const x=-60+rnd()*1720,y=730+rnd()*160;if(x>300&&x<1300&&y<820)continue;const c=petals[i%5];gr+=`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${(.8+rnd()*.6).toFixed(2)})"><path d="M0 0 V14" stroke="#6E9A4C" stroke-width="2.5"/>${[0,1,2,3,4].map(k=>{const a=k/5*6.283;return`<circle cx="${(Math.cos(a)*6).toFixed(1)}" cy="${(Math.sin(a)*6).toFixed(1)}" r="5.5" fill="${c}"/>`}).join('')}<circle r="4" fill="#F2B84B"/></g>`}
-$('#ground').innerHTML=gr;
-
-let front=`<g filter="url(#blur6)"><path d="M-200 900 C-100 820 60 800 220 850 C300 880 320 920 320 1000 L-200 1000Z" fill="#7DAE53"/><path d="M1800 880 C1700 800 1520 790 1380 846 C1300 880 1290 930 1290 1000 L1800 1000Z" fill="#7DAE53"/>
-${blob(60,860,46,6,'#F4A7B5')}${blob(1500,846,40,6,'#C7B4E6')}</g>`;
-$('#L-front').innerHTML=front;
-
-/* =========================================================
-   PERSONNAGES — rig SVG
-   ========================================================= */
-const SPEC={
-  oupi:{name:'Oupi',x:640,fur:['#FFC593','#F59A4F','#D9772F'],cream:['#FFF1DE','#F9D3A8'],cloth:['#D5DFB3','#ADBD88','#8B9C66'],iris:['#7DBAF0','#2E6FB8','#163C70'],brow:'#9A5226',cheek:'#F37F6A',arm:24,line:'Oh oui ! Moi, je mets la guirlande !'},
-  lala:{name:'Lala',x:900,fur:['#FFFBF5','#F8E8D8','#E6CDB5'],cream:['#FFFFFF','#FBEFE3'],inner:['#F8C1B4','#EC9B8B'],cloth:['#C8DCF3','#9DBFE6','#7AA0CE'],iris:['#C08A52','#7A4A22','#3E220E'],brow:'#A0724E',cheek:'#F49A8C',arm:30,line:"Regardez l'horloge ! C'est presque l'heure !"},
-  totu:{name:'Totu',x:400,fur:['#C7DE98','#A5C477','#7E9F51'],cream:['#FAF0CF','#E6D4A2'],shell:['#B8834F','#8A5A33','#5E3B1F'],cloth:['#D3C2EE','#B39AD9','#8F74BE'],iris:['#F0C057','#B47A1E','#5C3A0C'],brow:'#6E8A45',cheek:'#F2908A',arm:26,line:"Une étoile… Je l'ai faite… tout seul.",slow:1.4},
-  ibou:{name:'Papi Ibou',x:1170,fur:['#C99F78','#A97C57','#7F5A3C'],cream:['#FFF8EC','#EEDCC3'],cloth:['#BCCC9B','#97AB74','#768B58'],iris:['#7DBAF0','#2E6FB8','#163C70'],brow:'#E9D6BB',cheek:'#F2A08E',arm:0,line:'Hou hou ! Pas de panique, mes petits. Je m\'en occupe.'}
+/* Place et taille de chaque personnage : celles de l'image du parc (x = centre, foot = sol, h = hauteur pousse comprise).
+   Totu est sur le toboggan comme dans la reference : slope = pente du toboggan, il la suit en marchant. */
+const CAST={
+  lala:{name:'Lala',x:418,foot:514,h:246,arm:62,line:"Regardez l'horloge ! C'est presque l'heure !",eb:'Petite lapine',ul:["Longues oreilles tombantes, intérieur rose","Grands yeux sombres brillants","Culotte bleu ciel"]},
+  oupi:{name:'Oupi',x:806,foot:597,h:470,arm:60,line:'Oh oui ! Moi, je mets la guirlande !',eb:'Bébé koala · héros',ul:["Fourrure orange veloutée, cœur sur le front","Grandes oreilles rondes touffues, yeux bleus","Culotte vert sauge"]},
+  totu:{name:'Totu',x:1137,foot:440,h:257,slope:-.66,arm:48,slow:1.35,line:"Une étoile… Je l'ai faite… tout seul.",eb:'Bébé tortue · lent',ul:["Tête et pattes vert doux tachetées","Carapace et plastron crème","Culotte violet pastel · timings × 1,35"]},
+  ibou:{name:'Papi Ibou',x:1318,foot:577,h:240,arm:0,line:"Hou hou ! Pas de panique, mes petits. Je m'en occupe.",eb:'Le sage du parc',ul:["Plumage brun et beige","Lunettes rondes dorées","Cape vert olive à bouton rond"]},
 };
-function grads(id,c){
-  const rg=(n,stops,cx=.36,cy=.3,r=.8)=>`<radialGradient id="${id}-${n}" cx="${cx}" cy="${cy}" r="${r}">${stops.map((s,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${s}"/>`).join('')}</radialGradient>`;
-  let g=rg('fur',c.fur)+rg('cream',c.cream)+rg('cloth',c.cloth)+rg('iris',c.iris,.5,.72,.7);
-  if(c.inner)g+=rg('inner',c.inner);
-  if(c.shell)g+=rg('shell',c.shell);
-  g+=`<radialGradient id="${id}-nose" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#9A6A55"/><stop offset=".5" stop-color="#5B3A2E"/><stop offset="1" stop-color="#3A2219"/></radialGradient>`;
-  g+=`<radialGradient id="${id}-beak" cx=".4" cy=".25" r=".9"><stop offset="0" stop-color="#FFD58A"/><stop offset=".6" stop-color="#F2B451"/><stop offset="1" stop-color="#D08A2A"/></radialGradient>`;
-  defs.insertAdjacentHTML('beforeend',g);
-}
-const F=(id,n)=>`url(#${id}-${n})`;
-const fur=inner=>`<g class="feltable" filter="url(#felt)">${inner}</g>`;
-function eye(id,S,cx,cy,rx,ry,lidFill){
-  return `<g data-part="eye${S}" data-pivot="${cx},${cy}">
-    <clipPath id="${id}-clip${S}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath>
-    <ellipse cx="${cx}" cy="${cy+2}" rx="${rx+3}" ry="${ry+3}" fill="#000" opacity=".12" filter="url(#blur3)"/>
-    <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#FFFFFF"/>
-    <g clip-path="url(#${id}-clip${S})">
-      <g data-part="pupil${S}" data-pivot="${cx},${cy+3}">
-        <circle cx="${cx}" cy="${cy+3}" r="${rx*.86}" fill="${F(id,'iris')}"/>
-        <circle cx="${cx}" cy="${cy+3}" r="${rx*.5}" fill="#14121B"/>
-        <ellipse cx="${cx+rx*.32}" cy="${cy-ry*.3}" rx="${rx*.3}" ry="${rx*.27}" fill="#FFFFFF"/>
-        <circle cx="${cx-rx*.32}" cy="${cy+ry*.36}" r="${rx*.13}" fill="#FFFFFF" opacity=".9"/>
-      </g>
-      <rect data-part="lid${S}" data-pivot="${cx},${cy-ry-2}" x="${cx-rx-3}" y="${cy-ry-2}" width="${rx*2+6}" height="${ry*2+5}" fill="${lidFill}"/>
-    </g>
-    <path class="lash" d="M${cx-rx-1} ${cy-2} A${rx+1} ${ry+1} 0 0 1 ${cx+rx+1} ${cy-2}" stroke="#3B2820" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".85"/>
-    <path class="closed" d="M${cx-rx} ${cy+ry*.55} Q${cx} ${cy+ry*1.05} ${cx+rx} ${cy+ry*.55}" stroke="#3B2820" stroke-width="3.5" fill="none" stroke-linecap="round" opacity="0"/>
-  </g>`;
-}
-function brow(S,cx,cy,w,color){return `<path data-part="brow${S}" data-pivot="${cx},${cy}" d="M${cx-w} ${cy+3} Q${cx} ${cy-6} ${cx+w} ${cy+3}" stroke="${color}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`}
-function mouth(x,y,w){
-  const D=(ww,depth)=>`M${x-ww} ${y-3} Q${x} ${y+depth} ${x+ww} ${y-3} Q${x} ${y+3} ${x-ww} ${y-3}Z`;
-  return `<g data-part="mouth" data-pivot="${x},${y}">
-   <g data-v="rest"><path d="${D(w,w*1.5)}" fill="#7A2B2B"/><ellipse cx="${x}" cy="${y+w*.52}" rx="${w*.46}" ry="${w*.22}" fill="#F0857F"/></g>
-   <g data-v="a" display="none"><path d="${D(w*1.1,w*2.5)}" fill="#7A2B2B"/><ellipse cx="${x}" cy="${y+w*.95}" rx="${w*.55}" ry="${w*.28}" fill="#F0857F"/></g>
-   <g data-v="e" display="none"><path d="${D(w*1.3,w*1.15)}" fill="#7A2B2B"/><rect x="${x-w*.8}" y="${y-2}" width="${w*1.6}" height="${w*.22}" rx="2" fill="#FFFFFF"/></g>
-   <g data-v="o" display="none"><ellipse cx="${x}" cy="${y+w*.35}" rx="${w*.55}" ry="${w*.78}" fill="#7A2B2B"/><ellipse cx="${x}" cy="${y+w*.75}" rx="${w*.3}" ry="${w*.18}" fill="#F0857F"/></g>
-   <g data-v="m" display="none"><path d="M${x-w*.75} ${y} Q${x} ${y+w*.55} ${x+w*.75} ${y}" stroke="#7A2B2B" stroke-width="4.5" fill="none" stroke-linecap="round"/></g>
-  </g>`;
-}
-function beak(x,y){
-  const top=`<path d="M${x-14} ${y-10} Q${x} ${y-18} ${x+14} ${y-10} Q${x+8} ${y+10} ${x} ${y+18} Q${x-8} ${y+10} ${x-14} ${y-10}Z" fill="url(#ibou-beak)"/><ellipse cx="${x-4}" cy="${y-8}" rx="5" ry="2.5" fill="#FFE6B0" opacity=".8"/>`;
-  const low=o=>`<path d="M${x-9} ${y+4+o} Q${x} ${y+8+o} ${x+9} ${y+4+o} Q${x+4} ${y+16+o} ${x} ${y+20+o} Q${x-4} ${y+16+o} ${x-9} ${y+4+o}Z" fill="#D9922A"/>`;
-  const gap=o=>`<path d="M${x-10} ${y+2} Q${x} ${y+6+o} ${x+10} ${y+2} L${x+8} ${y+5+o} Q${x} ${y+10+o} ${x-8} ${y+5+o}Z" fill="#5A231F"/>`;
-  return `<g data-part="mouth" data-pivot="${x},${y}">
-    <g data-v="rest">${top}</g><g data-v="m" display="none">${top}</g>
-    <g data-v="e" display="none">${gap(3)}${low(3)}${top}</g>
-    <g data-v="o" display="none">${gap(7)}${low(7)}${top}</g>
-    <g data-v="a" display="none">${gap(11)}${low(11)}${top}</g>
-  </g>`;
-}
-function sprout(y){
-  return `<g data-part="sprout" data-pivot="0,${y}"><path d="M0 ${y} Q4 ${y-14} 0 ${y-28}" stroke="#6E9F42" stroke-width="8" fill="none" stroke-linecap="round"/>
-    <path d="M0 ${y-26} C-6 ${y-54} -44 ${y-68} -54 ${y-46} C-62 ${y-26} -28 ${y-12} 0 ${y-26}Z" fill="url(#leafG)"/>
-    <path d="M0 ${y-26} C6 ${y-54} 44 ${y-68} 54 ${y-46} C62 ${y-26} 28 ${y-12} 0 ${y-26}Z" fill="url(#leafG)"/>
-    <path d="M-4 ${y-30} C-16 ${y-40} -30 ${y-46} -40 ${y-44} M4 ${y-30} C16 ${y-40} 30 ${y-46} 40 ${y-44}" stroke="#C4E89A" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></g>`;
-}
-const cheeks=(x,y,c)=>`<ellipse cx="${-x}" cy="${y}" rx="20" ry="12" fill="${c}" opacity=".5" filter="url(#blur3)"/><ellipse cx="${x}" cy="${y}" rx="20" ry="12" fill="${c}" opacity=".5" filter="url(#blur3)"/>`;
-function bloomers(id,w,top,bot){
-  let s=`<path d="M${-w} ${top+6} C${-w-10} ${bot-20} ${-w+4} ${bot+2} ${-w*.56} ${bot+4} C${-w*.3} ${bot+5} ${-w*.15} ${bot-6} 0 ${bot-6} C${w*.15} ${bot-6} ${w*.3} ${bot+5} ${w*.56} ${bot+4} C${w-4} ${bot+2} ${w+10} ${bot-20} ${w} ${top+6} C${w*.5} ${top-8} ${-w*.5} ${top-8} ${-w} ${top+6}Z" fill="${F(id,'cloth')}"/>`;
-  s+=`<path d="M${-w*.45} ${top+6} Q${-w*.52} ${(top+bot)/2} ${-w*.4} ${bot-2} M${w*.45} ${top+6} Q${w*.52} ${(top+bot)/2} ${w*.4} ${bot-2}" stroke="#000" stroke-opacity=".12" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-  for(let i=-6;i<=6;i++){const x=i*w/6.4;s+=`<circle cx="${x.toFixed(1)}" cy="${(top+Math.pow(i/6,2)*6).toFixed(1)}" r="${(w/9).toFixed(1)}" fill="${F(id,'cloth')}"/>`}
-  for(const sd of[-1,1])for(let j=0;j<5;j++){const x=sd*(w*.2+j*w*.14);s+=`<circle cx="${x.toFixed(1)}" cy="${(bot+2-Math.abs(j-2)*1.5).toFixed(1)}" r="${(w/12).toFixed(1)}" fill="${F(id,'cloth')}"/>`}
-  return s;
-}
-function legs(id,c,hx,hipY,kneeY,footY,w,toes){
-  let s='';
-  for(const sd of[-1,1]){const S=sd<0?'L':'R',x=hx*sd;
-    s+=`<g data-part="thigh${S}" data-pivot="${x},${hipY}">${fur(`<rect x="${x-w/2}" y="${hipY-4}" width="${w}" height="${kneeY-hipY+12}" rx="${w/2}" fill="${F(id,'fur')}"/>`)}
-      <g data-part="shin${S}" data-pivot="${x},${kneeY}">${fur(`<rect x="${x-w/2+1}" y="${kneeY-6}" width="${w-2}" height="${footY-kneeY+4}" rx="${w/2-1}" fill="${F(id,'fur')}"/><ellipse cx="${x+sd*3}" cy="${footY}" rx="${w*.78}" ry="${w*.42}" fill="${F(id,'fur')}"/>`)}
-      ${toes?`<g fill="${toes}">${[-1,0,1].map(k=>`<ellipse cx="${x+sd*3+k*w*.32}" cy="${footY+w*.3}" rx="${w*.13}" ry="${w*.09}"/>`).join('')}</g>`:`<path d="M${x+sd*3-w*.3} ${footY+w*.38} v-6 M${x+sd*3} ${footY+w*.42} v-7 M${x+sd*3+w*.3} ${footY+w*.38} v-6" stroke="#000" stroke-opacity=".18" stroke-width="2.5" stroke-linecap="round"/>`}
-      </g></g>`}
-  return s;
-}
-function arms(id,c,sx,sy,up,fore,w,fill){
-  let s='';
-  for(const sd of[-1,1]){const S=sd<0?'L':'R',x=sx*sd,ey=sy+up;
-    s+=`<g data-part="upper${S}" data-pivot="${x},${sy}">${fur(`<rect x="${x-w/2}" y="${sy-8}" width="${w}" height="${up+16}" rx="${w/2}" fill="${fill}"/>`)}
-      <g data-part="fore${S}" data-pivot="${x},${ey}">${fur(`<rect x="${x-w/2+1}" y="${ey-6}" width="${w-2}" height="${fore+6}" rx="${w/2-1}" fill="${fill}"/><ellipse cx="${x}" cy="${ey+fore}" rx="${w*.62}" ry="${w*.54}" fill="${fill}"/>`)}
-      <path d="M${x-w*.22} ${ey+fore+w*.3} v-6 M${x+w*.22} ${ey+fore+w*.3} v-6" stroke="#000" stroke-opacity=".15" stroke-width="2.5" stroke-linecap="round"/></g></g>`}
-  return s;
+const ORDER=['lala','oupi','totu','ibou'];
+const VIS={rest:[1,1],m:[.94,.2],e:[1.07,.62],o:[.8,1.1],a:[1,1.2]};
+const BEAK={rest:0,m:0,e:4,o:7,a:9};
+const zero=()=>({x:0,y:0,r:0,sx:1,sy:1});
+
+/* ---------- construction d'une marionnette ---------- */
+function buildView(id,vk,root){
+  const v=RIG[id][vk];if(!v)return null;
+  const g=el('g',{'data-view':vk},root);
+  const s=CAST[id].h/v.h;
+  g.setAttribute('transform',`scale(${s.toFixed(5)}) translate(${(-v.w/2).toFixed(1)} ${-v.h})`);
+  const sq=el('g',{},g);
+  const head=v.parts.find(p=>p.n==='head');
+  const headG=el('g',{},null);
+  const parts={};
+  const face=['sprout','eyeL','eyeR','mouth','beakTop','beakBot','lidL','lidR','browL','browR'];
+  let headAdded=false;
+  const addImg=(p,parent)=>{const gp=el('g',{},parent);el('image',{href:'pup/'+p.f,x:p.x,y:p.y,width:p.w,height:p.h},gp);parts[p.n]={g:gp,px:p.px,py:p.py,a:zero(),i:zero(),base:{r:0}};return gp};
+  // ordre : jambe arriere (profil), jambes, corps, tete (pousse derriere), visage, bras, pattes
+  if(vk!=='front'){const leg=v.parts.find(p=>p.n==='leg');if(leg){const gp=el('g',{filter:'url(#backLeg)'},sq);el('image',{href:'pup/'+leg.f,x:leg.x,y:leg.y,width:leg.w,height:leg.h},gp);parts.legB={g:gp,px:leg.px,py:leg.py,a:zero(),i:zero(),base:{r:0}}}}
+  const sprout=v.parts.find(p=>p.n==='sprout');
+  for(const p of v.parts){
+    if(p.n==='sprout')continue; // ajoutee dans la tete, derriere elle
+    if(p.n==='head'){
+      sq.appendChild(headG);headAdded=true;parts.headG={g:headG,px:head.px,py:head.py,a:zero(),i:zero(),base:{r:0}};
+      if(sprout)addImg(sprout,headG);
+      addImg(p,headG);continue;
+    }
+    if(face.includes(p.n)){
+      if(p.n==='beakBot'){ // bouche sombre qui apparait quand le bec s'ouvre
+        const cx=p.x+p.w/2,cy=p.py;
+        const gm=el('g',{},headG);parts.beakGap={g:gm,px:cx,py:cy,a:zero(),i:zero(),base:{r:0}};
+        el('ellipse',{cx,cy:cy+2,rx:p.w*.32,ry:6,fill:'#5A3424'},gm);
+      }
+      addImg(p,headG);continue;
+    }
+    addImg(p,sq);
+  }
+  return {g,sq,parts,v,s};
 }
 
-function buildOupi(id,c){
-  return legs(id,c,24,-92,-56,-14,32)+
-  `<g data-part="torso" data-pivot="0,-90">${fur(`<ellipse cx="0" cy="-132" rx="56" ry="54" fill="${F(id,'fur')}"/><ellipse cx="0" cy="-138" rx="34" ry="36" fill="${F(id,'cream')}"/>`)}${fur(bloomers(id,64,-118,-62))}</g>`+
-  arms(id,c,48,-158,32,30,28,F(id,'fur'))+
-  `<g data-part="head" data-pivot="0,-172">
-    <g data-part="earL" data-pivot="-62,-262">${fur(`<circle cx="-88" cy="-284" r="56" fill="${F(id,'fur')}"/><ellipse cx="-84" cy="-280" rx="33" ry="35" fill="${F(id,'cream')}"/>`)}</g>
-    <g data-part="earR" data-pivot="62,-262">${fur(`<circle cx="88" cy="-284" r="56" fill="${F(id,'fur')}"/><ellipse cx="84" cy="-280" rx="33" ry="35" fill="${F(id,'cream')}"/>`)}</g>
-    ${fur(`<ellipse cx="0" cy="-240" rx="92" ry="82" fill="${F(id,'fur')}"/><path d="M0 -276 c-7 -12 -24 -7 -18 6 l18 16 l18 -16 c6 -13 -11 -18 -18 -6z" fill="#FBC08C" opacity=".75"/>`)}
-    <g data-part="face" data-pivot="0,-230">
-      ${cheeks(60,-206,c.cheek)}
-      ${eye(id,'L',-36,-238,25,28,c.fur[1])}${eye(id,'R',36,-238,25,28,c.fur[1])}
-      ${brow('L',-36,-280,13,c.brow)}${brow('R',36,-280,13,c.brow)}
-      <ellipse cx="0" cy="-210" rx="19" ry="15" fill="${F(id,'nose')}"/><ellipse cx="-6" cy="-215" rx="6" ry="3.5" fill="#C99A86" opacity=".8"/>
-      ${mouth(0,-190,15)}
-    </g>
-    ${sprout(-320)}
-  </g>`;
-}
-function buildLala(id,c){
-  return legs(id,c,22,-88,-54,-14,30)+
-  `<g data-part="torso" data-pivot="0,-88">${fur(`<ellipse cx="0" cy="-130" rx="50" ry="52" fill="${F(id,'fur')}"/><ellipse cx="0" cy="-138" rx="30" ry="32" fill="${F(id,'cream')}"/>`)}${fur(bloomers(id,60,-114,-60))}</g>`+
-  arms(id,c,44,-154,30,28,26,F(id,'fur'))+
-  `<g data-part="head" data-pivot="0,-168">
-    <g data-part="earL" data-pivot="-46,-292"><g transform="rotate(18 -46 -292)">${fur(`<ellipse cx="-46" cy="-218" rx="33" ry="84" fill="${F(id,'fur')}"/><ellipse cx="-46" cy="-208" rx="19" ry="64" fill="${F(id,'inner')}"/>`)}</g></g>
-    <g data-part="earR" data-pivot="46,-292"><g transform="rotate(-18 46 -292)">${fur(`<ellipse cx="46" cy="-218" rx="33" ry="84" fill="${F(id,'fur')}"/><ellipse cx="46" cy="-208" rx="19" ry="64" fill="${F(id,'inner')}"/>`)}</g></g>
-    ${fur(`<ellipse cx="0" cy="-236" rx="82" ry="76" fill="${F(id,'fur')}"/>`)}
-    <g data-part="face" data-pivot="0,-228">
-      ${cheeks(56,-204,c.cheek)}
-      ${eye(id,'L',-33,-234,24,27,c.fur[1])}${eye(id,'R',33,-234,24,27,c.fur[1])}
-      ${brow('L',-33,-274,12,c.brow)}${brow('R',33,-274,12,c.brow)}
-      <path d="M-8 -214 Q0 -219 8 -214 Q4 -205 0 -204 Q-4 -205 -8 -214Z" fill="#F29C93"/>
-      ${mouth(0,-192,13)}
-    </g>
-    ${sprout(-310)}
-  </g>`;
-}
-function buildTotu(id,c){
-  const spots=[[-40,-292,9],[-8,-306,7],[30,-298,10],[58,-272,7],[-66,-262,6],[12,-282,5],[-28,-316,5],[44,-316,5]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.8}" fill="#86A85A" opacity=".85"/>`).join('');
-  return `<g data-part="shell" data-pivot="0,-110">${fur(`<ellipse cx="0" cy="-128" rx="72" ry="66" fill="${F(id,'shell')}"/><ellipse cx="0" cy="-128" rx="72" ry="66" fill="none" stroke="#E9D9A6" stroke-width="7"/>`)}</g>`+
-  legs(id,c,24,-88,-54,-14,34,'#F4E8C6')+
-  `<g data-part="torso" data-pivot="0,-88">${fur(`<ellipse cx="0" cy="-130" rx="54" ry="54" fill="${F(id,'fur')}"/><rect x="-38" y="-176" width="76" height="86" rx="32" fill="${F(id,'cream')}"/>`)}
-    <path d="M-34 -150 H34 M-36 -126 H36 M0 -174 V-92" stroke="#D7C48F" stroke-width="3" fill="none"/>${fur(bloomers(id,62,-108,-56))}</g>`+
-  arms(id,c,50,-152,28,28,30,F(id,'fur'))+
-  `<g data-part="head" data-pivot="0,-172">
-    ${fur(`<ellipse cx="0" cy="-248" rx="94" ry="88" fill="${F(id,'fur')}"/>${spots}`)}
-    <g data-part="face" data-pivot="0,-232">
-      ${cheeks(64,-206,c.cheek)}
-      ${eye(id,'L',-38,-238,28,31,c.fur[1])}${eye(id,'R',38,-238,28,31,c.fur[1])}
-      ${brow('L',-38,-284,13,c.brow)}${brow('R',38,-284,13,c.brow)}
-      <ellipse cx="-6" cy="-212" rx="2.6" ry="2" fill="#5E7A3A"/><ellipse cx="6" cy="-212" rx="2.6" ry="2" fill="#5E7A3A"/>
-      ${mouth(0,-194,15)}
-    </g>
-    ${sprout(-334)}
-  </g>`;
-}
-function buildIbou(id,c){
-  let feathers='';for(let r=0;r<4;r++)for(let k=-2;k<=2;k++){const x=k*18+(r%2)*9,y=-150+r*24;if(Math.abs(x)>44-r*2)continue;feathers+=`<path d="M${x-9} ${y} Q${x} ${y+10} ${x+9} ${y}" stroke="#E2CDAD" stroke-width="3" fill="none" stroke-linecap="round"/>`}
-  let s='';
-  for(const sd of[-1,1]){const S=sd<0?'L':'R',x=22*sd;
-    s+=`<g data-part="thigh${S}" data-pivot="${x},-40"><rect x="${x-9}" y="-44" width="18" height="24" rx="9" fill="${c.fur[2]}"/>
-      <g data-part="shin${S}" data-pivot="${x},-20">${[-1,0,1].map(k=>`<ellipse cx="${x+k*11}" cy="-9" rx="8" ry="12" transform="rotate(${k*22} ${x+k*11} -9)" fill="url(#ibou-beak)"/>`).join('')}${[-1,0,1].map(k=>`<circle cx="${x+k*15}" cy="1" r="2.8" fill="#8A7A6A"/>`).join('')}</g></g>`}
-  s+=`<g data-part="torso" data-pivot="0,-40">${fur(`<ellipse cx="0" cy="-138" rx="80" ry="104" fill="${F(id,'fur')}"/><ellipse cx="0" cy="-116" rx="56" ry="76" fill="${F(id,'cream')}"/>`)}${feathers}</g>`;
-  for(const sd of[-1,1]){const S=sd<0?'L':'R',x=70*sd;
-    s+=`<g data-part="upper${S}" data-pivot="${x},-182">${fur(`<path d="M${x} -188 C${x+sd*40} -170 ${x+sd*44} -116 ${x+sd*28} -86 C${x+sd*14} -104 ${x} -140 ${x} -188Z" fill="${c.fur[2]}"/>`)}
-      <path d="M${x+sd*10} -160 C${x+sd*22} -140 ${x+sd*26} -116 ${x+sd*20} -100 M${x+sd*22} -166 C${x+sd*34} -146 ${x+sd*36} -124 ${x+sd*30} -106" stroke="${c.fur[0]}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
-      <g data-part="fore${S}" data-pivot="${x+sd*28},-96">${fur(`<path d="M${x+sd*16} -104 C${x+sd*44} -96 ${x+sd*44} -62 ${x+sd*30} -40 C${x+sd*20} -56 ${x+sd*12} -80 ${x+sd*16} -104Z" fill="${c.fur[2]}"/>`)}
-        <path d="M${x+sd*24} -90 C${x+sd*32} -76 ${x+sd*32} -62 ${x+sd*28} -52" stroke="${c.fur[0]}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></g></g>`}
-  s+=`<g data-part="cape" data-pivot="0,-196">${fur(`<path d="M-84 -200 C-56 -176 56 -176 84 -200 C100 -160 96 -128 80 -112 C40 -94 -40 -94 -80 -112 C-96 -128 -100 -160 -84 -200Z" fill="${F(id,'cloth')}"/>`)}
-    <path d="M-80 -112 C-40 -94 40 -94 80 -112" stroke="#F3E6CC" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="0" cy="-178" r="11" fill="#D79A4E"/><circle cx="-3" cy="-181" r="1.8" fill="#8A5A2A"/><circle cx="3" cy="-181" r="1.8" fill="#8A5A2A"/><circle cx="-3" cy="-175" r="1.8" fill="#8A5A2A"/><circle cx="3" cy="-175" r="1.8" fill="#8A5A2A"/></g>`;
-  s+=`<g data-part="head" data-pivot="0,-200">
-    <g data-part="earL" data-pivot="-52,-300">${fur(`<path d="M-30 -300 C-58 -340 -98 -342 -104 -320 C-90 -304 -70 -294 -54 -282Z" fill="${c.fur[1]}"/><path d="M-42 -302 C-62 -326 -86 -330 -94 -320" stroke="${c.cream[0]}" stroke-width="7" fill="none" stroke-linecap="round"/>`)}</g>
-    <g data-part="earR" data-pivot="52,-300">${fur(`<path d="M30 -300 C58 -340 98 -342 104 -320 C90 -304 70 -294 54 -282Z" fill="${c.fur[1]}"/><path d="M42 -302 C62 -326 86 -330 94 -320" stroke="${c.cream[0]}" stroke-width="7" fill="none" stroke-linecap="round"/>`)}</g>
-    ${fur(`<ellipse cx="0" cy="-258" rx="90" ry="76" fill="${F(id,'fur')}"/>`)}
-    <g data-part="face" data-pivot="0,-250">
-      ${fur(`<circle cx="-34" cy="-250" r="41" fill="${F(id,'cream')}"/><circle cx="34" cy="-250" r="41" fill="${F(id,'cream')}"/><path d="M-70 -300 Q-30 -306 0 -268 Q30 -306 70 -300 Q40 -282 0 -250 Q-40 -282 -70 -300Z" fill="${c.cream[0]}"/>`)}
-      ${cheeks(58,-226,c.cheek)}
-      ${eye(id,'L',-34,-250,22,24,c.cream[1])}${eye(id,'R',34,-250,22,24,c.cream[1])}
-      ${brow('L',-34,-286,14,c.brow)}${brow('R',34,-286,14,c.brow)}
-      <circle cx="-34" cy="-250" r="31" fill="none" stroke="#D3A65A" stroke-width="5"/><circle cx="34" cy="-250" r="31" fill="none" stroke="#D3A65A" stroke-width="5"/>
-      <path d="M-4 -256 Q0 -262 4 -256" stroke="#D3A65A" stroke-width="4.5" fill="none"/><path d="M-36 -276 A22 22 0 0 1 -18 -270" stroke="#FFF4D8" stroke-width="3" fill="none" opacity=".8"/><path d="M32 -276 A22 22 0 0 1 50 -270" stroke="#FFF4D8" stroke-width="3" fill="none" opacity=".8"/>
-      ${beak(0,-220)}
-    </g>
-    ${sprout(-332)}
-  </g>`;
-  return s;
-}
-const BUILD={oupi:buildOupi,lala:buildLala,totu:buildTotu,ibou:buildIbou};
-const GROUND=770;
-
-class Rig{
+class Puppet{
   constructor(id){
-    const c=this.c=SPEC[id];this.id=id;grads(id,c);
-    const g=this.g=document.createElementNS(NS,'g');
-    g.innerHTML=`<ellipse class="shadow" cx="0" cy="0" rx="${id==='ibou'?84:id==='totu'?80:70}" ry="13" fill="#4E6E32" opacity=".32" filter="url(#blur6)"/><g data-part="body" data-pivot="0,0">${BUILD[id](id,c)}</g>`;
-    $('#chars').appendChild(g);
-    this.shadow=g.querySelector('.shadow');
-    this.p={};
-    g.querySelectorAll('[data-part]').forEach(el=>{
-      const [px,py]=el.dataset.pivot.split(',').map(Number);const name=el.dataset.part;
-      const isLid=name.startsWith('lid');
-      this.p[name]={el,px,py,base:{r:0},a:{x:0,y:0,r:0,sx:1,sy:isLid?0:1},i:{x:0,y:0,r:0,sx:1,sy:isLid?0:1},lid:isLid};
-    });
-    this.closed=[...g.querySelectorAll('.closed')];this.lash=[...g.querySelectorAll('.lash')];
-    this.visemes={};g.querySelectorAll('[data-part="mouth"] [data-v]').forEach(v=>this.visemes[v.dataset.v]=v);
-    this.mouth='rest';this.shownMouth='rest';
-    if(this.p.upperL){this.p.upperL.base.r=c.arm;this.p.upperR.base.r=-c.arm}
-    this.st={x:c.x,y:GROUND,face:1,scale:id==='totu'?.92:1};
-    this.home=c.x;this.dir=id==='lala'||id==='ibou'?-1:1;this.slow=c.slow||1;this.tl=null;
+    this.id=id;this.c=CAST[id];this.slow=this.c.slow||1;
+    this.st={x:this.c.x,y:0};this.sq={x:0,y:0,r:0,sx:1,sy:1};this.view='front';this.mouth='rest';this.mv={sx:1,sy:1,b:0};
+    this.shadow=el('ellipse',{cx:0,cy:0,rx:this.c.h*.34,ry:this.c.h*.045,fill:'url(#shadowG)'},$('#shadows'));
+    this.g=el('g',{class:'puppet','data-id':id},$('#chars'));
+    this.views={};
+    for(const vk of ['front','p1','p3']){const V=buildView(id,vk,this.g);if(V){this.views[vk]=V;V.sq_s=zero();V.g.style.display=vk==='front'?'':'none'}}
+    this.F=this.views.front;
+    // pose de repos : bras baisses (la fiche est en T)
+    if(this.F.parts.armL){this.F.parts.armL.base.r=-this.c.arm;this.F.parts.armR.base.r=this.c.arm}
+    for(const k of ['lidL','lidR'])if(this.F.parts[k])this.F.parts[k].a.sy=0,this.F.parts[k].i.sy=0;
     this.idle();
   }
-  part(n){return this.p[n]}
+  get P(){return this.views[this.view].parts}
+  part(n){return this.views[this.view].parts[n]||{a:zero(),i:zero(),base:{r:0}}}
+  setView(vk){if(this.view===vk)return;for(const k in this.views)this.views[k].g.style.display=k===vk?'':'none';this.view=vk}
   idle(){
-    const T=this.slow,ph=Math.random()*1.5,P=n=>this.p[n];
-    const loop=(t,v,d,e='sine.inOut')=>{if(!t)return;gsap.fromTo(t,{...Object.fromEntries(Object.keys(v).map(k=>[k,-v[k]]))},{...v,duration:d*T,yoyo:true,repeat:-1,ease:e,delay:ph})};
-    gsap.to(P('torso').i,{sy:1.03,sx:.988,duration:1.7*T,yoyo:true,repeat:-1,ease:'sine.inOut',delay:ph});
-    gsap.to(P('head').i,{y:-3,duration:1.7*T,yoyo:true,repeat:-1,ease:'sine.inOut',delay:ph});
-    loop(P('head').i,{r:2.2},3.2);
-    loop(P('sprout').i,{r:7},1.9);
-    if(P('earL')){loop(P('earL').i,{r:this.id==='lala'?4:2.5},2.3);loop(P('earR').i,{r:-(this.id==='lala'?4:2.5)},2.5)}
-    if(P('upperL')){loop(P('upperL').i,{r:3},1.7);loop(P('upperR').i,{r:-3},1.8)}
-    if(P('cape'))loop(P('cape').i,{r:1.2},2.1);
-    const blink=()=>{const lids=[P('lidL').i,P('lidR').i];const tl=gsap.timeline();tl.to(lids,{sy:1,duration:.07,ease:'power1.in'}).to(lids,{sy:0,duration:.1,ease:'power1.out'});
-      if(Math.random()<.2)tl.to(lids,{sy:1,duration:.06}).to(lids,{sy:0,duration:.09});gsap.delayedCall((2+Math.random()*3.5)*T,blink)};
-    gsap.delayedCall(1+Math.random()*2,blink);
-    const look=()=>{if(!this.lookLocked)gsap.to([P('pupilL').i,P('pupilR').i],{x:(Math.random()*2-1)*5,y:(Math.random()*2-1)*3,duration:.16,ease:'power2.out'});gsap.delayedCall(1.5+Math.random()*2.8,look)};
-    gsap.delayedCall(1+Math.random()*2,look);
+    const T=this.slow;
+    for(const k in this.views){
+      const V=this.views[k];
+      gsap.fromTo(V.sq_s,{sy:1,sx:1},{sy:1.013,sx:.995,duration:1.8*T,yoyo:true,repeat:-1,ease:'sine.inOut',delay:Math.random()});
+      const P=V.parts;
+      if(P.headG)gsap.fromTo(P.headG.i,{r:-1.3,y:0},{r:1.3,y:1.5,duration:3.1*T,yoyo:true,repeat:-1,ease:'sine.inOut',delay:Math.random()*2});
+      if(P.sprout)gsap.fromTo(P.sprout.i,{r:-4},{r:4,duration:2.3*T,yoyo:true,repeat:-1,ease:'sine.inOut',delay:.4+Math.random()});
+      if(P.armL){gsap.fromTo(P.armL.i,{r:-2.5},{r:2.5,duration:2.7*T,yoyo:true,repeat:-1,ease:'sine.inOut'});gsap.fromTo(P.armR.i,{r:2.5},{r:-2.5,duration:2.9*T,yoyo:true,repeat:-1,ease:'sine.inOut'})}
+    }
+    const blink=()=>{const P=this.F.parts;if(this.view==='front'&&!this.noBlink&&P.lidL){const L=[P.lidL.i,P.lidR.i];gsap.timeline().to(L,{sy:1,duration:.07*T,ease:'power1.in'}).to(L,{sy:0,duration:.11*T,ease:'power1.out'},'+=.05')}
+      gsap.delayedCall(2+Math.random()*3.5,blink)};
+    gsap.delayedCall(.5+Math.random()*2,blink);
   }
   render(){
-    for(const k in this.p){const s=this.p[k];if(s.lid){const v=Math.max(s.a.sy,s.i.sy);s.el.setAttribute('transform',`translate(${s.px} ${s.py}) scale(1 ${v.toFixed(3)}) translate(${-s.px} ${-s.py})`);continue}
-      const r=s.base.r+s.a.r+s.i.r,x=s.a.x+s.i.x,y=s.a.y+s.i.y,sx=s.a.sx*s.i.sx,sy=s.a.sy*s.i.sy;
-      s.el.setAttribute('transform',`translate(${(x+s.px).toFixed(2)} ${(y+s.py).toFixed(2)}) rotate(${r.toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${-s.px} ${-s.py})`)}
-    const lidMax=Math.max(this.p.lidL.a.sy,this.p.lidL.i.sy);
-    this.closed.forEach(e=>e.setAttribute('opacity',lidMax>.9?1:0));this.lash.forEach(e=>e.setAttribute('opacity',lidMax>.9?0:.85));
-    if(this.mouth!==this.shownMouth){this.visemes[this.shownMouth].setAttribute('display','none');this.visemes[this.mouth].setAttribute('display','inline');this.shownMouth=this.mouth}
-    const st=this.st,h=GROUND-st.y;
-    this.g.setAttribute('transform',`translate(${st.x.toFixed(1)} ${st.y.toFixed(1)}) scale(${(st.scale*st.face).toFixed(3)} ${st.scale})`);
-    this.shadow.setAttribute('transform',`translate(0 ${h.toFixed(1)}) scale(${Math.max(.45,1-h/320).toFixed(3)})`);
-    this.shadow.setAttribute('opacity',(.32*Math.max(.35,1-h/260)).toFixed(3));
+    const tr=(p)=>{const x=p.a.x+p.i.x,y=p.a.y+p.i.y,r=p.base.r+p.a.r+p.i.r,sx=p.a.sx*p.i.sx,sy=p.a.sy*p.i.sy;
+      return `translate(${(p.px+x).toFixed(2)} ${(p.py+y).toFixed(2)}) rotate(${r.toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${(-p.px).toFixed(2)} ${(-p.py).toFixed(2)})`};
+    const V=this.views[this.view];
+    // bouche : on glisse vers la forme cible
+    const tv=VIS[this.mouth]||VIS.rest;this.mv.sx+=(tv[0]-this.mv.sx)*.45;this.mv.sy+=(tv[1]-this.mv.sy)*.45;this.mv.b+=((BEAK[this.mouth]||0)-this.mv.b)*.45;
+    const P=V.parts;
+    if(P.mouth){P.mouth.a.sx=this.mv.sx;P.mouth.a.sy=this.mv.sy}
+    if(P.beakBot){P.beakBot.a.y=this.mv.b;P.beakGap.a.sy=Math.max(.01,this.mv.b/6);P.beakGap.g.style.opacity=this.mv.b>.4?1:0}
+    for(const k in P){const p=P[k];
+      if(k==='lidL'||k==='lidR'){const sy=Math.max(p.a.sy,p.i.sy);p.g.style.opacity=sy>.03?1:0;p.g.setAttribute('transform',`translate(${p.px} ${p.py}) scale(1 ${sy.toFixed(3)}) translate(${-p.px} ${-p.py})`);continue}
+      p.g.setAttribute('transform',tr(p))}
+    const s=V.sq_s,q=this.sq;const v=V.v;
+    const sx=q.sx*s.sx,sy=q.sy*s.sy;
+    V.sq.setAttribute('transform',`translate(${(v.w/2+q.x).toFixed(2)} ${(v.h+q.y).toFixed(2)}) rotate(${q.r.toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${(-v.w/2).toFixed(2)} ${-v.h})`);
+    const foot=this.c.foot+(this.c.slope||0)*(this.st.x-this.c.x);
+    this.g.setAttribute('transform',`translate(${this.st.x.toFixed(2)} ${(foot+this.st.y).toFixed(2)})`);
+    const lift=Math.min(1,-this.st.y/(this.c.h*.5));
+    this.shadow.setAttribute('transform',`translate(${this.st.x.toFixed(2)} ${(foot-2).toFixed(2)}) scale(${(1-lift*.45).toFixed(3)})${this.c.slope?` rotate(${(Math.atan(this.c.slope)*57.3).toFixed(1)})`:''}`);
+    this.shadow.setAttribute('opacity',(1-lift*.5).toFixed(3));
   }
-  /* -------- actions -------- */
-  start(){if(this.tl){this.tl.kill();this.tl=null}gsap.killTweensOf(this.st);for(const k in this.p)gsap.killTweensOf(this.p[k].a);this.stopTalk&&this.stopTalk();this.lookLocked=false}
-  rest(tl,at,d=.45,ease='back.out(1.8)'){const targets=[];for(const k in this.p)targets.push(this.p[k].a);
-    tl.to(targets.filter(a=>a!==this.p.lidL.a&&a!==this.p.lidR.a),{x:0,y:0,r:0,sx:1,sy:1,duration:d*this.slow,ease},at);
-    tl.to([this.p.lidL.a,this.p.lidR.a],{sy:0,duration:.15},at);
-    tl.call(()=>{this.mouth='rest';this.lookLocked=false},null,at);}
+  start(){
+    if(this.tl){this.tl.kill();this.tl=null}
+    if(this.stopTalk)this.stopTalk();
+    this.setView('front');
+    for(const k in this.views){const P=this.views[k].parts;for(const n in P){gsap.killTweensOf(P[n].a)}}
+    gsap.killTweensOf(this.sq);gsap.killTweensOf(this.st);
+  }
+  rest(tl,at,d=.45,ease='back.out(1.8)'){
+    const P=this.F.parts;const T=[];for(const n in P)if(n!=='lidL'&&n!=='lidR'&&n!=='mouth')T.push(P[n].a);
+    tl.to(T,{x:0,y:0,r:0,sx:1,sy:1,duration:d*this.slow,ease},at);
+    if(P.lidL)tl.to([P.lidL.a,P.lidR.a],{sy:0,duration:.15},at);
+    tl.to(this.sq,{x:0,y:0,r:0,sx:1,sy:1,duration:d*this.slow,ease},at);
+    tl.to(this.st,{y:0,duration:d*this.slow,ease},at);
+    tl.call(()=>{this.mouth='rest';this.noBlink=false},null,at);
+  }
+  /* ----- Marcher : vue de profil, aller-retour ----- */
   walk(forceDir){
-    // aller-retour : 4 pas dans un sens, demi-tour, 4 pas pour revenir a sa place (personne ne cache son voisin)
-    this.start();const T=this.slow,P=n=>this.p[n];
-    const dir=forceDir||this.dir;this.dir=-dir;
-    this.st.x=this.home;
-    const steps=4,dist=115,dur=steps*.36*T;
+    this.start();const T=this.slow;
+    const dir=forceDir||this.dir||(this.c.x>800?-1:1);this.dir=-dir;
+    this.st.x=this.c.x;
+    const dist=this.c.h*.3,steps=4,dur=steps*.34*T;
     const tl=this.tl=gsap.timeline();
-    this.lookLocked=true;
-    const leg=(d,at)=>{
-      const ph={p:0};
-      tl.to(P('body').a,{r:-4*d,sy:.96,duration:.16*T,ease:'sine.out'},at);
-      tl.to(P('face').a,{x:12*d,sx:.96,duration:.2*T,ease:'sine.out'},at);
-      tl.to([P('pupilL').a,P('pupilR').a],{x:6*d,duration:.15},at);
-      tl.to(P('head').a,{r:3*d,duration:.2*T},at);
-      tl.to(ph,{p:steps,duration:dur,ease:'none',onUpdate:()=>this.walkPose(ph.p,d)},at+'+=.16');
-      tl.to(this.st,{x:this.home+(d===dir?dist*dir:0),duration:dur,ease:'power1.inOut'},at+'+=.16');
+    const turn=(vk,at)=>{
+      tl.to(this.sq,{sy:.9,sx:1.07,duration:.1*T,ease:'power2.out'},at);
+      tl.call(()=>this.setView(vk),null,at+'+='+(.1*T));
+      tl.to(this.sq,{sy:1,sx:1,duration:.22*T,ease:'back.out(3)'},at+'+='+(.1*T));
     };
-    tl.addLabel('aller',0);leg(dir,'aller');
-    tl.addLabel('retour','aller+='+(dur+.36*T));
-    // demi-tour : petit ecrasement + regard qui part de l'autre cote
-    tl.to(P('body').a,{sy:.9,sx:1.06,duration:.12*T,ease:'power2.out'},'retour-=.2');
-    tl.to(P('body').a,{sy:1,sx:1,duration:.2*T,ease:'back.out(3)'},'retour-=.08');
-    leg(-dir,'retour');
-    const tEnd=tl.labels.retour+dur+.16,end=tEnd;
-    tl.to(P('face').a,{x:0,sx:1,duration:.35*T,ease:'sine.inOut'},tEnd-.1);
-    // follow-through : oreilles et pousse continuent leur mouvement
-    if(P('earL'))tl.to([P('earL').a,P('earR').a],{r:10*dir,duration:.18,ease:'power2.out'},end).to([P('earL').a,P('earR').a],{r:0,duration:.6,ease:'elastic.out(1,.35)'});
-    tl.to(P('sprout').a,{r:14*dir,duration:.18,ease:'power2.out'},end).to(P('sprout').a,{r:0,duration:.7,ease:'elastic.out(1,.3)'},tEnd+.18);
-    this.rest(tl,end,.5);
+    const leg=(d,label)=>{
+      const vk=d>0?'p3':'p1';const P=this.views[vk].parts;const ph={p:0};
+      tl.to(ph,{p:steps,duration:dur,ease:'none',onUpdate:()=>{
+        const s=Math.sin(ph.p*Math.PI),a=Math.abs(s);
+        if(P.leg){P.leg.a.r=18*s*d;P.leg.a.y=-6*Math.max(0,s)}
+        if(P.legB){P.legB.a.r=-18*s*d;P.legB.a.x=-7*d;P.legB.a.y=-6*Math.max(0,-s)}
+        this.sq.y=-this.c.h*.022*a;this.sq.r=2.2*d;
+        if(P.headG){P.headG.a.y=2.5*(1-a);P.headG.a.r=-1.5*s}
+      }},label);
+      tl.to(this.st,{x:this.c.x+(d===dir?dist*dir:0),duration:dur,ease:'power1.inOut'},label);
+    };
+    tl.to(this.sq,{sy:.94,sx:1.04,duration:.14*T,ease:'sine.out'},0);
+    tl.addLabel('t1',.14*T);turn(dir>0?'p3':'p1','t1');
+    tl.addLabel('aller',.46*T);leg(dir,'aller');
+    tl.addLabel('demi','aller+='+dur);turn(dir>0?'p1':'p3','demi');
+    tl.addLabel('retour','demi+='+(.32*T));leg(-dir,'retour');
+    tl.addLabel('fin','retour+='+dur);
+    tl.to(this.sq,{y:0,r:0,duration:.15},'fin');
+    turn('front','fin');
+    // la pousse continue son mouvement (follow-through)
+    tl.call(()=>{const sp=this.F.parts.sprout;if(sp)gsap.fromTo(sp.a,{r:12*dir},{r:0,duration:.8,ease:'elastic.out(1,.3)'})},null,'fin+=.3');
+    this.rest(tl,'fin+=.32',.4);
   }
-  walkPose(p,dir){
-    const s=Math.sin(p*Math.PI),a=Math.abs(s),P=n=>this.p[n];const L=Math.max(0,s),R=Math.max(0,-s);
-    const isOwl=this.id==='ibou';
-    P('thighL').a.y=-12*L;P('thighR').a.y=-12*R;P('thighL').a.r=6*L;P('thighR').a.r=-6*R;
-    P('shinL').a.sy=1-.12*L;P('shinR').a.sy=1-.12*R;
-    P('body').a.y=-9*(1-a)+2;P('body').a.r=3*dir+3*s;
-    if(isOwl){P('upperL').a.r=10+12*R;P('upperR').a.r=-10-12*L}else{P('upperL').a.r=-14*s;P('upperR').a.r=-14*s;P('foreL').a.r=-10*L;P('foreR').a.r=10*R}
-    P('head').a.y=2*a;
-  }
+  /* ----- Sauter ----- */
   jump(){
-    this.start();const T=this.slow,P=n=>this.p[n],isOwl=this.id==='ibou';
-    const tl=this.tl=gsap.timeline();
-    const armUp=isOwl?60:140,armBack=isOwl?-8:-22;
-    // anticipation
-    tl.to(P('body').a,{sy:.8,sx:1.14,duration:.22*T,ease:'power2.out'});
-    tl.to(P('upperL').a,{r:armBack,duration:.22*T},0).to(P('upperR').a,{r:-armBack,duration:.22*T},0);
-    tl.to([P('lidL').a,P('lidR').a],{sy:.35,duration:.18*T},0);
-    tl.to(P('head').a,{y:6,duration:.22*T},0);
+    this.start();const T=this.slow,P=this.F.parts,h=this.c.h,arm=this.c.arm;
+    const tl=this.tl=gsap.timeline();this.noBlink=true;
+    tl.to(this.sq,{sy:.86,sx:1.09,duration:.22*T,ease:'power2.out'});
+    if(P.armL)tl.to(P.armL.a,{r:-12,duration:.22*T},0).to(P.armR.a,{r:12,duration:.22*T},0);
+    if(P.headG)tl.to(P.headG.a,{y:8,duration:.22*T},0);
+    if(P.lidL)tl.to([P.lidL.a,P.lidR.a],{sy:.35,duration:.15*T},0);
     tl.call(()=>this.mouth='m',null,0);
-    // take-off
     tl.addLabel('up');
     tl.call(()=>this.mouth='a',null,'up');
-    tl.to(P('body').a,{sy:1.2,sx:.88,duration:.14*T,ease:'power2.out'},'up');
-    tl.to(this.st,{y:GROUND-170,duration:.42*T,ease:'power2.out'},'up');
-    tl.to(P('upperL').a,{r:armUp,duration:.22*T,ease:'back.out(2)'},'up').to(P('upperR').a,{r:-armUp,duration:.22*T,ease:'back.out(2)'},'up');
-    if(!isOwl)tl.to(P('foreL').a,{r:20,duration:.22*T},'up').to(P('foreR').a,{r:-20,duration:.22*T},'up');
-    tl.to([P('lidL').a,P('lidR').a],{sy:0,duration:.12},'up');
-    tl.to(P('thighL').a,{r:-12,y:-10,duration:.2*T},'up').to(P('thighR').a,{r:12,y:-10,duration:.2*T},'up');
-    tl.to([P('shinL').a,P('shinR').a],{sy:.82,duration:.2*T},'up');
-    if(P('earL'))tl.to([P('earL').a],{r:this.id==='lala'?-14:-8,duration:.2*T},'up').to([P('earR').a],{r:this.id==='lala'?14:8,duration:.2*T},'up');
-    tl.to(P('head').a,{y:-4,duration:.2*T},'up');
-    tl.to(P('body').a,{sy:1,sx:1,duration:.26*T,ease:'sine.out'},'up+='+(.14*T));
-    tl.call(()=>this.mouth='o',null,'up+='+(.3*T));
-    // fall
-    tl.addLabel('down','up+='+(.48*T));
-    tl.to(this.st,{y:GROUND,duration:.32*T,ease:'power2.in'},'down');
-    tl.to(P('body').a,{sy:1.1,sx:.93,duration:.28*T,ease:'power1.in'},'down');
-    tl.to(P('upperL').a,{r:armUp*.55,duration:.3*T},'down').to(P('upperR').a,{r:-armUp*.55,duration:.3*T},'down');
-    if(P('earL'))tl.to(P('earL').a,{r:this.id==='lala'?18:6,duration:.3*T},'down').to(P('earR').a,{r:this.id==='lala'?-18:-6,duration:.3*T},'down');
-    tl.to(P('sprout').a,{r:0,sy:1.12,duration:.3*T},'down');
-    // land
-    tl.addLabel('land','down+='+(.32*T));
+    if(P.lidL)tl.to([P.lidL.a,P.lidR.a],{sy:0,duration:.08},'up');
+    tl.to(this.sq,{sy:1.14,sx:.92,duration:.14*T,ease:'power2.out'},'up');
+    tl.to(this.st,{y:-h*.34,duration:.34*T,ease:'power2.out'},'up');
+    tl.to(this.sq,{sy:1,sx:1,duration:.25*T},'up+='+(.16*T));
+    if(P.armL)tl.to(P.armL.a,{r:arm+40,duration:.25*T,ease:'back.out(2)'},'up').to(P.armR.a,{r:-(arm+40),duration:.25*T,ease:'back.out(2)'},'up');
+    if(P.legL)tl.to([P.legL.a,P.legR.a],{y:-h*.03,duration:.2*T},'up');
+    if(P.footL)tl.to([P.footL.a,P.footR.a],{y:-h*.03,duration:.2*T},'up');
+    if(P.headG)tl.to(P.headG.a,{y:-4,duration:.2*T},'up');
+    if(P.sprout)tl.to(P.sprout.a,{sy:.85,duration:.2*T},'up').to(P.sprout.a,{sy:1.18,duration:.25*T},'up+='+(.3*T));
+    tl.addLabel('down','up+='+(.34*T));
+    tl.to(this.st,{y:0,duration:.28*T,ease:'power2.in'},'down');
+    tl.to(this.sq,{sy:1.08,sx:.95,duration:.2*T},'down');
+    if(P.legL)tl.to([P.legL.a,P.legR.a],{y:0,duration:.2*T},'down');
+    if(P.footL)tl.to([P.footL.a,P.footR.a],{y:0,duration:.2*T},'down');
+    tl.addLabel('land','down+='+(.28*T));
     tl.call(()=>this.mouth='e',null,'land');
-    tl.to(P('body').a,{sy:.76,sx:1.2,duration:.08,ease:'power2.out'},'land');
-    tl.to([P('thighL').a,P('thighR').a],{y:0,r:0,duration:.1},'land').to([P('shinL').a,P('shinR').a],{sy:1,duration:.1},'land');
-    tl.to(P('sprout').a,{sy:.8,duration:.08},'land');
-    tl.to(P('head').a,{y:10,duration:.08},'land');
-    tl.to(P('body').a,{sy:1,sx:1,duration:.65*T,ease:'elastic.out(1,.38)'},'land+=0.08');
-    tl.to(P('sprout').a,{sy:1,duration:.7,ease:'elastic.out(1,.3)'},'land+=0.08');
-    this.rest(tl,'land+=0.12',.55,'elastic.out(1,.5)');
+    tl.to(this.sq,{sy:.84,sx:1.12,duration:.08*T,ease:'power2.out'},'land');
+    if(P.headG)tl.to(P.headG.a,{y:10,duration:.08*T},'land');
+    if(P.armL)tl.to(P.armL.a,{r:-6,duration:.3,ease:'back.out(2)'},'land').to(P.armR.a,{r:6,duration:.3,ease:'back.out(2)'},'land');
+    tl.to(this.sq,{sy:1,sx:1,duration:.65*T,ease:'elastic.out(1,.38)'},'land+=.08');
+    if(P.sprout)tl.to(P.sprout.a,{sy:1,duration:.7,ease:'elastic.out(1,.3)'},'land+=.08');
+    this.rest(tl,'land+=.14',.55,'elastic.out(1,.5)');
   }
+  /* ----- Etre surpris ----- */
   surprise(){
-    this.start();const T=this.slow,P=n=>this.p[n],isOwl=this.id==='ibou';
-    const tl=this.tl=gsap.timeline();
-    tl.to(P('body').a,{sy:.9,sx:1.06,duration:.12*T,ease:'power2.out'});
-    tl.to([P('lidL').a,P('lidR').a],{sy:.3,duration:.1},0);
+    this.start();const T=this.slow,P=this.F.parts,h=this.c.h,arm=this.c.arm;
+    const tl=this.tl=gsap.timeline();this.noBlink=true;
+    tl.to(this.sq,{sy:.92,sx:1.05,duration:.12*T,ease:'power2.out'});
+    if(P.lidL)tl.to([P.lidL.a,P.lidR.a],{sy:.4,duration:.1},0);
     tl.call(()=>this.mouth='m',null,0);
     tl.addLabel('pop');
-    tl.call(()=>{this.mouth='o';this.lookLocked=true},null,'pop');
-    tl.to([P('lidL').a,P('lidR').a],{sy:0,duration:.06},'pop');
-    tl.to(P('body').a,{sy:1.16,sx:.9,duration:.12*T,ease:'power2.out'},'pop');
-    tl.to(this.st,{y:GROUND-46,duration:.18*T,ease:'power2.out'},'pop').to(this.st,{y:GROUND,duration:.22*T,ease:'power2.in'},'pop+='+(.18*T));
-    tl.to([P('eyeL').a,P('eyeR').a],{sx:1.3,sy:1.3,duration:.25,ease:'back.out(3)'},'pop');
-    tl.to([P('pupilL').a,P('pupilR').a],{sx:.68,sy:.68,x:0,y:0,duration:.2},'pop');
-    tl.to([P('browL').a,P('browR').a],{y:-12,duration:.2,ease:'back.out(3)'},'pop');
-    tl.to(P('browL').a,{r:-8,duration:.2},'pop').to(P('browR').a,{r:8,duration:.2},'pop');
-    const up=isOwl?70:150;
-    tl.to(P('upperL').a,{r:up,duration:.22,ease:'back.out(2.5)'},'pop').to(P('upperR').a,{r:-up,duration:.22,ease:'back.out(2.5)'},'pop');
-    if(!isOwl)tl.to(P('foreL').a,{r:-35,duration:.22},'pop').to(P('foreR').a,{r:35,duration:.22},'pop');
-    if(P('earL'))tl.to(P('earL').a,{r:this.id==='lala'?-28:-14,duration:.2,ease:'back.out(3)'},'pop').to(P('earR').a,{r:this.id==='lala'?28:14,duration:.2,ease:'back.out(3)'},'pop');
-    tl.to(P('sprout').a,{sy:1.25,r:0,duration:.2,ease:'back.out(3)'},'pop');
-    tl.to(P('head').a,{y:-8,duration:.2},'pop');
-    // landing squash then tremble
-    tl.to(P('body').a,{sy:.88,sx:1.1,duration:.08},'pop+='+(.4*T)).to(P('body').a,{sy:1,sx:1,duration:.3,ease:'back.out(3)'});
-    tl.to(P('body').a,{r:2.5,duration:.05,yoyo:true,repeat:7,ease:'sine.inOut'},'pop+='+(.5*T));
-    tl.to(P('body').a,{r:0,duration:.05});
+    tl.call(()=>this.mouth='o',null,'pop');
+    if(P.lidL)tl.to([P.lidL.a,P.lidR.a],{sy:0,duration:.06},'pop');
+    tl.to(this.sq,{sy:1.1,sx:.94,duration:.12*T,ease:'power2.out'},'pop');
+    tl.to(this.st,{y:-h*.09,duration:.18*T,ease:'power2.out'},'pop').to(this.st,{y:0,duration:.22*T,ease:'power2.in'},'pop+='+(.18*T));
+    if(P.eyeL)tl.to([P.eyeL.a,P.eyeR.a],{sx:1.14,sy:1.14,duration:.25,ease:'back.out(3)'},'pop');
+    if(P.browL)tl.to([P.browL.a,P.browR.a],{y:-h*.022,duration:.2,ease:'back.out(3)'},'pop');
+    if(P.armL)tl.to(P.armL.a,{r:arm+18,duration:.22,ease:'back.out(2.5)'},'pop').to(P.armR.a,{r:-(arm+18),duration:.22,ease:'back.out(2.5)'},'pop');
+    if(P.sprout)tl.to(P.sprout.a,{sy:1.22,duration:.2,ease:'back.out(3)'},'pop');
+    if(P.headG)tl.to(P.headG.a,{y:-6,duration:.2},'pop');
+    tl.to(this.sq,{sy:.9,sx:1.08,duration:.08},'pop+='+(.4*T)).to(this.sq,{sy:1,sx:1,duration:.3,ease:'back.out(3)'});
+    tl.to(this.sq,{r:2.2,duration:.05,yoyo:true,repeat:7,ease:'sine.inOut'},'pop+='+(.5*T));
+    tl.to(this.sq,{r:0,duration:.05});
     this.rest(tl,'pop+='+(1.15*T),.55,'elastic.out(1,.55)');
   }
+  /* ----- Parler ----- */
   talk(voice){
-    this.start();const T=this.slow,P=n=>this.p[n],isOwl=this.id==='ibou';
+    this.start();const T=this.slow,P=this.F.parts,arm=this.c.arm;
     const tl=this.tl=gsap.timeline();
     showBubble(this.id,this.c.name,this.c.line);
-    tl.to([P('browL').a,P('browR').a],{y:-5,duration:.25},0);
-    tl.to(P('upperR').a,{r:isOwl?-50:-75,duration:.35,ease:'back.out(2)'},.1);
-    if(!isOwl)tl.to(P('foreR').a,{r:-45,duration:.35,ease:'back.out(2)'},.1);
-    const nod=gsap.to(P('head').a,{r:3,y:3,duration:.32*T,yoyo:true,repeat:-1,ease:'sine.inOut'});
-    const wave=gsap.to(P('upperR').a,{r:'-=12',duration:.4,yoyo:true,repeat:-1,ease:'sine.inOut',delay:.45});
+    if(P.browL)tl.to([P.browL.a,P.browR.a],{y:-this.c.h*.01,duration:.25},0);
+    if(P.armR)tl.to(P.armR.a,{r:-arm*.85,duration:.35,ease:'back.out(2)'},.1);
+    const nod=gsap.to(P.headG.a,{r:2.5,y:3,duration:.34*T,yoyo:true,repeat:-1,ease:'sine.inOut'});
+    const sway=gsap.to(this.sq,{r:this.id==='ibou'?2.5:1.2,duration:.6*T,yoyo:true,repeat:-1,ease:'sine.inOut'});
+    const wave=P.armR?gsap.to(P.armR.a,{r:'-=10',duration:.4,yoyo:true,repeat:-1,ease:'sine.inOut',delay:.45}):null;
     let done=false;
-    const finish=()=>{if(done)return;done=true;nod.kill();wave.kill();clearInterval(this.mouthTimer);this.mouth='rest';hideBubble(this.id);const t2=this.tl=gsap.timeline();this.rest(t2,0,.5)};
-    this.stopTalk=()=>{if(this.src){try{this.src.stop()}catch(e){}this.src=null}nod.kill();wave.kill();clearInterval(this.mouthTimer);hideBubble(this.id);this.stopTalk=null;done=true};
+    const stopLoops=()=>{nod.kill();sway.kill();if(wave)wave.kill();clearInterval(this.mouthTimer)};
+    const finish=()=>{if(done)return;done=true;stopLoops();this.mouth='rest';hideBubble(this.id);const t2=this.tl=gsap.timeline();this.rest(t2,0,.5)};
+    this.stopTalk=()=>{if(this.src){try{this.src.stop()}catch(e){}this.src=null}stopLoops();hideBubble(this.id);this.stopTalk=null;done=true};
     const fallback=()=>{const syl=['a','e','o','a','m','e','a','o','m'];let i=0;const n=Math.round(this.c.line.length/3.2);
       this.mouthTimer=setInterval(()=>{this.mouth=i>=n?'rest':(i%4===3?'m':syl[(i*7+3)%syl.length]);i++;if(i>n+1){clearInterval(this.mouthTimer);finish()}},95*T)};
     if(voice&&audio.ok&&audio.buf[this.id]){
@@ -653,67 +438,95 @@ class Rig{
   }
 }
 
-/* =========================================================
-   Audio, bulles, caméra, boucle de rendu
-   ========================================================= */
+/* ---------- audio, bulles ---------- */
 const audio={ok:false,buf:{},ctx:null,loading:null};
 function loadAudio(){
   if(audio.loading)return audio.loading;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return Promise.resolve();
   audio.ctx=new AC();
-  audio.loading=Promise.all(Object.keys(SPEC).map(id=>fetch('talk/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>audio.ctx.decodeAudioData(ab,res,rej))).then(b=>{audio.buf[id]=b}).catch(()=>{}))).then(()=>{audio.ok=true});
+  audio.loading=Promise.all(ORDER.map(id=>fetch('talk/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>audio.ctx.decodeAudioData(ab,res,rej))).then(b=>{audio.buf[id]=b}).catch(()=>{}))).then(()=>{audio.ok=true});
   return audio.loading;
 }
 const bubbles={};
-function showBubble(id,name,text){const b=$('#bubble-'+id);b.innerHTML='';const n=document.createElement('b');n.textContent=name;b.append(n,document.createTextNode(text));bubbles[id]=true;gsap.to(b,{opacity:1,duration:.2})}
+function showBubble(id,name,text){const b=$('#bubble-'+id);b.textContent='';const n=document.createElement('b');n.textContent=name;b.append(n,document.createTextNode(text));bubbles[id]=true;gsap.to(b,{opacity:1,duration:.2})}
 function hideBubble(id){bubbles[id]=false;gsap.to($('#bubble-'+id),{opacity:0,duration:.25})}
+const svg=$('#svg');
 function placeBubbles(){
-  const box=$('#stage').getBoundingClientRect();const m=svg.getScreenCTM();if(!m)return;
-  for(const id in rigs){if(!bubbles[id])continue;const r=rigs[id];const top=r.id==='lala'?-330:r.id==='totu'?-372:-370;
-    const pt=svg.createSVGPoint();pt.x=0;pt.y=top;const sp=pt.matrixTransform(r.g.getScreenCTM());
-    const el=$('#bubble-'+id);el.style.left=(sp.x-box.left)+'px';el.style.top=(sp.y-box.top-10)+'px'}
+  const box=$('#stage').getBoundingClientRect();
+  for(const id in rigs){if(!bubbles[id])continue;const r=rigs[id];const V=r.views[r.view];
+    const pt=svg.createSVGPoint();pt.x=V.v.w/2;pt.y=-12;const sp=pt.matrixTransform(V.sq.getScreenCTM());
+    const b=$('#bubble-'+id);b.style.left=Math.min(box.width-90,Math.max(90,sp.x-box.left))+'px';b.style.top=Math.max(60,sp.y-box.top)+'px'}
 }
-const rigs={};['totu','oupi','lala','ibou'].forEach(id=>rigs[id]=new Rig(id));
 
-const cam={x:0,y:0,z:1,mx:0,my:0};
-const LAYERS=[['L-sky',.08],['L-far',.25],['L-mid',.55],['L-stage',1],['L-front',1.45]].map(([id,d])=>[document.getElementById(id),d]);
-let camTl=gsap.timeline({repeat:-1,yoyo:true}).to(cam,{z:1.07,x:-26,y:-8,duration:9,ease:'sine.inOut'}).to(cam,{z:1.02,x:24,y:4,duration:9,ease:'sine.inOut'});
-$('#stage').addEventListener('pointermove',e=>{const r=e.currentTarget.getBoundingClientRect();gsap.to(cam,{mx:((e.clientX-r.left)/r.width-.5)*-40,my:((e.clientY-r.top)/r.height-.5)*-16,duration:.8,ease:'power2.out'})});
-$('#stage').addEventListener('pointerleave',()=>gsap.to(cam,{mx:0,my:0,duration:1}));
-gsap.to('.cl',{x:(i)=>[90,-70,60,-50][i],duration:(i)=>[26,32,22,28][i],yoyo:true,repeat:-1,ease:'sine.inOut'});
-gsap.to('#rays',{opacity:.6,duration:4,yoyo:true,repeat:-1,ease:'sine.inOut'});
-const flies=[...document.querySelectorAll('#flies > g')];
-const seatEl=document.getElementById('swingSeat');
+/* ---------- decor : nuages, papillons, premier plan ---------- */
+const cloudEls=PARK.clouds.map((c,i)=>{const g=el('g',{},$('#L-clouds'));el('image',{href:`park/cloud${i}.webp`,x:c.x,y:c.y,width:c.w,height:c.h},g);return g});
+const flyEls=PARK.butterflies.map((b,i)=>{const g=el('g',{},$('#flies'));el('image',{href:`park/butterfly${i}.webp`,x:b.x,y:b.y,width:b.w,height:b.h},g);return {g,cx:b.x+b.w/2,cy:b.y+b.h/2,ph:i*1.7}});
+{const f=PARK.front;const g=el('g',{},$('#L-front'));el('image',{href:'park/front.webp',x:f.x,y:f.y,width:f.w,height:f.h},g)}
+
+const rigs={};
+for(const id of ORDER)rigs[id]=new Puppet(id);
+
+/* ---------- camera lente + parallaxe ---------- */
+const cam={x:0,y:0,z:1.04,mx:0,my:0};
+const camTl=gsap.timeline({repeat:-1,yoyo:true}).to(cam,{z:1.075,x:-22,y:-6,duration:10,ease:'sine.inOut'}).to(cam,{z:1.045,x:22,y:4,duration:10,ease:'sine.inOut'});
+const stage=$('#stage');
+stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();gsap.to(cam,{mx:((e.clientX-r.left)/r.width-.5)*-24,my:((e.clientY-r.top)/r.height-.5)*-8,duration:.8,ease:'power2.out'})});
+stage.addEventListener('pointerleave',()=>gsap.to(cam,{mx:0,my:0,duration:1}));
+const camG=$('#cam'),Lc=$('#L-clouds'),Lf=$('#L-front');
+const drift=PARK.clouds.map((c,i)=>{const o={x:0};gsap.to(o,{x:[18,-14,12,-10][i%4],duration:[16,20,13,18][i%4],yoyo:true,repeat:-1,ease:'sine.inOut'});return o});
 gsap.ticker.add((time)=>{
-  for(const [el,d] of LAYERS){const z=1+(cam.z-1)*d;el.setAttribute('transform',`translate(800 470) scale(${z.toFixed(4)}) translate(-800 -470) translate(${((cam.x+cam.mx)*d).toFixed(2)} ${((cam.y+cam.my)*d).toFixed(2)})`)}
+  const X=cam.x+cam.mx,Y=cam.y+cam.my;
+  camG.setAttribute('transform',`translate(800 340) scale(${cam.z.toFixed(4)}) translate(${(-800+X).toFixed(2)} ${(-340+Y).toFixed(2)})`);
+  Lc.setAttribute('transform',`translate(${(-X*.5).toFixed(2)} ${(-Y*.5).toFixed(2)})`);
+  cloudEls.forEach((g,i)=>g.setAttribute('transform',`translate(${drift[i].x.toFixed(2)} 0)`));
+  Lf.setAttribute('transform',`translate(800 600) scale(1.03) translate(-800 -600) translate(${(X*.35).toFixed(2)} ${(Y*.25).toFixed(2)})`);
+  flyEls.forEach(f=>{const t=time+f.ph,dx=Math.sin(t*.7)*14,dy=Math.sin(t*1.1)*9,flap=.35+.65*Math.abs(Math.sin(t*11));
+    f.g.setAttribute('transform',`translate(${(f.cx+dx).toFixed(1)} ${(f.cy+dy).toFixed(1)}) scale(${flap.toFixed(2)} 1) translate(${-f.cx} ${-f.cy})`)});
   for(const id in rigs)rigs[id].render();
-  flies.forEach((f,i)=>{const x=380+i*260+Math.sin(time*.45+i*2)*110,y=520+Math.sin(time*.8+i)*60;f.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(.5+.5*Math.abs(Math.sin(time*13+i))).toFixed(2)} 1)`)});
-  seatEl.setAttribute('transform',`rotate(${(Math.sin(time*1.2)*5).toFixed(2)} 480 474)`);
   placeBubbles();
 });
 
-/* =========================================================
-   Commandes
-   ========================================================= */
+/* ---------- commandes ---------- */
 let pick='all';
 document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{pick=b.dataset.pick;document.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))}));
 let groupWalkDir=-1;
 document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',async()=>{
-  const act=b.dataset.act;const ids=pick==='all'?['totu','oupi','lala','ibou']:[pick];
+  const act=b.dataset.act;const ids=pick==='all'?ORDER:[pick];
   if(act==='talk'){
     const voice=$('#optVoice').checked;
     if(voice){await loadAudio();if(audio.ctx&&audio.ctx.state==='suspended')await audio.ctx.resume()}
-    if(pick==='all'){let t=0;for(const id of ['oupi','lala','totu','ibou']){const r=rigs[id];setTimeout(()=>r.talk(voice),t);t+=((audio.buf[id]&&voice)?audio.buf[id].duration*1000:2600)+350}}
+    if(pick==='all'){let t=0;for(const id of ORDER){const r=rigs[id];setTimeout(()=>r.talk(voice),t);t+=((audio.buf[id]&&voice)?audio.buf[id].duration*1000:2600)+350}}
     else rigs[pick].talk(voice);
     return;
   }
-  // toute la bande marche dans le meme sens (sinon les voisins se croisent)
   const groupDir=act==='walk'&&pick==='all'?(groupWalkDir=-groupWalkDir):undefined;
   ids.forEach((id,i)=>gsap.delayedCall(pick==='all'?i*.12:0,()=>rigs[id][act](groupDir)));
 }));
 $('#optSlow').addEventListener('change',e=>gsap.globalTimeline.timeScale(e.target.checked?.3:1));
-$('#optCam').addEventListener('change',e=>{e.target.checked?camTl.resume():camTl.pause()});
-$('#optFelt').addEventListener('change',e=>document.querySelectorAll('.feltable').forEach(g=>e.target.checked?g.setAttribute('filter','url(#felt)'):g.removeAttribute('filter')));
+$('#optCam').addEventListener('change',e=>{if(e.target.checked)camTl.resume();else camTl.pause()});
+$('#optRef').addEventListener('input',e=>$('#refimg').setAttribute('opacity',(e.target.value/100).toFixed(2)));
+
+/* ---------- fiches : marionnette au repos superposee a la fiche ---------- */
+const cards=$('#cards');
+for(const id of ORDER){
+  const c=CAST[id],v=RIG[id].front;
+  const art=document.createElement('article');art.className='cc c-'+id;
+  const pad=20;
+  art.innerHTML=`<div class="in"><img class="sheet" src="ref/${id}-sheet.webp" alt="Fiche de référence de ${c.name}, quatre vues"><span class="eb"></span><h3 class="nm outlined"></h3>
+    <div class="cmp"><svg viewBox="${-pad} ${-pad} ${v.w+pad*2} ${v.h+pad*2}" role="img" aria-label="${c.name} : marionnette au repos superposée à la fiche"></svg></div>
+    <label class="cmp-ctl">Marionnette <input type="range" min="0" max="100" value="0" aria-label="Superposer la fiche de ${c.name}"> Fiche</label><ul></ul></div>`;
+  art.querySelector('.eb').textContent=c.eb;art.querySelector('.nm').textContent=c.name;
+  const ul=art.querySelector('ul');for(const t of c.ul){const li=document.createElement('li');li.textContent=t;ul.append(li)}
+  const s=art.querySelector('svg');
+  for(const p of v.parts){if(p.n.startsWith('lid'))continue;el('image',{href:'pup/'+p.f,x:p.x,y:p.y,width:p.w,height:p.h},s)}
+  const ov=el('image',{href:`ref/${id}-front.webp`,x:0,y:0,width:v.w,height:v.h,opacity:0},s);
+  art.querySelector('input').addEventListener('input',e=>ov.setAttribute('opacity',(e.target.value/100).toFixed(2)));
+  cards.append(art);
+}
+
+/* chargement : on attend les images principales avant d'enlever le message */
+const imgs=[...document.querySelectorAll('#svg image')].slice(0,40).map(i=>i.getAttribute('href'));
+Promise.all(imgs.map(src=>new Promise(r=>{const im=new Image();im.onload=im.onerror=r;im.src=src}))).then(()=>gsap.to('#loading',{opacity:0,duration:.4,onComplete:()=>$('#loading').remove()}));
 window.__rigs=rigs;window.__cam=cam;
 })();
 </script>

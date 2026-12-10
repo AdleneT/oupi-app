@@ -50,9 +50,12 @@ Les fiches montrent 4 vues (face, profil gauche, dos, profil droit). Décor de r
 ## Dossier `design/`
 
 - `design/reference/` : images sources fournies par l'équipe (ne pas retoucher).
-- `design/atelier-animation/` : fiche technique + banc d'essai des personnages articulés (SVG + GSAP).
-  Rig 2D : un groupe `<g>` par os, pivots explicites, deux couches d'animation (idle + action),
-  squash & stretch, anticipation, follow-through, parallaxe 5 plans, synchro labiale sur l'audio.
+- `design/atelier-animation/` : banc d'essai des personnages en **marionnettes HD** (SVG + GSAP).
+  Règle de fidélité : on n'interprète pas les personnages et on ne les redessine pas. Chaque couche
+  (tête, yeux, bouche, bras, jambes, pousse) est découpée dans les fiches de `design/reference/`, le décor est
+  l'image du parc. Vues de face pour jouer, profils pour marcher, jamais de vue retournée en miroir.
+  Les retouches (paupières, zones cachées) reprennent la fourrure voisine. Fabrication : `outils/README.md`.
+  `v1-vectoriel/` archive le premier essai dessiné en vecteur (abandonné : pas fidèle).
   GSAP est copié dans `vendor/` (pas de CDN). Les voix d'essai (`talk/*.mp3`) viennent d'ElevenLabs.
   C'est une page de travail : elle charge Fredoka/Nunito depuis Google Fonts, ce qui est interdit dans l'app.
 
