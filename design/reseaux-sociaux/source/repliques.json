@@ -1,0 +1,10 @@
+[
+ ["oupi-presente", "oupi", "Coucou ! Moi, c'est Oupi, un bébé koala. Parfois, je me trompe… Oups ! Tu m'aides ?"],
+ ["lala-presente", "lala", "Bonjour ! Moi, c'est Lala, la meilleure amie d'Oupi. Un petit dessin, et hop, je souris !"],
+ ["totu-presente", "totu", "Salut… Moi, c'est Totu. Je prends mon temps… Doucement… j'arrive !"],
+ ["ibou-presente", "ibou", "Hou hou ! Je suis Papi Ibou. Cinq minutes pour apprendre, et hop, on va jouer !"],
+ ["lancement-1", "oupi", "Coucou les grands ! On arrive bientôt sur votre téléphone !"],
+ ["lancement-2", "lala", "Des petites aventures de cinq minutes…"],
+ ["lancement-3", "totu", "…une chanson… et une activité à faire ensemble."],
+ ["lancement-4", "ibou", "Et après, hop ! On éteint l'écran, et on va jouer pour de vrai !"]
+]

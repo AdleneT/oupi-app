@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Kit réseaux · vidéos</title>
+<style>
+@font-face{font-family:"Fredoka";src:url("Fredoka.ttf");font-weight:300 700}
+@font-face{font-family:"Nunito";src:url("Nunito.ttf");font-weight:200 1000}
+:root{--cream:#FDF8EF;--ink:#3B2820;--ink-soft:#5B4437;--muted:#86695A;--line-strong:#D8C2A6;--apricot:#F59A4F;--apricot-ink:#B0531A;
+  --felt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#C5E6F7}
+#v{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Nunito}
+svg{position:absolute;inset:0}
+#panel{position:absolute;left:0;right:0;top:1290px;bottom:0;background:var(--cream);border-radius:80px 80px 0 0;box-shadow:0 -20px 40px -24px rgba(60,80,20,.45)}
+#panel::before{content:"";position:absolute;inset:24px 32px 0;border-radius:60px 60px 0 0;border-top:3px dashed rgba(59,40,32,.16)}
+#v::after{content:"";position:absolute;inset:0;background-image:var(--felt);background-size:240px;mix-blend-mode:multiply;opacity:.5;pointer-events:none}
+.name{position:absolute;left:0;right:0;top:80px;text-align:center;font-family:Fredoka;font-weight:600;font-size:110px;line-height:1}
+.kind{position:absolute;left:0;right:0;top:205px;text-align:center;font-family:Fredoka;font-weight:500;font-size:44px;color:var(--ink-soft)}
+.sub{position:absolute;left:80px;right:80px;top:300px;text-align:center;font-family:Fredoka;font-weight:500;font-size:50px;line-height:1.2;color:var(--ink)}
+.end{position:absolute;left:0;right:0;top:70px;text-align:center}
+.end img{height:230px}
+.soon{display:inline-flex;align-items:center;gap:16px;margin-top:40px;font-family:Fredoka;font-weight:600;font-size:36px;color:var(--ink);background:#fff;border-radius:999px;padding:18px 34px;box-shadow:inset 0 0 0 3px var(--line-strong),0 5px 0 var(--line-strong)}
+.top{position:absolute;left:0;right:0;top:90px;text-align:center}
+.chip{display:inline-flex;align-items:center;gap:14px;padding:16px 30px 16px 22px;border-radius:999px;background:rgba(255,255,255,.9);color:#55622F;font-family:Fredoka;font-weight:600;font-size:36px;box-shadow:0 10px 24px -14px rgba(35,93,144,.5)}
+.chip i{width:18px;height:18px;border-radius:50%;background:#8BAA48;box-shadow:0 0 0 6px rgba(139,170,72,.25)}
+.fade{transition:none}
+</style>
+</head>
+<body>
+<div id="v">
+  <svg id="svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+    <defs>
+      <radialGradient id="shadowG"><stop offset="0" stop-color="#3B2820" stop-opacity=".32"/><stop offset="1" stop-color="#3B2820" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="cam"><image id="bg" href="img/park_bg.webp"/><g id="shadows"></g><g id="chars"></g></g>
+  </svg>
+  <div class="top" id="top"></div>
+  <div id="panel"><div id="pc"></div></div>
+</div>
+<script src="rig.js"></script>
+<script src="voix/enveloppes.js"></script>
+<script>
+/* Rendu image par image (déterministe) : render.js appelle setup(nom) puis frame(i) pour chaque image.
+   Les marionnettes sont celles de design/atelier-animation (couches découpées dans les fiches). */
+const FPS=30;
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const $=s=>document.querySelector(s);
+const C={
+  oupi:{name:'Oupi',kind:'Bébé koala',col:'#B0531A',arm:60},
+  lala:{name:'Lala',kind:'Petite lapine',col:'#235D90',arm:62},
+  totu:{name:'Totu',kind:'Bébé tortue',col:'#6B4FA0',arm:48,slow:1.35},
+  ibou:{name:'Papi Ibou',kind:'Le hibou du parc',col:'#55622F',arm:0},
+};
+const VIS={rest:[1,1],m:[.94,.2],e:[1.07,.62],o:[.8,1.1],a:[1,1.2]};
+const BEAK={rest:0,m:0,e:4,o:7,a:9};
+const LINES={};
+const STORE=`<svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.9-.8-3-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2-1.1 2.8-2.3.9-1.3 1.2-2.5 1.2-2.6 0 0-2.4-.9-2.4-3.7zM14.1 5.6c.6-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.200 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg><svg width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M4 2.8 13.4 12 4 21.2c-.3-.2-.5-.6-.5-1V3.8c0-.4.2-.8.5-1zm10.4 10.2 2.4 2.4-11 6.3 8.6-8.7zm0-2L5.8 2.3l11 6.3-2.4 2.4zm3.5-1.8 3 1.7c.8.5.8 1.7 0 2.2l-3 1.7L15.3 12l2.6-2.8z"/></svg>`;
+
+/* ---------- marionnette (vue de face) ---------- */
+function build(id,x,foot,h){
+  const v=RIG[id].front,s=h/v.h;
+  const sh=el('ellipse',{cx:x,cy:foot-4,rx:h*.3,ry:h*.04,fill:'url(#shadowG)'},$('#shadows'));
+  const root=el('g',{},$('#chars'));
+  const g=el('g',{transform:`translate(${x} ${foot}) scale(${s}) translate(${-v.w/2} ${-v.h})`},root);
+  const sq=el('g',{},g);
+  const P={};
+  const add=(p,parent)=>{const gp=el('g',{},parent);el('image',{href:'pup/'+p.f,x:p.x,y:p.y,width:p.w,height:p.h},gp);P[p.n]={g:gp,px:p.px,py:p.py};return gp};
+  const head=v.parts.find(p=>p.n==='head'),sprout=v.parts.find(p=>p.n==='sprout');
+  const headG=el('g',{});const face=['eyeL','eyeR','mouth','beakTop','beakBot','lidL','lidR','browL','browR'];
+  for(const p of v.parts){
+    if(p.n==='sprout')continue;
+    if(p.n==='head'){sq.appendChild(headG);P.headG={g:headG,px:head.px,py:head.py};if(sprout)add(sprout,headG);add(p,headG);continue}
+    if(face.includes(p.n)){
+      if(p.n==='beakBot'){const cx=p.x+p.w/2,cy=p.py;const gm=el('g',{},headG);P.beakGap={g:gm,px:cx,py:cy};el('ellipse',{cx,cy:cy+2,rx:p.w*.32,ry:6,fill:'#5A3424'},gm)}
+      add(p,headG);continue}
+    add(p,sq);
+  }
+  return {id,c:C[id],v,s,h,x,foot,root,g,sq,P,sh,mv:{sx:1,sy:1,b:0},seed:id.length*1.7+x*.01};
+}
+const tr=(p,x,y,r,sx,sy)=>p.g.setAttribute('transform',`translate(${(p.px+x).toFixed(2)} ${(p.py+y).toFixed(2)}) rotate(${r.toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${-p.px} ${-p.py})`);
+const ease={out:t=>1-Math.pow(1-t,3),inout:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,
+  elastic:t=>t<=0?0:t>=1?1:Math.pow(2,-10*t)*Math.sin((t*10-.75)*(2*Math.PI)/3)+1};
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+/* un personnage à l'instant t : speak = {key,start} ou null ; pop = instant d'arrivée */
+function pose(M,t,speak,pop){
+  const T=M.c.slow||1,P=M.P,arm=M.c.arm,S=M.seed;
+  // parle ?
+  let k=0,env=0;
+  if(speak){const E=ENV[speak.key],f=Math.floor((t-speak.start)*FPS),dur=E.length/FPS;
+    k=clamp((t-speak.start+.25)/.35)*clamp((speak.start+dur+.35-t)/.35);
+    if(f>=0&&f<E.length)env=E[f]}
+  const spk=speak&&t>=speak.start&&t<speak.start+ENV[speak.key].length/FPS;
+  let vis='rest';
+  if(spk){vis=env<.1?'m':env<.3?'e':env<.6?'o':'a';const fr=Math.floor(t*FPS);if(vis==='a'&&fr%5===0)vis='o'}
+  const tv=VIS[vis];M.mv.sx+=(tv[0]-M.mv.sx)*.6;M.mv.sy+=(tv[1]-M.mv.sy)*.6;M.mv.b+=((BEAK[vis]||0)-M.mv.b)*.6;
+  // arrivée : petit bond
+  let popY=0,popS=1,popSX=1;
+  if(pop!=null){const u=(t-pop)/.9;if(u<0){M.root.style.opacity=0;M.sh.style.opacity=0}else{M.root.style.opacity=1;M.sh.style.opacity=1;
+    if(u<.35){const a=u/.35;popY=-M.h*.18*Math.sin(a*Math.PI)}
+    const b=clamp((u-.3)/.7);popS=1-.13*Math.sin(clamp(u/.3)*Math.PI)*(u<.3?1:0)+(u>=.3?-.12*(1-ease.elastic(b)):0);popSX=2-popS}}
+  // respiration, balancement
+  const br=Math.sin(t*2*Math.PI/(3.6*T)+S),sw=Math.sin(t*2*Math.PI/(6.2*T)+S*2);
+  const sy=(1+.0065*(1+br))*popS,sx=(1-.0025*(1+br))*popSX;
+  const r=k*(M.id==='ibou'?2.5:1.2)*Math.sin(t*2*Math.PI/(1.2*T));
+  M.sq.setAttribute('transform',`translate(${M.v.w/2} ${M.v.h+popY/M.s}) rotate(${r.toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${-M.v.w/2} ${-M.v.h})`);
+  M.sh.setAttribute('transform',`translate(${M.x} ${M.foot}) scale(${(1+popY/M.h*.9).toFixed(3)}) translate(${-M.x} ${-M.foot})`);
+  if(P.headG)tr(P.headG,0,.75+.75*sw+k*3*(.5+.5*Math.sin(t*2*Math.PI/(.68*T))),1.3*sw+k*2.5*Math.sin(t*2*Math.PI/(.68*T)),1,1);
+  // pousse : follow-through après le bond
+  let spr=4*Math.sin(t*2*Math.PI/(4.6*T)+S);
+  if(pop!=null){const u=t-pop-.35;if(u>0)spr+=14*Math.exp(-u*3.2)*Math.sin(u*14)}
+  if(P.sprout)tr(P.sprout,0,0,spr,1,1);
+  if(P.armL){const ia=2.5*Math.sin(t*2*Math.PI/(2.7*T)+S),ib=2.5*Math.sin(t*2*Math.PI/(2.9*T)+S+1);
+    tr(P.armL,0,0,-arm+ia,1,1);
+    const wave=k*(-arm*.85-10*(.5+.5*Math.sin(t*2*Math.PI/.8)));
+    tr(P.armR,0,0,arm-ib+wave,1,1)}
+  for(const n of ['legL','legR','footL','footR','body','eyeL','eyeR','beakTop'])if(P[n])tr(P[n],0,0,0,1,1);
+  if(P.browL){const by=-k*M.v.h*.012;tr(P.browL,0,by,0,1,1);tr(P.browR,0,by,0,1,1)}
+  if(P.mouth)tr(P.mouth,0,0,0,M.mv.sx,M.mv.sy);
+  if(P.beakBot){tr(P.beakBot,0,M.mv.b,0,1,1);tr(P.beakGap,0,0,0,1,Math.max(.01,M.mv.b/6));P.beakGap.g.style.opacity=M.mv.b>.4?1:0}
+  // clignements (instants fixes, un peu différents par personnage)
+  let lid=0;const per=3.1+S%1.3,ph=(t+S)%per;if(ph<.2)lid=ph<.08?ph/.08:1-(ph-.08)/.12;
+  for(const n of ['lidL','lidR'])if(P[n]){const p=P[n];p.g.style.opacity=lid>.03?1:0;p.g.setAttribute('transform',`translate(${p.px} ${p.py}) scale(1 ${Math.max(.001,lid).toFixed(3)}) translate(${-p.px} ${-p.py})`)}
+}
+
+/* ---------- scènes ---------- */
+let scene=null;
+const bg=$('#bg');
+function setBg(h,cx){const w=h*2400/1018;bg.setAttribute('width',w);bg.setAttribute('height',h);bg.setAttribute('x',540-w*cx);bg.setAttribute('y',0)}
+const panelHTML=(o)=>$('#pc').innerHTML=o;
+const endHTML=`<div class="end"><img src="img/logo.webp"><br><span class="soon">${STORE}<span>Bientôt sur iPhone, iPad et Android</span></span></div>`;
+
+const SCENES={};
+/* présentation d'un personnage : ~11 s */
+for(const [id,cx] of [['oupi',.5],['lala',.3],['totu',.7],['ibou',.62]]){
+  SCENES[id+'-presente']=()=>{
+    setBg(1420,cx);
+    const H={oupi:880,lala:840,totu:830,ibou:800}[id];
+    const M=build(id,540,1310,H);
+    const key=id+'-presente',start=1.1,dur=ENV[key].length/FPS,end=start+dur+.6,total=end+3;
+    const n=['oupi','lala','totu','ibou'].indexOf(id)+1;
+    $('#top').innerHTML=`<span class="chip"><i></i>Nouvel ami · ${n}/4</span>`;
+    return {total,audio:[[key,start]],frame(t){
+      pose(M,t,{key,start},.2);
+      const mode=t<end?'intro':'end';
+      if(scene.mode!==mode){scene.mode=mode;panelHTML(mode==='intro'?`<div class="name" style="color:${C[id].col}">${C[id].name}</div><div class="kind">${C[id].kind}</div><div class="sub" id="sub"></div>`:endHTML)}
+      if(mode==='intro'){const s=$('#sub');const on=t>start-.1;s.textContent=on?LINE[key]:'';s.style.opacity=on?clamp((t-start+.1)/.25):0}
+      else{const a=ease.out(clamp((t-end)/.5));$('#pc').style.transform=`translateY(${(1-a)*60}px)`;$('#pc').style.opacity=a}
+      $('#top').style.opacity=clamp(1-(t-end)/.3);
+    }};
+  };
+}
+/* bande-annonce : les quatre amis, la caméra va vers celui qui parle */
+SCENES['lancement']=()=>{
+  setBg(1420,.5);
+  const foot=1300;
+  const cast=[['lala',250,520],['oupi',470,620],['totu',680,470],['ibou',875,540]];
+  const Ms={};for(const [id,x,h] of cast)Ms[id]=build(id,x,foot,h);
+  const seq=[['lancement-1','oupi'],['lancement-2','lala'],['lancement-3','totu'],['lancement-4','ibou']];
+  let t0=2.0;const sp={};
+  for(const [key,id] of seq){sp[id]={key,start:t0};t0+=ENV[key].length/FPS+.45}
+  const end=t0+.3,total=end+3.4;
+  $('#top').innerHTML=`<span class="chip"><i></i>Oupi et ses amis arrivent</span>`;
+  // caméra : plan large, puis vers le personnage qui parle
+  const shots=[[0,540,1000,1]];
+  for(const [key,id] of seq){const M=Ms[id];shots.push([sp[id].start-.35,M.x,foot-M.h*.55,1.45])}
+  shots.push([end-.2,540,1000,1]);
+  const cam=$('#cam');
+  return {total,audio:seq.map(([k,id])=>[k,sp[id].start]),frame(t){
+    let i=0;while(i+1<shots.length&&shots[i+1][0]<=t)i++;
+    const a=shots[i],b=shots[i+1]||a;const prev=shots[i-1]||a;
+    const u=ease.inout(clamp((t-a[0])/.7));const from=i>0?prev:a;
+    const X=from[1]+(a[1]-from[1])*u,Y=from[2]+(a[2]-from[2])*u,Z=from[3]+(a[3]-from[3])*u;
+    cam.setAttribute('transform',`translate(540 820) scale(${Z.toFixed(4)}) translate(${(-X).toFixed(1)} ${(-Y+ (Z-1)*-120).toFixed(1)}) translate(0 ${(1000-820).toFixed(1)})`);
+    cast.forEach(([id],j)=>pose(Ms[id],t,sp[id],.25+j*.22));
+    let cur=null;for(const [key,id] of seq){const s=sp[id];if(t>=s.start-.15&&t<s.start+ENV[key].length/FPS+.3)cur=[key,id]}
+    const mode=t<end?'intro':'end';
+    if(scene.mode!==mode){scene.mode=mode;panelHTML(mode==='intro'?`<div class="name" id="nm" style="font-size:90px"></div><div class="sub" id="sub" style="top:230px;font-size:54px"></div>`:endHTML)}
+    if(mode==='intro'){
+      const nm=$('#nm'),s=$('#sub');
+      if(cur){nm.textContent=C[cur[1]].name;nm.style.color=C[cur[1]].col;s.textContent=LINE[cur[0]]}
+      else if(t<2){nm.textContent='';s.innerHTML='Quatre amis arrivent<br>bientôt…'}
+      else{nm.textContent='';s.textContent=''}
+    }else{const a=ease.out(clamp((t-end)/.5));$('#pc').style.transform=`translateY(${(1-a)*60}px)`;$('#pc').style.opacity=a}
+  }};
+};
+let LINE={};
+window.setup=(name,lines)=>{LINE=lines;scene=SCENES[name]();scene.mode=null;return {total:scene.total,audio:scene.audio}};
+window.frame=(i)=>scene.frame(i/FPS);
+</script>
+</body>
+</html>
