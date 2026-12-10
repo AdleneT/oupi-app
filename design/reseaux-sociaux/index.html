@@ -1,0 +1,224 @@
+<title>Kit réseaux Oupi</title>
+<meta name="claude:search" content="Kit de lancement sur les réseaux sociaux pour l'appli Oupi et ses amis : photos de profil, bannières, posts, stories, carrousel et vidéos verticales des quatre personnages. Chaque visuel a sa légende à copier, et la page donne les bios par réseau, les hashtags, un calendrier sur quatre semaines et un texte pour la presse. Style feutrine douce, crème et abricot, comme une galerie de médias pour réseaux sociaux.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, tendre : c'est le kit d'une marque pour enfants, lu par ses créateurs
+   IDEA une boîte à couture en feutrine : chaque visuel est un patron cousu, prêt à publier
+   PICTURE la bande-annonce dans un téléphone, avec les quatre présentations rangées à côté
+   COLOUR crème #FDF8EF, encre #3B2820, abricot #F59A4F, sauge #8BAA48 ; la nuit du site en sombre
+   TYPE Fredoka (titres) + Nunito (texte), celles du site
+   LAYOUT laptop : titre et téléphone côte à côte, les 4 vidéos en rangée ; téléphone : titre, vidéo, rangée qui défile */
+:root{color-scheme:light dark;--bg:light-dark(#FDF8EF,#171B3F);--paper:light-dark(#FFFFFF,#232A5A);--paper2:light-dark(#FAEFE0,#1E2450);--ink:light-dark(#3B2820,#F4EFE6);--soft:light-dark(#5B4437,#D6D2EA);--muted:light-dark(#86695A,#B6B2D4);--line:light-dark(#EEDFCB,#39407A);--seam:light-dark(rgba(59,40,32,.18),rgba(244,239,230,.25));--apricot:#F59A4F;--aink:light-dark(#B0531A,#FFB47A);--asoft:light-dark(#FDE6CF,#3A3466);--leaf:#8BAA48;--sage:light-dark(#55622F,#C8D99A);--sagesoft:light-dark(#ECEFDA,#283062)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(36px,5.4vw,56px)}
+h2{font-size:clamp(28px,3.4vw,40px)}
+h3{font-size:20px}
+a{color:var(--aink)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--paper2)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero img.logo{height:92px;display:block;margin-bottom:18px}
+.lead{font-size:18px;color:var(--soft);max-width:34em;margin:14px 0 22px}
+.nav{display:flex;flex-wrap:wrap;gap:8px}
+.nav a{font-family:Fredoka;font-weight:600;font-size:15px;text-decoration:none;color:var(--ink);background:var(--paper);border-radius:999px;padding:9px 16px;box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--line)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin-top:22px}
+.facts div{background:var(--paper);border-radius:20px;padding:12px 14px;border:2px dashed var(--seam)}
+.facts b{display:block;font-family:Fredoka;font-size:30px;color:var(--aink);line-height:1.1}
+.facts span{font-size:14px;color:var(--muted)}
+.reel{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(2,minmax(0,1fr));grid-template-rows:auto auto;gap:14px;align-items:start}
+.phone{grid-row:span 2;background:#2a2320;border-radius:36px;padding:10px;box-shadow:0 30px 50px -30px rgba(120,70,30,.6)}
+.phone video{display:block;width:100%;aspect-ratio:9/16;border-radius:28px;background:#C5E6F7}
+.mini video{display:block;width:100%;aspect-ratio:9/16;border-radius:20px;background:#C5E6F7;box-shadow:0 14px 26px -18px rgba(120,70,30,.6)}
+.mini p,.phone p{margin:6px 4px 0;font-size:14px;color:var(--muted)}
+.phone p{color:#E9DDD3;text-align:center;margin:8px 0 2px}
+.sechead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:22px}
+.sechead p{margin:6px 0 0;color:var(--soft);max-width:44em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:var(--paper);border-radius:26px;padding:10px 10px 14px;position:relative;display:flex;flex-direction:column}
+.card::before{content:"";position:absolute;inset:5px;border-radius:22px;border:2px dashed var(--seam);pointer-events:none}
+.card.wide{grid-column:1/-1}
+.card a.pic{display:block;border-radius:18px;overflow:hidden;background:var(--paper2)}
+.card img{display:block;width:100%;height:auto}
+.card .meta{padding:10px 6px 0;display:flex;flex-direction:column;gap:6px;flex:1}
+.card .name{font-family:Fredoka;font-weight:600;font-size:16px;line-height:1.2}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--asoft);color:var(--aink);white-space:nowrap}
+.chip.g{background:var(--sagesoft);color:var(--sage)}
+.cap{font-size:14px;color:var(--soft);white-space:pre-line;margin:0}
+.btn{font:600 14px Fredoka,sans-serif;border:0;border-radius:999px;padding:8px 14px;background:var(--apricot);color:#fff;cursor:pointer;box-shadow:0 3px 0 #D9782E;align-self:flex-start;margin-top:auto}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #D9782E}
+.btn:focus-visible,.nav a:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.carousel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.carousel a{flex:0 0 min(260px,70%);scroll-snap-align:start;border-radius:16px;overflow:hidden}
+.twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.bio{background:var(--paper);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;border:2px dashed var(--seam)}
+.bio p{margin:0;white-space:pre-line}
+.bio small{color:var(--muted)}
+.scroll{overflow-x:auto;background:var(--paper);border-radius:22px;border:2px dashed var(--seam)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Fredoka;font-weight:600;background:var(--paper2)}
+td:first-child{font-family:Fredoka;font-weight:600;white-space:nowrap;color:var(--aink)}
+tr.j td{background:var(--asoft)}
+ul.sp{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.sp li{position:relative;padding-left:30px}
+ul.sp li::before{content:"";position:absolute;left:0;top:3px;width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21v-7' stroke='%235E7F2A' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M12 14C9.6 14 4.5 12.6 4.5 8.4 4.5 5.9 6.6 4.4 8.6 5.2 10.7 6 12 9 12 14Z' fill='%238BAA48'/%3E%3Cpath d='M12 14c2.4 0 7.5-1.4 7.5-5.6 0-2.5-2.1-4-4.1-3.2C13.3 6 12 9 12 14Z' fill='%239DBE55'/%3E%3C/svg%3E") center/contain no-repeat}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags code{font:600 14px Nunito,sans-serif;background:var(--paper);border-radius:999px;padding:5px 12px;box-shadow:inset 0 0 0 2px var(--line)}
+footer{color:var(--muted);font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);font:600 15px Fredoka,sans-serif;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.reel{grid-template-columns:repeat(2,minmax(0,1fr))}.phone{grid-column:1/-1;grid-row:auto;max-width:330px;justify-self:center;width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card .cap{display:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+
+<section class="band"><div class="wrap hero">
+  <div>
+    <img class="logo" src="img/logo.webp" alt="Oupi et ses amis">
+    <h1>Le kit réseaux sociaux du lancement</h1>
+    <p class="lead">Tout ce qu’il faut pour annoncer l’appli sur Instagram, TikTok, Facebook, YouTube, LinkedIn, X et Pinterest. Les personnages sont ceux du site et des fiches, rien n’est redessiné. Chaque visuel a sa légende prête à copier.</p>
+    <nav class="nav" aria-label="Sections">
+      <a href="#videos">Vidéos</a><a href="#profils">Profils</a><a href="#teasing">Teasing</a><a href="#lancement">Lancement</a><a href="#apres">Après</a><a href="#bios">Bios</a><a href="#calendrier">Calendrier</a><a href="#presse">Presse</a>
+    </nav>
+    <div class="facts">
+      <div><b>41</b><span>visuels aux bons formats</span></div>
+      <div><b>5</b><span>vidéos verticales parlantes</span></div>
+      <div><b>7</b><span>réseaux couverts</span></div>
+      <div><b>4</b><span>semaines de calendrier</span></div>
+    </div>
+  </div>
+  <div class="reel" id="videos">
+    <div class="phone"><video src="videos/lancement.mp4" poster="videos/affiches/lancement.jpg" controls playsinline preload="metadata"></video><p>Bande-annonce · 21 s</p></div>
+    <div class="mini"><video src="videos/oupi-presente.mp4" poster="videos/affiches/oupi-presente.jpg" controls playsinline preload="none"></video><p>Oupi · 10 s</p></div>
+    <div class="mini"><video src="videos/lala-presente.mp4" poster="videos/affiches/lala-presente.jpg" controls playsinline preload="none"></video><p>Lala · 11 s</p></div>
+    <div class="mini"><video src="videos/totu-presente.mp4" poster="videos/affiches/totu-presente.jpg" controls playsinline preload="none"></video><p>Totu · 12 s</p></div>
+    <div class="mini"><video src="videos/ibou-presente.mp4" poster="videos/affiches/ibou-presente.jpg" controls playsinline preload="none"></video><p>Papi Ibou · 10 s</p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="profils"><div class="wrap">
+  <div class="sechead"><div><h2>1. Profils et bannières</h2><p>À poser une fois sur chaque compte. Les bannières gardent logo et personnages dans la zone visible sur téléphone.</p></div></div>
+  <div class="grid" id="g-profils"></div>
+</div></section>
+
+<section class="band" id="teasing"><div class="wrap">
+  <div class="sechead"><div><h2>2. Teasing, avant la sortie</h2><p>Les pousses intriguent, puis un ami par post, puis la bande au complet. Chaque post a sa story assortie et sa vidéo.</p></div></div>
+  <div class="grid" id="g-teasing"></div>
+</div></section>
+
+<section class="band alt" id="lancement"><div class="wrap">
+  <div class="sechead"><div><h2>3. Le jour du lancement</h2><p>Le jour J, « Bientôt » devient « Disponible » avec les liens des stores. Le carrousel se publie en un seul post de 7 images.</p></div></div>
+  <div class="grid" id="g-lancement"></div>
+</div></section>
+
+<section class="band" id="apres"><div class="wrap">
+  <div class="sechead"><div><h2>4. Après le lancement</h2><p>Des posts utiles aux parents : repères sur les écrans, petites missions à faire à la maison, rituel du soir, Noël.</p></div></div>
+  <div class="grid" id="g-apres"></div>
+</div></section>
+
+<section class="band alt" id="bios"><div class="wrap">
+  <div class="sechead"><div><h2>Bios des comptes</h2><p>Nom partout : Oupi et ses amis. Identifiant à vérifier : @oupietsesamis, sinon @oupi.app. Lien : minuitsoixante.fr.</p></div></div>
+  <div class="twocol" id="biolist"></div>
+  <h3 style="margin:30px 0 12px">Hashtags (5 à 8 sur Instagram, 3 à 5 sur TikTok, 1 à 3 ailleurs)</h3>
+  <div class="tags" id="tags"></div>
+</div></section>
+
+<section class="band" id="calendrier"><div class="wrap">
+  <div class="sechead"><div><h2>Calendrier sur 4 semaines</h2><p>J = jour de sortie sur les stores. Publier vers 12 h 30 ou 20 h 30, pendant la sieste ou après le coucher.</p></div></div>
+  <div class="scroll"><table id="cal"><thead><tr><th>Jour</th><th>Instagram · Facebook</th><th>TikTok · Shorts</th><th>Stories</th><th>LinkedIn · X · Pinterest</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="presse"><div class="wrap twocol">
+  <div class="bio">
+    <h2>Texte pour la presse</h2>
+    <p id="press"></p>
+    <button class="btn" type="button" data-copy="press">Copier le texte</button>
+  </div>
+  <div>
+    <h2 style="margin-bottom:16px">Les règles du kit</h2>
+    <ul class="sp">
+      <li>On parle aux parents : les 3-5 ans ne sont pas sur les réseaux.</li>
+      <li>Les personnages restent ceux du site et des fiches, jamais redessinés.</li>
+      <li>Pas de pub ciblée sur les enfants. Pas de photo d’enfant sans accord écrit.</li>
+      <li>Le modèle d’avis ne sert qu’avec un vrai avis, recopié tel quel, avec l’accord du parent.</li>
+      <li>Les repères santé citent le carnet de santé (2025) et ne remplacent pas un médecin.</li>
+      <li>YouTube : déclarer honnêtement si les vidéos sont « conçues pour les enfants ».</li>
+      <li>À compléter : date de sortie, liens des stores, contact presse, mentions légales du site.</li>
+    </ul>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Fichiers et sources dans le dépôt oupi-app, branche dimitrivisu, dossier design/reseaux-sociaux (textes.md reprend tous les textes). Les vidéos et visuels se refont avec source/render.js et source/video.js.</div></footer>
+<div class="toast" id="toast" role="status">Copié</div>
+
+<script>
+{
+const T={
+ pousses:"Quelque chose pousse au parc… 🌱🌱🌱🌱\nQuatre petites pousses, quatre amis qui arrivent bientôt. Vous les rencontrez dès demain.\n#OupiEtSesAmis #bientotdisponible #parents #maternelle",
+ oupi:"Voici Oupi, bébé koala 🧡\nCurieux, tendre et un peu maladroit. Quand il se trompe, il dit « Oups ! » et demande à ton enfant de l’aider. C’est le héros de chaque épisode.\nNouvel ami 1/4 · Bientôt sur iPhone, iPad et Android.\n#OupiEtSesAmis #maternelle #applienfant #parents",
+ lala:"Voici Lala, petite lapine 🩵\nLa meilleure amie d’Oupi. Elle a de grandes émotions, et un dessin suffit à lui rendre le sourire. Avec elle, les enfants mettent des mots sur ce qu’ils ressentent.\nNouvel ami 2/4.\n#OupiEtSesAmis #emotions #educationbienveillante #parents",
+ totu:"Voici Totu, bébé tortue 💜\nLe plus petit de la bande. Il prend son temps, et c’est très bien comme ça. « Doucement… j’arrive ! »\nNouvel ami 3/4.\n#OupiEtSesAmis #maternelle #parents",
+ ibou:"Voici Papi Ibou, le hibou du parc 💚\nAvec ses lunettes et sa cape, il rassure, il explique… et il sait quand c’est l’heure d’aller jouer. « Cinq minutes, et hop, on va jouer ! »\nNouvel ami 4/4.\n#OupiEtSesAmis #tempsdecran #parents",
+ bande:"Lala, Oupi, Totu et Papi Ibou. Quatre peluches qui vivent au parc 🌳\nIls arrivent bientôt sur ton téléphone, pour des aventures de 5 minutes. Et après ? On éteint, et on joue pour de vrai.\nActive les notifications pour ne pas rater le lancement 🔔\n#OupiEtSesAmis #bientotdisponible #maternelle #parents",
+ bientot:"C’est bientôt ! 🧡 Oupi, Lala, Totu et Papi Ibou arrivent sur iPhone, iPad et Android.\nSans pub, sans compte à créer, sans lecture automatique.\n#OupiEtSesAmis #bientotdisponible",
+ pourquoi:"La plupart des applis veulent que ton enfant reste. Oupi veut qu’il parte jouer.\nOn a créé Oupi pour les 3-5 ans et leurs grands : 5 minutes, une seule notion, un rituel qui éteint l’écran, et une activité à faire ensemble. Et c’est toi qui règles le temps d’écran.\nGlisse pour tout voir 👉\n#OupiEtSesAmis #tempsdecran #ecransenfants #parentalite #maternelle",
+ episode:"Comment se passe un épisode d’Oupi ? ⏱️\n0:00 Bonjour ! · 0:15 Le petit problème · 0:45 L’aventure · 3:45 La chanson · 4:45 Le rituel de fin.\nÀ 5:00, c’est fini. Pas d’épisode suivant, pas de lecture automatique.\n#OupiEtSesAmis #tempsdecran #parents",
+ vs:"Ce qu’on a voulu changer 🌱\nPas de lecture automatique, pas de pub, pas de série de jours à tenir, pas de compte, aucune donnée collectée. Juste 5 minutes, et on va jouer.\n#OupiEtSesAmis #sansPub #ecransenfants",
+ repere:"Vrai ou faux ? 🦉 Papi Ibou répond avec les repères du carnet de santé (édition 2025).\nCes repères ne remplacent pas l’avis d’un médecin.\n#tempsdecran #ecransenfants #parentalite #OupiEtSesAmis",
+ m1:"Petite mission du jour 🌱 Le dessin-cadeau\n10 à 20 minutes, avec ce qu’on a à la maison. Raconte-nous en commentaire comment ça s’est passé !\n#activiteenfant #activitesmaternelle #emotions #OupiEtSesAmis",
+ m2:"Petite mission du jour 🌱 La chasse aux couleurs\n10 à 20 minutes, avec ce qu’on a à la maison. Raconte-nous en commentaire comment ça s’est passé !\n#activiteenfant #activitesmaternelle #OupiEtSesAmis",
+ m3:"Petite mission du jour 🌱 Le geste du soir\nTon enfant montre à un grand comment il se brosse les dents. Raconte-nous comment ça s’est passé !\n#routineDuSoir #activitesmaternelle #OupiEtSesAmis",
+ avis:"À publier seulement avec un vrai avis, recopié tel quel, avec l’accord écrit du parent. Modifier le texte dans source/visuels.html puis relancer le rendu.",
+ rituel:"Oupi bâille… c’est l’heure d’éteindre 🌙\nL’appli dort de 19 h à 7 h (réglable de 17 h à 21 h). Et seul un parent peut la réveiller.\n#routineDuSoir #tempsdecran #OupiEtSesAmis",
+ noel:"Doux Noël à toute la famille 🎄\nCe soir, on éteint les écrans et on se fait plein de câlins. Oupi, Lala, Totu et Papi Ibou.\n#JoyeuxNoel #OupiEtSesAmis",
+ pin:"Le dessin-cadeau : une activité pour parler des émotions (3-5 ans)\n15 minutes, une feuille et des crayons. Votre enfant dessine pour quelqu’un qu’il aime, puis vous offrez le dessin ensemble. Une question à lui poser : « À ton avis, comment il va se sentir ? »",
+ profil:"Photo de profil : Instagram, TikTok, Facebook, YouTube, X.",
+ logo:"Photo de profil : LinkedIn et Pinterest.",
+ banniere:"À poser en couverture du compte."
+};
+const V='visuels/';
+const G={
+ profils:[['1-profils/profil-avatar-oupi.png','Avatar Oupi','1080 × 1080','profil'],['1-profils/profil-avatar-logo.png','Avatar logo','1080 × 1080','logo'],['1-profils/banniere-youtube-2560x1440.jpg','Bannière YouTube','2560 × 1440','banniere',1],['1-profils/banniere-facebook-1640x624.jpg','Couverture Facebook','1640 × 624','banniere',1],['1-profils/banniere-linkedin-1584x396.jpg','Bannière LinkedIn','1584 × 396','banniere',1],['1-profils/banniere-x-1500x500.jpg','Bannière X','1500 × 500','banniere',1]],
+ teasing:[['pousses','Les pousses','J-14'],['oupi','Oupi','J-12'],['lala','Lala','J-10'],['totu','Totu','J-8'],['ibou','Papi Ibou','J-6'],['bande','La bande','J-4']].flatMap(([k,n,j],i)=>{const f=`2-teasing/teasing-0${i+1}-${k}`;return [[f+'-post.jpg',n+' · post',`1080 × 1350 · ${j}`,k],[f+'-story.jpg',n+' · story',`1080 × 1920 · ${j}`,k]]}),
+ lancement:[['3-lancement/lancement-bientot-post.jpg','Bientôt · post','1080 × 1350 · J','bientot'],['3-lancement/lancement-bientot-story.jpg','Bientôt · story','1080 × 1920 · J','bientot'],['3-lancement/lancement-bientot-carre.jpg','Bientôt · carré','1080 × 1080 · LinkedIn, X','bientot'],['carrousel','Carrousel « Pourquoi Oupi »','7 × 1080 × 1350 · J-2','pourquoi'],['3-lancement/lancement-un-episode-5-minutes.jpg','Un épisode, 5 minutes','1080 × 1350 · J+2','episode'],['3-lancement/lancement-appli-classique-vs-oupi.jpg','Appli classique vs Oupi','1080 × 1350 · J+4','vs']],
+ apres:[['4-apres/apres-reperes-papi-ibou-01.jpg','Repère 1 · avant 3 ans','J+7','repere'],['4-apres/apres-reperes-papi-ibou-02.jpg','Repère 2 · entre 3 et 6 ans','J+14','repere'],['4-apres/apres-reperes-papi-ibou-03.jpg','Repère 3 · regarder ensemble','J+21','repere'],['4-apres/apres-petite-mission-01.jpg','Mission · dessin-cadeau','J+9','m1'],['4-apres/apres-petite-mission-02.jpg','Mission · chasse aux couleurs','J+16','m2'],['4-apres/apres-petite-mission-03.jpg','Mission · geste du soir','J+23','m3'],['4-apres/apres-rituel-du-soir.jpg','Le rituel du soir','J+11','rituel'],['4-apres/apres-modele-avis-parent.jpg','Modèle · avis de parent','à remplir','avis'],['4-apres/apres-noel-post.jpg','Noël · post','24-25 déc.','noel'],['4-apres/apres-noel-story.jpg','Noël · story','24-25 déc.','noel'],['4-apres/pinterest-dessin-cadeau-1000x1500.jpg','Épingle Pinterest','1000 × 1500','pin']]
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const card=([f,n,fmt,k,wide])=>{
+  const pic=f==='carrousel'
+    ?`<div class="carousel">${Array.from({length:7},(_,i)=>{const p=`${V}3-lancement/lancement-carrousel-pourquoi-0${i+1}.jpg`;return `<a href="${p}"><img src="${p}" loading="lazy" alt="Carrousel, image ${i+1} sur 7"></a>`}).join('')}</div>`
+    :`<a class="pic" href="${V+f}"><img src="${V+f}" loading="lazy" alt="${esc(n)}"></a>`;
+  return `<article class="card${wide||f==='carrousel'?' wide':''}">${pic}<div class="meta"><div class="name">${esc(n)}</div><div class="chips">${fmt.split(' · ').map((c,i)=>`<span class="chip${i?' g':''}">${esc(c)}</span>`).join('')}</div><p class="cap">${esc(T[k])}</p><button class="btn" type="button" data-copy="${k}">Copier la légende</button></div></article>`};
+for(const g in G)document.getElementById('g-'+g).innerHTML=G[g].map(card).join('');
+
+const BIOS=[
+ ['Instagram','150 caractères max','5 minutes pour apprendre. Puis on éteint, et on joue pour de vrai 🌱\nAppli pour les 3-5 ans · 0 pub · 0 compte\nBientôt sur iPhone et Android'],
+ ['TikTok','80 caractères max','5 min pour apprendre, puis on éteint 🌱 Appli 3-5 ans, bientôt !'],
+ ['Facebook','Description de la page','Oupi et ses amis, ce sont quatre peluches qui vivent au parc : Oupi le bébé koala, Lala la petite lapine, Totu le bébé tortue et Papi Ibou, le hibou du parc. Notre appli pour les 3-5 ans propose de petites aventures de 5 minutes, une notion par épisode, une chanson, puis un rituel qui éteint l’écran et une activité à faire ensemble. Sans pub, sans compte, sans lecture automatique. Bientôt sur iPhone, iPad et Android.'],
+ ['YouTube','Description de la chaîne','Bienvenue au parc d’Oupi ! Oupi, Lala, Totu et Papi Ibou accompagnent les 3-5 ans dans de petites aventures de 5 minutes : couleurs, formes, chiffres, émotions, routines. Après chaque épisode, Oupi va dormir : on éteint l’écran, et on va jouer pour de vrai. Ici, on présente l’appli aux parents. Bientôt sur iPhone, iPad et Android.'],
+ ['LinkedIn','Slogan et à propos','L’appli des 3-5 ans qui veut que les enfants partent jouer.\n\nLa plupart des applis veulent que l’enfant reste. Oupi veut qu’il parte jouer. Nous construisons une appli éducative pour les 3-5 ans : 5 minutes, une notion, un rituel de fin qui éteint l’écran, une activité à faire en famille. Zéro pub, zéro traqueur, zéro compte, aucune donnée collectée. Lancement prochainement sur iOS et Android.'],
+ ['X','160 caractères max','L’appli des 3-5 ans qui veut qu’ils partent jouer 🌱 5 min pour apprendre, puis on éteint. 0 pub, 0 compte. Bientôt sur iPhone et Android.'],
+ ['Pinterest','Description du profil','Activités simples pour les 3-5 ans, à faire avec ce qu’on a à la maison, avec Oupi et ses amis. Couleurs, formes, émotions, routines.']];
+BIOS.forEach(([n,,t])=>T['bio-'+n]=t);
+document.getElementById('biolist').innerHTML=BIOS.map(([n,h,t])=>`<div class="bio"><h3>${n}</h3><small>${h}</small><p>${esc(t)}</p><button class="btn" type="button" data-copy="bio-${n}">Copier la bio</button></div>`).join('');
+document.getElementById('tags').innerHTML=['#OupiEtSesAmis','#Oupi','#parentalite','#parents','#mamans','#papas','#vieDeParents','#educationbienveillante','#maternelle','#3ans','#4ans','#5ans','#petitesection','#moyennesection','#tempsdecran','#ecransenfants','#sansPub','#activiteenfant','#activitesmaternelle','#bricolageenfant','#applienfant','#bientotdisponible'].map(t=>`<code>${t}</code>`).join('');
+
+const CAL=[['J-14','Les pousses (post)','—','Les pousses + sondage « Vous avez deviné ? »','LinkedIn : annonce du projet'],['J-12','Oupi (post)','Vidéo Oupi','Oupi (story)','—'],['J-10','Lala (post)','Vidéo Lala','Lala (story)','—'],['J-8','Totu (post)','Vidéo Totu','Totu (story)','—'],['J-6','Papi Ibou (post)','Vidéo Papi Ibou','Papi Ibou (story)','—'],['J-4','La bande (post)','—','La bande + compte à rebours','X : la bande'],['J-2','Carrousel « Pourquoi Oupi »','—','« Plus que 2 jours »','LinkedIn : carrousel complet'],['J','Bande-annonce + « Disponible »','Bande-annonce','« Disponible » + lien des stores','LinkedIn, X : annonce + liens'],['J+2','Un épisode, c’est 5 minutes','Bande-annonce (rediffusion)','Boîte à questions des parents','—'],['J+4','Appli classique vs Oupi','—','Sondage sur le temps d’écran','Pinterest : dessin-cadeau'],['J+7','Repère de Papi Ibou 1','Oupi (rediffusion)','—','—'],['J+9','Mission : dessin-cadeau','—','Dessins reçus (avec accord)','Pinterest'],['J+11','Le rituel du soir','—','—','—'],['J+14','Repère de Papi Ibou 2','Lala (rediffusion)','—','LinkedIn : premiers retours'],['J+16','Mission : chasse aux couleurs','—','—','Pinterest'],['J+18','Avis de parent (si vrai avis)','—','—','—'],['J+21','Repère de Papi Ibou 3','Totu (rediffusion)','—','—'],['J+23','Mission : geste du soir','—','—','Pinterest'],['24-25 déc.','Noël (post)','—','Noël (story)','X, Facebook']];
+document.querySelector('#cal tbody').innerHTML=CAL.map(r=>`<tr class="${r[0]==='J'?'j':''}">${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+T.press="Oupi et ses amis, l’appli des 3-5 ans qui veut que les enfants partent jouer\n\nLa plupart des applis pour enfants sont faites pour qu’on y reste : lecture automatique, séries de jours à tenir, publicités. Oupi et ses amis fait l’inverse. Chaque épisode dure 5 minutes et apprend une seule notion de maternelle (couleurs, formes, chiffres, émotions, routines). L’enfant répond à voix haute, touche le bon objet, chante la chanson. Puis Oupi bâille : on éteint l’écran, et on va jouer pour de vrai, avec une activité à faire en famille.\n\nLes personnages : Oupi, bébé koala curieux et un peu maladroit ; Lala, petite lapine aux grandes émotions ; Totu, bébé tortue qui prend son temps ; Papi Ibou, le hibou du parc, qui rassure et explique.\n\nLes engagements : zéro publicité, zéro traqueur, zéro compte à créer, zéro lecture automatique, zéro achat sans le parent. Le parent règle le nombre d’épisodes par jour et l’heure du dodo ; quand Oupi dort, l’appli se ferme.\n\nDisponible prochainement sur iPhone, iPad et Android. Site : minuitsoixante.fr\nContact presse : à compléter";
+document.getElementById('press').textContent=T.press;
+
+const toast=document.getElementById('toast');let tid=0;
+const say=m=>{toast.textContent=m;toast.classList.add('on');clearTimeout(tid);tid=setTimeout(()=>toast.classList.remove('on'),1600)};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;
+  try{await navigator.clipboard.writeText(T[b.dataset.copy]);say('Copié')}catch(err){say('Copie impossible ici : sélectionne le texte')}});
+}
+</script>

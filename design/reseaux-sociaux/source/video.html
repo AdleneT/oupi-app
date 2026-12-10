@@ -11,7 +11,8 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#C5E6F7}
 #v{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Nunito}
-svg{position:absolute;inset:0}
+#svg{position:absolute;inset:0}
+.soon svg{flex:none}
 #panel{position:absolute;left:0;right:0;top:1290px;bottom:0;background:var(--cream);border-radius:80px 80px 0 0;box-shadow:0 -20px 40px -24px rgba(60,80,20,.45)}
 #panel::before{content:"";position:absolute;inset:24px 32px 0;border-radius:60px 60px 0 0;border-top:3px dashed rgba(59,40,32,.16)}
 #v::after{content:"";position:absolute;inset:0;background-image:var(--felt);background-size:240px;mix-blend-mode:multiply;opacity:.5;pointer-events:none}
@@ -186,7 +187,7 @@ SCENES['lancement']=()=>{
   }};
 };
 let LINE={};
-window.setup=(name,lines)=>{LINE=lines;scene=SCENES[name]();scene.mode=null;return {total:scene.total,audio:scene.audio}};
+window.setup=(name,lines)=>{LINE=Object.fromEntries(Object.entries(lines).map(([k,v])=>[k,v.replace(/ ([?!:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0')]));scene=SCENES[name]();scene.mode=null;return {total:scene.total,audio:scene.audio}};
 window.frame=(i)=>scene.frame(i/FPS);
 </script>
 </body>
