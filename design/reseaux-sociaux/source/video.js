@@ -2,20 +2,22 @@
 //   node video.js                 -> toutes les vidéos
 //   node video.js oupi-presente   -> une seule
 //   node video.js lancement --test 2.5,6  -> seulement des images fixes à ces instants (vérification)
+//   ajouter --h pour la version horizontale 1920x1080 (YouTube) -> ../videos/horizontal/<nom>.mp4
 const {chromium}=require('playwright');
 const path=require('path'),fs=require('fs'),os=require('os'),{execFileSync}=require('child_process');
 const ALL=['oupi-presente','lala-presente','totu-presente','ibou-presente','lancement'];
 const args=process.argv.slice(2);const ti=args.indexOf('--test');const test=ti>=0?args[ti+1].split(',').map(Number):null;
 const names=args.filter((a,i)=>!a.startsWith('--')&&(ti<0||i!==ti+1));
+const H=args.includes('--h');const VW=H?1920:1080,VH=H?1080:1920;
 const LINES=Object.fromEntries(JSON.parse(fs.readFileSync(path.join(__dirname,'repliques.json'))).map(([k,,t])=>[k,t]));
-const OUT=path.join(__dirname,'..','videos');fs.mkdirSync(OUT,{recursive:true});
+const OUT=path.join(__dirname,'..','videos',H?'horizontal':'');fs.mkdirSync(OUT,{recursive:true});
 (async()=>{
   const b=await chromium.launch();
   for(const name of (names.length?names:ALL)){
-    const p=await b.newPage({viewport:{width:1080,height:1920}});
+    const p=await b.newPage({viewport:{width:VW,height:VH}});
     const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('requestfailed',r=>errs.push('échec '+r.url()));
     await p.goto('file://'+path.join(__dirname,'video.html'));await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);
-    const info=await p.evaluate(([n,l])=>setup(n,l),[name,LINES]);
+    const info=await p.evaluate(([n,l,o])=>setup(n,l,o),[name,LINES,H?'h':'v']);
     const N=Math.ceil(info.total*30);
     const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'oupi-'));
     if(test){

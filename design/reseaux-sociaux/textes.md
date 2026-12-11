@@ -98,7 +98,7 @@ Lien dans la bio : https://www.minuitsoixante.fr (penser à ajouter un vrai cont
 
 ### Lancement
 
-**Bande-annonce** (vidéo `lancement.mp4` : Reels, TikTok, Shorts, Facebook)
+**Bande-annonce** (vidéo `lancement.mp4` : Reels, TikTok, Shorts ; `horizontal/lancement.mp4` : chaîne YouTube, Facebook, LinkedIn)
 > Oupi et ses amis arrivent 🌱
 > Des petites aventures de 5 minutes, une chanson, une activité à faire ensemble… et après, on éteint l'écran.
 > Bientôt sur iPhone, iPad et Android.
@@ -155,6 +155,8 @@ Lien dans la bio : https://www.minuitsoixante.fr (penser à ajouter un vrai cont
 > Description : 15 minutes, une feuille et des crayons. Votre enfant dessine pour quelqu'un qu'il aime, puis vous offrez le dessin ensemble. Une question à lui poser : « À ton avis, comment il va se sentir ? »
 
 ## 5. Calendrier sur 4 semaines
+
+Vidéos : les fichiers de `videos/` sont verticaux (1080 × 1920, Shorts, Reels, TikTok) ; ceux de `videos/horizontal/` sont en 1920 × 1080 pour la chaîne YouTube, Facebook et LinkedIn. Sur YouTube, publier chaque présentation dans les deux formats : la verticale en Short, l'horizontale en vidéo classique.
 
 J = jour de sortie sur les stores. Heures conseillées : 12 h 30 ou 20 h 30 (sieste et coucher des enfants).
 

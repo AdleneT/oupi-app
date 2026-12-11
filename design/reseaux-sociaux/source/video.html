@@ -14,6 +14,12 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#C5E6F7}
 #svg{position:absolute;inset:0}
 .soon svg{flex:none}
 #panel{position:absolute;left:0;right:0;top:1290px;bottom:0;background:var(--cream);border-radius:80px 80px 0 0;box-shadow:0 -20px 40px -24px rgba(60,80,20,.45)}
+body.h,body.h #v{width:1920px;height:1080px}
+body.h #panel{left:1180px;top:0;right:0;bottom:0;border-radius:80px 0 0 80px;box-shadow:-20px 0 40px -24px rgba(60,80,20,.45)}
+body.h #panel::before{inset:32px 0 32px 24px;border-radius:60px 0 0 60px;border-top:0;border-left:3px dashed rgba(59,40,32,.16)}
+body.h .name{top:300px;font-size:96px}body.h .kind{top:410px}body.h .sub{left:70px;right:60px;top:500px;font-size:46px}
+body.h .end{top:300px}body.h .end img{height:210px}body.h .soon{font-size:30px}
+body.h .top{left:0;width:1180px;top:60px}
 #panel::before{content:"";position:absolute;inset:24px 32px 0;border-radius:60px 60px 0 0;border-top:3px dashed rgba(59,40,32,.16)}
 #v::after{content:"";position:absolute;inset:0;background-image:var(--felt);background-size:240px;mix-blend-mode:multiply;opacity:.5;pointer-events:none}
 .name{position:absolute;left:0;right:0;top:80px;text-align:center;font-family:Fredoka;font-weight:600;font-size:110px;line-height:1}
@@ -128,7 +134,8 @@ function pose(M,t,speak,pop){
 /* ---------- scènes ---------- */
 let scene=null;
 const bg=$('#bg');
-function setBg(h,cx){const w=h*2400/1018;bg.setAttribute('width',w);bg.setAttribute('height',h);bg.setAttribute('x',540-w*cx);bg.setAttribute('y',0)}
+let L=false;
+function setBg(h,cx){const w=h*2400/1018;bg.setAttribute('width',w);bg.setAttribute('height',h);bg.setAttribute('x',(L?590:540)-w*cx);bg.setAttribute('y',0)}
 const panelHTML=(o)=>$('#pc').innerHTML=o;
 const endHTML=`<div class="end"><img src="img/logo.webp"><br><span class="soon">${STORE}<span>Bientôt sur iPhone, iPad et Android</span></span></div>`;
 
@@ -136,9 +143,9 @@ const SCENES={};
 /* présentation d'un personnage : ~11 s */
 for(const [id,cx] of [['oupi',.5],['lala',.3],['totu',.7],['ibou',.62]]){
   SCENES[id+'-presente']=()=>{
-    setBg(1420,cx);
+    setBg(L?1300:1420,L?cx*.85+.05:cx);
     const H={oupi:880,lala:840,totu:830,ibou:800}[id];
-    const M=build(id,540,1310,H);
+    const M=L?build(id,590,1030,H*.98):build(id,540,1310,H);
     const key=id+'-presente',start=1.1,dur=ENV[key].length/FPS,end=start+dur+.6,total=end+3;
     const n=['oupi','lala','totu','ibou'].indexOf(id)+1;
     $('#top').innerHTML=`<span class="chip"><i></i>Nouvel ami · ${n}/4</span>`;
@@ -154,9 +161,9 @@ for(const [id,cx] of [['oupi',.5],['lala',.3],['totu',.7],['ibou',.62]]){
 }
 /* bande-annonce : les quatre amis, la caméra va vers celui qui parle */
 SCENES['lancement']=()=>{
-  setBg(1420,.5);
-  const foot=1300;
-  const cast=[['lala',250,520],['oupi',470,620],['totu',680,470],['ibou',875,540]];
+  setBg(L?1300:1420,L?.33:.5);
+  const foot=L?1030:1300;
+  const cast=L?[['lala',215,560],['oupi',480,680],['totu',735,505],['ibou',965,585]]:[['lala',250,520],['oupi',470,620],['totu',680,470],['ibou',875,540]];
   const Ms={};for(const [id,x,h] of cast)Ms[id]=build(id,x,foot,h);
   const seq=[['lancement-1','oupi'],['lancement-2','lala'],['lancement-3','totu'],['lancement-4','ibou']];
   let t0=2.0;const sp={};
@@ -164,20 +171,20 @@ SCENES['lancement']=()=>{
   const end=t0+.3,total=end+3.4;
   $('#top').innerHTML=`<span class="chip"><i></i>Oupi et ses amis arrivent</span>`;
   // caméra : plan large, puis vers le personnage qui parle
-  const shots=[[0,540,1000,1]];
-  for(const [key,id] of seq){const M=Ms[id];shots.push([sp[id].start-.35,M.x,foot-M.h*.55,1.45])}
-  shots.push([end-.2,540,1000,1]);
+  const W0=L?[590,560,1]:[540,1000,1];const shots=[[0,...W0]];
+  for(const [key,id] of seq){const M=Ms[id];shots.push(L?[sp[id].start-.35,M.x,foot-M.h*.5,1.25]:[sp[id].start-.35,M.x,foot-M.h*.55,1.45])}
+  shots.push([end-.2,...W0]);
   const cam=$('#cam');
   return {total,audio:seq.map(([k,id])=>[k,sp[id].start]),frame(t){
     let i=0;while(i+1<shots.length&&shots[i+1][0]<=t)i++;
     const a=shots[i],b=shots[i+1]||a;const prev=shots[i-1]||a;
     const u=ease.inout(clamp((t-a[0])/.7));const from=i>0?prev:a;
     const X=from[1]+(a[1]-from[1])*u,Y=from[2]+(a[2]-from[2])*u,Z=from[3]+(a[3]-from[3])*u;
-    cam.setAttribute('transform',`translate(540 820) scale(${Z.toFixed(4)}) translate(${(-X).toFixed(1)} ${(-Y+ (Z-1)*-120).toFixed(1)}) translate(0 ${(1000-820).toFixed(1)})`);
+    if(L)cam.setAttribute('transform',`translate(590 560) scale(${Z.toFixed(4)}) translate(${(-X).toFixed(1)} ${(-Y).toFixed(1)})`);else cam.setAttribute('transform',`translate(540 820) scale(${Z.toFixed(4)}) translate(${(-X).toFixed(1)} ${(-Y+ (Z-1)*-120).toFixed(1)}) translate(0 ${(1000-820).toFixed(1)})`);
     cast.forEach(([id],j)=>pose(Ms[id],t,sp[id],.25+j*.22));
     let cur=null;for(const [key,id] of seq){const s=sp[id];if(t>=s.start-.15&&t<s.start+ENV[key].length/FPS+.3)cur=[key,id]}
     const mode=t<end?'intro':'end';
-    if(scene.mode!==mode){scene.mode=mode;panelHTML(mode==='intro'?`<div class="name" id="nm" style="font-size:90px"></div><div class="sub" id="sub" style="top:230px;font-size:54px"></div>`:endHTML)}
+    if(scene.mode!==mode){scene.mode=mode;panelHTML(mode==='intro'?`<div class="name" id="nm" style="font-size:90px"></div><div class="sub" id="sub" style="top:${L?420:230}px;font-size:${L?48:54}px"></div>`:endHTML)}
     if(mode==='intro'){
       const nm=$('#nm'),s=$('#sub');
       if(cur){nm.textContent=C[cur[1]].name;nm.style.color=C[cur[1]].col;s.textContent=LINE[cur[0]]}
@@ -187,7 +194,7 @@ SCENES['lancement']=()=>{
   }};
 };
 let LINE={};
-window.setup=(name,lines)=>{LINE=Object.fromEntries(Object.entries(lines).map(([k,v])=>[k,v.replace(/ ([?!:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0')]));scene=SCENES[name]();scene.mode=null;return {total:scene.total,audio:scene.audio}};
+window.setup=(name,lines,orient)=>{L=orient==='h';if(L){document.body.classList.add('h');const sv=$('#svg');sv.setAttribute('viewBox','0 0 1920 1080');sv.setAttribute('width',1920);sv.setAttribute('height',1080)}LINE=Object.fromEntries(Object.entries(lines).map(([k,v])=>[k,v.replace(/ ([?!:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0')]));scene=SCENES[name]();scene.mode=null;return {total:scene.total,audio:scene.audio}};
 window.frame=(i)=>scene.frame(i/FPS);
 </script>
 </body>

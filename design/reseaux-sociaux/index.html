@@ -36,6 +36,14 @@ a{color:var(--aink)}
 .phone video{display:block;width:100%;aspect-ratio:9/16;border-radius:28px;background:#C5E6F7}
 .mini video{display:block;width:100%;aspect-ratio:9/16;border-radius:20px;background:#C5E6F7;box-shadow:0 14px 26px -18px rgba(120,70,30,.6)}
 .mini p,.phone p{margin:6px 4px 0;font-size:14px;color:var(--muted)}
+.yt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.yt .main{grid-column:1/-1}
+.yt figure{margin:0;background:var(--paper);border-radius:24px;padding:10px;position:relative}
+.yt figure::before{content:"";position:absolute;inset:5px;border-radius:20px;border:2px dashed var(--seam);pointer-events:none}
+.yt video{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;background:#C5E6F7}
+.yt figcaption{font-family:Fredoka;font-weight:600;font-size:16px;padding:8px 6px 2px}
+.yt figcaption span{font-family:Nunito;font-weight:600;font-size:14px;color:var(--muted)}
+@media(max-width:600px){.yt{grid-template-columns:minmax(0,1fr)}}
 .phone p{color:#E9DDD3;text-align:center;margin:8px 0 2px}
 .sechead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:22px}
 .sechead p{margin:6px 0 0;color:var(--soft);max-width:44em}
@@ -85,11 +93,11 @@ footer{color:var(--muted);font-size:14px}
     <h1>Le kit réseaux sociaux du lancement</h1>
     <p class="lead">Tout ce qu’il faut pour annoncer l’appli sur Instagram, TikTok, Facebook, YouTube, LinkedIn, X et Pinterest. Les personnages sont ceux du site et des fiches, rien n’est redessiné. Chaque visuel a sa légende prête à copier.</p>
     <nav class="nav" aria-label="Sections">
-      <a href="#videos">Vidéos</a><a href="#profils">Profils</a><a href="#teasing">Teasing</a><a href="#lancement">Lancement</a><a href="#apres">Après</a><a href="#bios">Bios</a><a href="#calendrier">Calendrier</a><a href="#presse">Presse</a>
+      <a href="#videos">Vidéos</a><a href="#youtube">YouTube</a><a href="#profils">Profils</a><a href="#teasing">Teasing</a><a href="#lancement">Lancement</a><a href="#apres">Après</a><a href="#bios">Bios</a><a href="#calendrier">Calendrier</a><a href="#presse">Presse</a>
     </nav>
     <div class="facts">
       <div><b>41</b><span>visuels aux bons formats</span></div>
-      <div><b>5</b><span>vidéos verticales parlantes</span></div>
+      <div><b>10</b><span>vidéos parlantes, verticales et horizontales</span></div>
       <div><b>7</b><span>réseaux couverts</span></div>
       <div><b>4</b><span>semaines de calendrier</span></div>
     </div>
@@ -103,7 +111,18 @@ footer{color:var(--muted);font-size:14px}
   </div>
 </div></section>
 
-<section class="band alt" id="profils"><div class="wrap">
+<section class="band alt" id="youtube"><div class="wrap">
+  <div class="sechead"><div><h2>Vidéos horizontales pour YouTube</h2><p>Les mêmes cinq vidéos en 1920 × 1080, pour la chaîne YouTube, Facebook et LinkedIn. Les versions verticales restent pour les Shorts, Reels et TikTok.</p></div></div>
+  <div class="yt">
+    <figure class="main"><video src="videos/horizontal/lancement.mp4" poster="videos/horizontal/affiches/lancement.jpg" controls playsinline preload="metadata"></video><figcaption>Bande-annonce <span>· 21 s · 1920 × 1080</span></figcaption></figure>
+    <figure><video src="videos/horizontal/oupi-presente.mp4" poster="videos/horizontal/affiches/oupi-presente.jpg" controls playsinline preload="none"></video><figcaption>Oupi <span>· 10 s</span></figcaption></figure>
+    <figure><video src="videos/horizontal/lala-presente.mp4" poster="videos/horizontal/affiches/lala-presente.jpg" controls playsinline preload="none"></video><figcaption>Lala <span>· 11 s</span></figcaption></figure>
+    <figure><video src="videos/horizontal/totu-presente.mp4" poster="videos/horizontal/affiches/totu-presente.jpg" controls playsinline preload="none"></video><figcaption>Totu <span>· 12 s</span></figcaption></figure>
+    <figure><video src="videos/horizontal/ibou-presente.mp4" poster="videos/horizontal/affiches/ibou-presente.jpg" controls playsinline preload="none"></video><figcaption>Papi Ibou <span>· 10 s</span></figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="profils"><div class="wrap">
   <div class="sechead"><div><h2>1. Profils et bannières</h2><p>À poser une fois sur chaque compte. Les bannières gardent logo et personnages dans la zone visible sur téléphone.</p></div></div>
   <div class="grid" id="g-profils"></div>
 </div></section>
