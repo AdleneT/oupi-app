@@ -1,0 +1,187 @@
+<title>Oupi one-pager investisseurs</title>
+<meta name="claude:search" content="Fiche de présentation d'une page pour les investisseurs de l'appli éducative Oupi et ses amis, pour les 3-5 ans. Une feuille au format A4 sur fond crème, avec les personnages en feutrine, une frise de l'épisode de 5 minutes, les engagements, le modèle, l'avancement et la demande. Aussi appelée one-pager, fiche synthèse ou executive summary.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE work, mais l'univers chaleureux de la marque (feutrine, parc pastel)
+   IDEA une fiche A4 imprimée, comme une page de carnet, prête à glisser dans une enveloppe
+   PICTURE la frise de l'épisode à l'échelle réelle des 5 minutes, prolongée par l'activité hors écran
+   COLOUR crème #FDF8EF, encre #3B2820, abricot #F59A4F / #B0531A, sauge #ECEFDA / #55622F, nuit #26305A
+   TYPE Fredoka + Nunito (la charte du site)
+   LAYOUT une feuille de 210 mm : en-tête logo + promesse + bande des personnages, frise pleine largeur, puis grille 2 colonnes ; une colonne sur téléphone */
+:root{color-scheme:light;--bg:#EFE6D6;--paper:#FDF8EF;--paper2:#FAEFE0;--ink:#3B2820;--muted:#7A5D4F;--line:#EEDFCB;--apri:#F59A4F;--apriInk:#B0531A;--apriSoft:#FDE6CF;--sage:#ECEFDA;--sageInk:#55622F;--night:#26305A;--onNight:#F4EFE6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Nunito,Arial,sans-serif;overflow-x:clip}
+.wrap{padding-block:clamp(16px,3vw,40px);padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+.sheet{max-width:880px;margin:0 auto;background:var(--paper);border-radius:20px;box-shadow:0 1px 0 #e3d6c1,0 10px 30px -18px rgba(59,40,32,.35);padding:clamp(20px,4vw,44px);display:grid;gap:22px}
+h1,h2,h3{font-family:Fredoka,'Trebuchet MS',sans-serif;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(28px,4.4vw,40px);line-height:1.05;font-weight:600}
+h2{font-size:19px;font-weight:600;margin-bottom:6px}
+p{margin:0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.logo{width:150px;height:auto;display:block;margin-bottom:12px}
+.lead{font-size:16.5px;color:var(--muted);margin-top:8px;max-width:34em}
+.tag{display:inline-block;margin-top:12px;font-weight:800;font-size:13px;color:var(--apriInk);background:var(--apriSoft);border-radius:999px;padding:4px 12px}
+.band{display:flex;align-items:flex-end;gap:2px}
+.band img{height:118px;width:auto;display:block}
+.band img:nth-child(3){height:100px}
+.panel{background:var(--paper2);border-radius:16px;padding:16px 18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.vs p{color:var(--muted)}
+.vs b{color:var(--ink)}
+.night{background:var(--night);color:var(--onNight)}
+.night p{color:#D3D6E8}
+.night b{color:var(--onNight)}
+/* frise */
+.tl-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tl-head p{color:var(--muted);font-size:13.5px}
+.tl{display:flex;margin-top:10px;border-radius:12px;overflow:hidden;height:46px}
+.seg{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;border-right:2px solid var(--paper)}
+.seg:last-child{border-right:0}
+.labels{display:flex;margin-top:6px;font-size:12.5px;color:var(--muted)}
+.labels span{white-space:nowrap}.sh{display:none}
+.after{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px}
+.after .chip{background:var(--sage);color:var(--sageInk);font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.zeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.zero{background:var(--paper2);border-radius:14px;padding:12px 12px 14px}
+.zero strong{display:block;font-family:Fredoka,sans-serif;font-size:34px;line-height:1;color:var(--apriInk)}
+.zero span{display:block;font-weight:800;margin-top:4px;line-height:1.2}
+.zero small{display:block;color:var(--muted);font-size:13px;margin-top:4px;line-height:1.35}
+ul{margin:4px 0 0;padding-left:18px}
+li{margin:2px 0}
+.muted{color:var(--muted)}
+.blank{color:var(--apriInk);font-weight:800}
+.night .blank{color:var(--apri)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.step{border-radius:12px;padding:10px 12px;font-size:13.5px}
+.step b{display:block;font-size:12.5px;margin-bottom:2px}
+.done{background:var(--sage)}.done b{color:var(--sageInk)}
+.next{background:var(--apriSoft)}.next b{color:var(--apriInk)}
+.later{background:#fff;border:1.5px dashed var(--line)}.later b{color:var(--muted)}
+.ask{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+.ask h2{color:var(--onNight)}
+.use{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;font-size:13.5px}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted);border-top:1.5px dashed var(--line);padding-top:12px}
+.note{font-size:12.5px;color:var(--muted);text-align:center;max-width:880px;margin:10px auto 0}
+@media(max-width:640px){.top{grid-template-columns:1fr}.band{justify-content:center}.band img{height:92px}.band img:nth-child(3){height:78px}.two,.ask{grid-template-columns:1fr}.zeros{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:1fr}.seg{font-size:11px}.labels{font-size:11px}.lg{display:none}.sh{display:inline}.labels span:nth-child(2){visibility:hidden}.after{flex-direction:column;align-items:flex-start}}
+@media print{@page{size:A4;margin:10mm}body{background:#fff;font-size:12.5px}.wrap{padding:0}.sheet{box-shadow:none;border-radius:0;padding:0;gap:14px;max-width:none}.note{display:none}.sheet{zoom:.77}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+
+<div class="wrap">
+<article class="sheet">
+
+<header class="top">
+<div>
+<img class="logo" src="img/logo_word.webp" alt="Oupi et ses amis">
+<h1>5 minutes pour apprendre.<br>Puis on éteint.</h1>
+<p class="lead">L’appli éducative des 3-5 ans qui veut que l’enfant parte jouer. Une notion de maternelle par épisode, un rituel qui éteint l’écran, une activité à faire en famille. Sur iPhone, iPad et Android, prochainement.</p>
+<span class="tag">Dossier investisseurs · Décembre 2026</span>
+</div>
+<div class="band" aria-label="Les quatre personnages">
+<img src="img/oupi_wave.webp" alt="Oupi, bébé koala">
+<img src="img/lala_wave.webp" alt="Lala, petite lapine">
+<img src="img/totu_wave.webp" alt="Totu, bébé tortue">
+<img src="img/ibou_explain.webp" alt="Papi Ibou, le hibou du parc">
+</div>
+</header>
+
+<section class="two">
+<div class="panel vs">
+<h2>Le constat</h2>
+<p>La plupart des applis pour enfants sont faites pour qu’on y reste : <b>lecture automatique</b>, <b>séries de jours à tenir</b>, <b>publicités et traceurs</b>. Les parents cherchent un écran court, utile, qui sait s’arrêter.</p>
+</div>
+<div class="panel night">
+<h2>Notre réponse</h2>
+<p><b>Oupi veut que l’enfant parte jouer.</b> Quatre peluches qui vivent au parc (Oupi, Lala, Totu et Papi Ibou) apprennent une notion en 5 minutes. Puis Oupi bâille : on éteint, et on joue pour de vrai.</p>
+</div>
+</section>
+
+<section>
+<div class="tl-head"><h2>Un épisode, à l’échelle</h2><p>0:00 bonjour · 0:15 le petit problème · 4:45 Oupi s’endort · 5:00 fin, pas d’épisode suivant</p></div>
+<div class="tl" id="tl" role="img" aria-label="Frise de l’épisode : bonjour, petit problème, aventure, chanson, rituel de fin, sur 5 minutes"></div>
+<div class="labels" id="labels" aria-hidden="true"></div>
+<div class="after"><span class="chip">Ensuite, hors écran</span><span>une activité de 10 à 20 minutes à faire ensemble : chasse aux couleurs, dessin-cadeau, compter et ranger…</span></div>
+</section>
+
+<section>
+<h2>Nos engagements, écrits dans le code</h2>
+<div class="zeros">
+<div class="zero"><strong>0</strong><span>pub</span><small>Aucun SDK de publicité ou de mesure.</small></div>
+<div class="zero"><strong>0</strong><span>compte</span><small>Tout reste sur l’appareil.</small></div>
+<div class="zero"><strong>0</strong><span>lecture auto</span><small>Après un épisode, Oupi dort.</small></div>
+<div class="zero"><strong>0</strong><span>achat sans parent</span><small>Contrôle parental avant tout achat.</small></div>
+</div>
+<p class="muted" style="margin-top:8px;font-size:13.5px">Le parent règle le nombre d’épisodes par jour (1 par défaut, jusqu’à 3) et l’heure du dodo : quand Oupi dort, l’appli se ferme.</p>
+</section>
+
+<section class="two">
+<div>
+<h2>Le modèle</h2>
+<ul>
+<li><b>Gratuit :</b> 5 épisodes (couleurs, formes, chiffres, émotions, routines), sans pub.</li>
+<li><b>Abonnement</b> (<span class="blank">[€__]</span> par mois) : les 10 épisodes et les suivants, le juke-box des chansons, les activités en famille.</li>
+<li>L’enfant ne voit jamais d’écran d’achat.</li>
+</ul>
+</div>
+<div>
+<h2>Le marché</h2>
+<ul>
+<li><span class="blank">[__]</span> enfants de 3 à 5 ans en France <span class="muted">(source à ajouter)</span>, et les familles francophones.</li>
+<li>Acteurs installés conçus hors de France : Lingokids, Khan Academy Kids, Pok Pok, Sago Mini, Toca Boca.</li>
+<li>Notre place : pensée en français, une promesse simple, une activité en famille.</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>Où on en est</h2>
+<div class="steps">
+<div class="step done"><b>Fait</b>Prototype iOS et Android (10 écrans, règles parentales testées), personnages animés et doublés, kit de lancement sur 7 réseaux.</div>
+<div class="step next"><b>Prochaines étapes</b>Épisode pilote en vidéo, les 10 épisodes et leurs chansons, achats intégrés, épisodes hors ligne.</div>
+<div class="step later"><b>Ensuite</b>Lancement sur les stores, nouveaux épisodes en ligne sans mise à jour, boutique de peluches.</div>
+</div>
+</section>
+
+<section class="two">
+<div>
+<h2>L’équipe</h2>
+<p><b>Dimitri <span class="blank">[nom]</span></b>, univers, visuels et lancement. <span class="blank">[Parcours en une ligne]</span></p>
+<p style="margin-top:6px"><b class="blank">[Prénom Nom]</b>, produit et développement de l’appli. <span class="blank">[Parcours en une ligne]</span></p>
+</div>
+<div class="panel night ask" style="grid-template-columns:1fr">
+<div>
+<h2>Notre demande</h2>
+<p>Nous cherchons <span class="blank">[€__]</span> sur <span class="blank">[__ mois]</span> pour produire les 10 épisodes et lancer l’appli.</p>
+</div>
+<div class="use">
+<span>Épisodes <span class="blank">[__ %]</span></span><span>Appli <span class="blank">[__ %]</span></span>
+<span>Lancement <span class="blank">[__ %]</span></span><span>Équipe <span class="blank">[__ %]</span></span>
+</div>
+</div>
+</section>
+
+<footer class="foot">
+<span><b style="color:var(--ink)">Oupi et ses amis</b> · « Cinq minutes, et hop, on va jouer ! »</span>
+<span>minuitsoixante.fr · <span class="blank">[e-mail de contact]</span></span>
+</footer>
+
+</article>
+<p class="note">Les éléments en orange entre crochets sont à compléter avant l’envoi.</p>
+</div>
+
+<script>
+{
+const steps=[
+  {t:0,end:15,label:"Bonjour",c:"#DCEEF8"},
+  {t:15,end:45,label:"Petit problème",c:"#FDE6CF"},
+  {t:45,end:225,label:"L’aventure : l’enfant répond et touche",short:"L’aventure",c:"#F7C79C"},
+  {t:225,end:285,label:"La chanson",c:"#D4E3AE"},
+  {t:285,end:300,label:"Dodo",c:"#C9CCE0"}
+];
+const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const tl=document.getElementById("tl"),lb=document.getElementById("labels");
+tl.innerHTML=steps.map(s=>`<div class="seg" style="flex:${s.end-s.t};background:${s.c}" title="${mmss(s.t)} → ${mmss(s.end)}">${s.end-s.t>=60?`<span class="lg">${s.label}</span><span class="sh">${s.short||s.label}</span>`:""}</div>`).join("");
+lb.innerHTML=steps.map((s,i)=>`<span style="flex:${s.end-s.t}">${i===0||s.end-s.t>=30?mmss(s.t):""}</span>`).join("")+`<span>5:00</span>`;
+}
+</script>
