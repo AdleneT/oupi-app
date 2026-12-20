@@ -14,7 +14,8 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
   static const _kPremium = 'premium';
   static const _kSound = 'sound';
   static const _kFast = 'fastPlayback';
-  static const _keys = [_kOnboarding, _kDailyLimit, _kSleepHour, _kPremium, _kSound, _kFast];
+  static const _kWakeUntil = 'wakeUntil';
+  static const _keys = [_kOnboarding, _kDailyLimit, _kSleepHour, _kPremium, _kSound, _kFast, _kWakeUntil];
 
   @override
   Future<ParentalSettings> load() async {
@@ -26,6 +27,7 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
       premium: _prefs.getBool(_kPremium) ?? d.premium,
       sound: _prefs.getBool(_kSound) ?? d.sound,
       fastPlayback: _prefs.getBool(_kFast) ?? d.fastPlayback,
+      wakeUntil: DateTime.tryParse(_prefs.getString(_kWakeUntil) ?? ''),
     );
   }
 
@@ -37,6 +39,10 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
         _prefs.setBool(_kPremium, s.premium),
         _prefs.setBool(_kSound, s.sound),
         _prefs.setBool(_kFast, s.fastPlayback),
+        if (s.wakeUntil case final until?)
+          _prefs.setString(_kWakeUntil, until.toIso8601String())
+        else
+          _prefs.remove(_kWakeUntil),
       ]);
 
   @override

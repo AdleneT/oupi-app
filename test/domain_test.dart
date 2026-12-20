@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +6,7 @@ import 'package:oupi/domain/entities/parental_settings.dart';
 import 'package:oupi/domain/entities/viewing_history.dart';
 import 'package:oupi/domain/rules/parent_gate.dart';
 import 'package:oupi/domain/rules/viewing_rules.dart';
+import 'package:oupi/presentation/widgets/song_art.dart';
 
 import 'helpers.dart';
 
@@ -53,9 +55,20 @@ void main() {
       expect(c.episodes, hasLength(10));
       expect(c.episodes.where((e) => !e.premium), hasLength(5));
       final ep4 = c.byId('ep04')!;
-      expect(ep4.title, 'Un cadeau pour Lolo');
+      expect(ep4.title, 'Un cadeau pour Lala');
       expect(ep4.activity.isDetailed, isTrue);
       expect(ep4.interactionsAsset, 'assets/data/interactions/ep04.json');
+    });
+
+    test('la chanson des couleurs est embarquée avec sa miniature', () {
+      final ep1 = testCatalog().byId('ep01')!;
+      expect(ep1.song, 'Les couleurs');
+      expect(ep1.songSeconds, 46);
+      expect(File(ep1.songAudio!).existsSync(), isTrue);
+      expect(File(ep1.songCover!).existsSync(), isTrue);
+      final art = vignetteArts['ep01']!;
+      expect(File(art.plate).existsSync(), isTrue);
+      expect(File(art.character).existsSync(), isTrue);
     });
 
     test('rangé par famille puis par numéro', () {

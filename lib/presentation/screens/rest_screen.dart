@@ -1,13 +1,17 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
-import '../../application/app_scope.dart';
 import '../../domain/entities/episode.dart';
-import '../responsive.dart';
+import '../../application/app_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/premium.dart';
+import '../widgets/scenery.dart';
 
-/// Écran de repos après le rituel de fin (GDD §7) : Oupi dort sous le ciel étoilé.
-/// Aucune vignette d'un autre épisode, aucune lecture automatique, un bouton discret pour l'accueil.
+/// Écran de repos après le rituel de fin (GDD §7) : le parc s'est endormi, Oupi (et Lala, dans ses
+/// épisodes) dorment sur un nuage qui flotte. Aucune vignette d'un autre épisode, aucune lecture
+/// automatique, un seul bouton discret aux couleurs de la nuit pour revenir à l'accueil.
 class RestScreen extends StatelessWidget {
   const RestScreen({super.key, required this.episode});
   final Episode episode;
@@ -15,61 +19,58 @@ class RestScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final asleepUntilTomorrow = state.limitReached;
-    final withLolo = episode.title != null;
-    final l = context.layout;
+    final withLala = episode.title != null;
+    final (asset, aspect, dream) = withLala ? duoCloud : oupiCloud;
     return Scaffold(
-      body: NightSky(
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, c) {
-              // Les deux personnages côte à côte doivent tenir dans la largeur : 0,72 × (0,56 + 0,44) de la hauteur.
-              final oupi = characterHeight(c, heightFraction: 0.56, widthFraction: withLolo ? 0.4 : 0.6);
-              final lolo = oupi * 0.78;
-              return Stack(
-                children: [
-                  Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            BreathingCharacter(asset: oupiImage, height: oupi, asleep: true, label: 'Oupi dort'),
-                            if (withLolo) ...[
-                              SizedBox(width: l.sp(18)),
-                              BreathingCharacter(asset: loloImage, height: lolo, asleep: true, label: 'Lolo dort'),
-                            ],
-                          ],
-                        ),
-                        SizedBox(height: l.sp(20)),
-                        NightCaption(asleepUntilTomorrow ? 'Il fait dodo, reviens demain !' : 'Chut… Oupi fait dodo.'),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    left: l.gutter,
-                    bottom: l.gutter,
-                    child: Semantics(
-                      button: true,
-                      label: 'Retour à l’accueil',
-                      child: IconButton(
-                        onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
-                        iconSize: 28,
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.white.withValues(alpha: 0.08),
-                          minimumSize: const Size(56, 56),
-                        ),
-                        icon: Icon(Icons.home_rounded, color: OupiColors.onNight.withValues(alpha: 0.6)),
+      backgroundColor: Vivid.nightTop,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const ParkBackdrop(night: true),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, c) {
+                final width = math.min(c.maxWidth * 0.48, c.maxHeight * 0.78 / cloudBoxFactor * aspect);
+                return Stack(
+                  children: [
+                    Align(
+                      alignment: const Alignment(0, 0.15),
+                      child: CloudSleepers(
+                        asset: asset,
+                        aspect: aspect,
+                        width: width,
+                        dreamFrom: dream,
+                        label: withLala ? 'Oupi et Lala dorment sur leur nuage' : 'Oupi dort sur son nuage',
                       ),
                     ),
-                  ),
-                ],
-              );
-            },
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: c.maxHeight * 0.04,
+                      child: Center(
+                        child: SceneCaption(
+                          state.limitReached ? 'Il fait dodo, reviens demain !' : 'Chut… Oupi fait dodo.',
+                          night: true,
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 16,
+                      bottom: 12,
+                      child: BadgeButton(
+                        asset: 'assets/images/badge_home_night.png',
+                        size: 112,
+                        glow: Vivid.nightLow,
+                        semanticLabel: 'Retour à l’accueil',
+                        onTap: () => Navigator.of(context).popUntil((route) => route.isFirst),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

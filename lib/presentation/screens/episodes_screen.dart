@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 
-import '../../application/app_scope.dart';
 import '../../domain/entities/episode.dart';
 import '../navigation.dart';
-import '../responsive.dart';
+import '../../application/app_scope.dart';
 import '../theme.dart';
+import '../widgets/candy.dart';
 import '../widgets/common.dart';
+import '../widgets/premium.dart';
+import '../widgets/scenery.dart';
 
-/// Épisodes (GDD §9, écran 3) : grosses vignettes rangées par couleur de thème,
-/// une petite pousse sur les épisodes vus, un cadenas doux sur les épisodes abonnés.
-/// À l'horizontale, une rangée qui défile ; en portrait, une grille de deux colonnes.
+/// Épisodes (GDD §9, écran 3) : dans le parc de l'accueil, de grosses cartes bonbons rangées par
+/// couleur de thème. Les personnages sortent du cadre, une petite pousse marque les épisodes vus,
+/// un cadenas doux les épisodes abonnés. Les cartes arrivent en rebond, flottent et rebondissent
+/// sous le doigt, comme les badges.
 class EpisodesScreen extends StatelessWidget {
   const EpisodesScreen({super.key});
 
@@ -17,135 +20,171 @@ class EpisodesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final episodes = state.catalog.byFamily;
-    final l = context.layout;
+    const back = 112.0;
+    final notch = MediaQuery.paddingOf(context);
 
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            const KidHeader(),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, c) {
-                  Widget card(Episode e) => _EpisodeCard(episode: e, watched: state.isWatched(e), locked: state.isLocked(e));
-                  if (c.maxHeight > c.maxWidth) {
-                    return GridView.builder(
-                      padding: EdgeInsets.all(l.gutter),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: c.maxWidth < 900 ? 2 : 3,
-                        childAspectRatio: 0.82,
-                        mainAxisSpacing: l.sp(16),
-                        crossAxisSpacing: l.sp(16),
+      backgroundColor: Vivid.skyMid,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const ParkBackdrop(),
+          // La rangée va jusqu'aux bords de l'écran : l'encoche ne coupe pas les cartes, elle décale la première.
+          SafeArea(
+            left: false,
+            right: false,
+            child: LayoutBuilder(
+              builder: (context, c) {
+                // La carte et la tête du personnage qui dépasse doivent tenir dans la hauteur.
+                final cardH = (c.maxHeight / 1.6).clamp(150.0, 300.0);
+                final pop = cardH * 0.34;
+                return Stack(
+                  children: [
+                    ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: EdgeInsets.fromLTRB(
+                        notch.left + 16 + back + 20,
+                        (c.maxHeight - cardH - pop) / 2,
+                        notch.right + 32,
+                        (c.maxHeight - cardH - pop) / 2,
                       ),
                       itemCount: episodes.length,
-                      itemBuilder: (context, i) => card(episodes[i]),
-                    );
-                  }
-                  final cardHeight = (c.maxHeight - 2 * l.gutter).clamp(140.0, 360.0);
-                  return Center(
-                    child: SizedBox(
-                      height: cardHeight,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        padding: EdgeInsets.symmetric(horizontal: l.gutter),
-                        itemCount: episodes.length,
-                        separatorBuilder: (_, _) => SizedBox(width: l.sp(18)),
-                        itemBuilder: (context, i) => AspectRatio(aspectRatio: 0.82, child: card(episodes[i])),
+                      separatorBuilder: (_, _) => SizedBox(width: cardH * 0.12),
+                      itemBuilder: (context, i) => PopIn(
+                        delay: Duration(milliseconds: 120 + 70 * i.clamp(0, 6)),
+                        child: _EpisodeCard(
+                          episode: episodes[i],
+                          cardHeight: cardH,
+                          pop: pop,
+                          phase: i * 0.17,
+                          watched: state.isWatched(episodes[i]),
+                          locked: state.isLocked(episodes[i]),
+                        ),
                       ),
                     ),
-                  );
-                },
+                    Positioned(
+                      left: notch.left + 16,
+                      top: 8,
+                      child: const KidBackButton(size: back),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EpisodeCard extends StatelessWidget {
+  const _EpisodeCard({
+    required this.episode,
+    required this.cardHeight,
+    required this.pop,
+    required this.phase,
+    required this.watched,
+    required this.locked,
+  });
+  final Episode episode;
+  final double cardHeight;
+  final double pop;
+  final double phase;
+  final bool watched;
+  final bool locked;
+
+  /// Qui sort de la carte : Lala dans ses épisodes, Oupi ailleurs, les deux face à face dans l'épisode 4.
+  List<(String, Alignment)> get _cast {
+    final n = episode.number;
+    if (n == 4) return const [(oupiSideRight, Alignment.bottomLeft), (lalaSideLeft, Alignment.bottomRight)];
+    if (n == 2 || n == 8) return const [(lalaSideLeft, Alignment.bottomRight)];
+    return const [(oupiSideLeft, Alignment.bottomRight)];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final e = episode;
+    final h = cardHeight;
+    final w = h * 0.92;
+    final color = OupiColors.family(e.family);
+    final pair = _cast.length == 2;
+
+    return Springy(
+      phase: phase,
+      semanticLabel: 'Épisode ${e.number}, ${e.displayTitle}${locked ? ', verrouillé' : ''}${watched ? ', déjà vu' : ''}',
+      onTap: () => openEpisode(context, e),
+      child: SizedBox(
+        width: w,
+        height: h + pop,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: h,
+              // Carte verrouillée : seule la carte pâlit, le personnage garde ses couleurs.
+              child: CandyFace(
+                color: color,
+                width: w,
+                height: h,
+                muted: locked,
+                child: Stack(
+                  children: [
+                    Positioned(
+                      left: h * 0.05,
+                      top: h * 0.05,
+                      child: Container(
+                        width: h * 0.19,
+                        height: h * 0.19,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(color: Vivid.plum.withValues(alpha: 0.18), blurRadius: 6, offset: const Offset(0, 3)),
+                          ],
+                        ),
+                        child: Text('${e.number}', style: display(h * 0.11, weight: 700, color: color)),
+                      ),
+                    ),
+                    Positioned(
+                      left: pair ? 0 : h * 0.05,
+                      right: pair ? 0 : null,
+                      bottom: h * 0.07,
+                      child: Center(
+                        child: FamilySymbol(family: e.family, size: h * (pair ? 0.42 : 0.5)),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
+            // Les personnages sortent par le haut de la carte.
+            for (final (asset, align) in _cast)
+              Positioned(
+                bottom: h * (pair ? 0.42 : 0.3),
+                left: align == Alignment.bottomLeft ? w * 0.02 : null,
+                right: align == Alignment.bottomRight ? -w * 0.04 : null,
+                child: BreathingCharacter(asset: asset, height: h * (pair ? 0.66 : 0.92), breathing: false, shadow: false),
+              ),
+            if (watched)
+              Positioned(
+                right: -h * 0.03,
+                top: pop - h * 0.02,
+                child: SproutBadge(size: h * 0.19),
+              ),
+            if (locked)
+              Positioned(
+                right: h * 0.05,
+                bottom: h * 0.09,
+                child: SoftLock(size: h * 0.19),
+              ),
           ],
         ),
       ),
     );
   }
-}
-
-/// Une vignette qui prend toute la place qu'on lui donne : tous ses éléments sont en proportion.
-class _EpisodeCard extends StatelessWidget {
-  const _EpisodeCard({required this.episode, required this.watched, required this.locked});
-  final Episode episode;
-  final bool watched;
-  final bool locked;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = OupiColors.family(episode.family);
-    return Semantics(
-      button: true,
-      label: 'Épisode ${episode.number}, ${episode.displayTitle}${locked ? ', verrouillé' : ''}${watched ? ', déjà vu' : ''}',
-      child: LayoutBuilder(
-        builder: (context, c) {
-          final h = c.maxHeight;
-          final w = c.maxWidth;
-          final radius = h * 0.12;
-          final badge = (h * 0.18).clamp(32.0, 56.0);
-          final inset = h * 0.055;
-          return Material(
-            color: locked ? Color.lerp(color, OupiColors.cream, 0.45) : color,
-            borderRadius: BorderRadius.circular(radius),
-            elevation: 4,
-            shadowColor: OupiColors.ink.withValues(alpha: 0.3),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(radius),
-              onTap: () => openEpisode(context, episode),
-              child: Stack(
-                children: [
-                  Positioned(
-                    left: inset,
-                    top: inset,
-                    child: Container(
-                      width: badge,
-                      height: badge,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), shape: BoxShape.circle),
-                      child: Text('${episode.number}', style: display(badge * 0.52, color: color), textScaler: TextScaler.noScaling),
-                    ),
-                  ),
-                  if (watched) Positioned(right: inset, top: inset, child: SproutBadge(size: badge)),
-                  Center(child: FamilySymbol(family: episode.family, size: w * 0.8)),
-                  if (episode.title != null)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: inset,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _Face(asset: oupiImage, size: h * 0.2),
-                          SizedBox(width: h * 0.025),
-                          _Face(asset: loloImage, size: h * 0.2),
-                        ],
-                      ),
-                    ),
-                  if (locked) Positioned(right: inset, bottom: inset, child: SoftLock(size: badge)),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _Face extends StatelessWidget {
-  const _Face({required this.asset, required this.size});
-  final String asset;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: OupiColors.cream,
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 3),
-          image: DecorationImage(image: AssetImage(asset), fit: BoxFit.cover, alignment: const Alignment(0, -0.55)),
-        ),
-      );
 }

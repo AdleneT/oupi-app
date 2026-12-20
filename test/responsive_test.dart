@@ -4,6 +4,7 @@ import 'package:oupi/application/app_state.dart';
 import 'package:oupi/domain/entities/parental_settings.dart';
 import 'package:oupi/presentation/responsive.dart';
 import 'package:oupi/presentation/screens/episodes_screen.dart';
+import 'package:oupi/presentation/screens/exercises_screen.dart';
 import 'package:oupi/presentation/screens/gallery_screen.dart';
 import 'package:oupi/presentation/screens/home_screen.dart';
 import 'package:oupi/presentation/screens/music_screen.dart';
@@ -27,6 +28,13 @@ const sizes = <String, Size>{
   'tablette Android 10"': Size(1280, 800),
   'grand écran': Size(1920, 1080),
 };
+
+/// Les badges et les cartes arrivent en rebond, l'un après l'autre : on les laisse tous apparaître.
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 4; i++) {
+    await tester.pump(const Duration(milliseconds: 600));
+  }
+}
 
 void main() {
   group('Layout', () {
@@ -71,6 +79,7 @@ void main() {
         testWidgets('accueil le jour', (tester) async {
           final h = TestHarness(settings: onboarded);
           await pumpScreen(tester, const HomeScreen(), state: h.state, size: size);
+          await _settle(tester);
           expect(find.bySemanticsLabel('Épisodes'), findsOneWidget);
         });
 
@@ -79,7 +88,7 @@ void main() {
           await pumpScreen(tester, const SleepScreen(reason: SleepReason.limitReached), state: h.state, size: size);
         });
 
-        testWidgets('écran de repos avec Lolo', (tester) async {
+        testWidgets('écran de repos avec Lala', (tester) async {
           final h = TestHarness(settings: onboarded);
           await pumpScreen(tester, RestScreen(episode: h.episode('ep04')), state: h.state, size: size);
         });
@@ -87,12 +96,18 @@ void main() {
         testWidgets('épisodes', (tester) async {
           final h = TestHarness(settings: onboarded);
           await pumpScreen(tester, const EpisodesScreen(), state: h.state, size: size);
+          await _settle(tester);
           expect(find.bySemanticsLabel(RegExp('Épisode 1,')), findsOneWidget);
         });
 
         testWidgets('musique', (tester) async {
           final h = TestHarness(settings: const ParentalSettings(onboardingDone: true, premium: true));
           await pumpScreen(tester, const MusicScreen(), state: h.state, size: size);
+        });
+
+        testWidgets('exercices', (tester) async {
+          final h = TestHarness(settings: onboarded);
+          await pumpScreen(tester, const ExercisesScreen(), state: h.state, size: size);
         });
 
         testWidgets('galerie', (tester) async {

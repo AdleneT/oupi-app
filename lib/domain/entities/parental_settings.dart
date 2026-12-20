@@ -7,6 +7,7 @@ class ParentalSettings {
     this.premium = false,
     this.sound = true,
     this.fastPlayback = false,
+    this.wakeUntil,
   }) : dailyLimit = dailyLimit < minDailyLimit
             ? minDailyLimit
             : dailyLimit > maxDailyLimit
@@ -21,6 +22,9 @@ class ParentalSettings {
 
   /// Heure du réveil : l'appli dort entre l'heure du dodo et 7 h.
   static const wakeHour = 7;
+
+  /// Durées proposées au parent pour réveiller Oupi malgré le mode dodo.
+  static const wakeDurations = [Duration(minutes: 30), Duration(hours: 1), Duration(hours: 2)];
 
   static const defaults = ParentalSettings();
 
@@ -37,8 +41,27 @@ class ParentalSettings {
   /// Mode test du prototype : la maquette d'épisode défile dix fois plus vite.
   final bool fastPlayback;
 
-  /// L'appli dort de l'heure du dodo jusqu'à [wakeHour].
-  bool isSleepTime(DateTime at) => at.hour >= sleepHour || at.hour < wakeHour;
+  /// Le parent a réveillé Oupi : l'heure du dodo et la limite du jour sont suspendues jusqu'à cet instant.
+  final DateTime? wakeUntil;
+
+  bool isWokenByParent(DateTime at) => wakeUntil != null && at.isBefore(wakeUntil!);
+
+  /// L'heure est-elle dans la plage du dodo, sans tenir compte d'un réveil par le parent ?
+  bool isWithinSleepHours(DateTime at) => at.hour >= sleepHour || at.hour < wakeHour;
+
+  /// L'appli dort de l'heure du dodo jusqu'à [wakeHour], sauf si le parent l'a réveillée.
+  bool isSleepTime(DateTime at) => !isWokenByParent(at) && isWithinSleepHours(at);
+
+  /// Réveille Oupi jusqu'à [until] ; `null` annule le réveil.
+  ParentalSettings withWakeUntil(DateTime? until) => ParentalSettings(
+        onboardingDone: onboardingDone,
+        dailyLimit: dailyLimit,
+        sleepHour: sleepHour,
+        premium: premium,
+        sound: sound,
+        fastPlayback: fastPlayback,
+        wakeUntil: until,
+      );
 
   ParentalSettings copyWith({
     bool? onboardingDone,
@@ -55,6 +78,7 @@ class ParentalSettings {
         premium: premium ?? this.premium,
         sound: sound ?? this.sound,
         fastPlayback: fastPlayback ?? this.fastPlayback,
+        wakeUntil: wakeUntil,
       );
 
   @override
@@ -65,8 +89,9 @@ class ParentalSettings {
       other.sleepHour == sleepHour &&
       other.premium == premium &&
       other.sound == sound &&
-      other.fastPlayback == fastPlayback;
+      other.fastPlayback == fastPlayback &&
+      other.wakeUntil == wakeUntil;
 
   @override
-  int get hashCode => Object.hash(onboardingDone, dailyLimit, sleepHour, premium, sound, fastPlayback);
+  int get hashCode => Object.hash(onboardingDone, dailyLimit, sleepHour, premium, sound, fastPlayback, wakeUntil);
 }
