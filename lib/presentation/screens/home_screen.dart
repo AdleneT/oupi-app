@@ -59,8 +59,9 @@ class _HomeScreenState extends State<HomeScreen> {
           child: LayoutBuilder(
             builder: (context, c) {
               final portrait = c.maxHeight > c.maxWidth;
-              final big = l.bigButton(c, fraction: portrait ? 0.2 : 0.42, max: 190);
-              final small = l.bigButton(c, fraction: portrait ? 0.16 : 0.34, max: 160);
+              // Les boutons grandissent avec l'écran : sur tablette, ils restent à l'échelle d'Oupi.
+              final big = l.bigButton(c, fraction: portrait ? 0.2 : 0.42, max: l.sp(190));
+              final small = l.bigButton(c, fraction: portrait ? 0.16 : 0.34, max: l.sp(160));
 
               final episodes = BigRoundButton(
                 icon: Icons.play_arrow_rounded,
@@ -98,10 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       height: characterHeight(c, heightFraction: 0.5, widthFraction: 0.7),
                       label: 'Oupi te dit bonjour',
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [music, episodes, gallery],
-                    ),
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [music, episodes, gallery]),
                   ],
                 );
               } else {
@@ -116,7 +114,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     Column(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: [music, SizedBox(height: c.maxHeight * 0.06), gallery],
+                      children: [
+                        music,
+                        SizedBox(height: c.maxHeight * 0.06),
+                        gallery,
+                      ],
                     ),
                   ],
                 );
@@ -125,7 +127,9 @@ class _HomeScreenState extends State<HomeScreen> {
               return Stack(
                 children: [
                   Positioned(top: 4, right: 8, child: ParentCornerButton(onTap: () => openParentArea(context))),
-                  Positioned.fill(child: Padding(padding: EdgeInsets.all(l.gutter), child: scene)),
+                  Positioned.fill(
+                    child: Padding(padding: EdgeInsets.all(l.gutter), child: scene),
+                  ),
                 ],
               );
             },

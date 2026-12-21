@@ -95,10 +95,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                     ),
                   const Spacer(),
-                  FilledButton(
-                    onPressed: _next,
-                    child: Text(_page == _count - 1 ? 'Commencer' : 'Suivant'),
-                  ),
+                  FilledButton(onPressed: _next, child: Text(_page == _count - 1 ? 'Commencer' : 'Suivant')),
                 ],
               ),
             ],
@@ -122,7 +119,9 @@ class _Page extends StatelessWidget {
     final l = context.layout;
     return LayoutBuilder(
       builder: (context, c) {
-        final column = c.maxWidth < 640 || c.maxHeight > c.maxWidth;
+        // En colonne seulement quand la largeur manque (téléphone en portrait) : une tablette en portrait
+        // a la place de mettre Oupi à côté du texte.
+        final column = c.maxWidth < 640;
         final text = SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,7 +129,7 @@ class _Page extends StatelessWidget {
             children: [
               Text(eyebrow.toUpperCase(), style: body(13, weight: 800, color: OupiColors.apricotInk)),
               const SizedBox(height: 8),
-              Text(title, style: display(l.isCompact ? 26 : 30, height: 1.15)),
+              Text(title, style: display(l.isCompact ? 26 : 34, height: 1.15)),
               const SizedBox(height: 16),
               for (final line in lines)
                 Padding(
@@ -142,7 +141,7 @@ class _Page extends StatelessWidget {
                         padding: EdgeInsets.only(top: 8, right: 10),
                         child: CircleAvatar(radius: 4, backgroundColor: OupiColors.apricot),
                       ),
-                      Expanded(child: Text(line, style: body(l.isCompact ? 16 : 17))),
+                      Expanded(child: Text(line, style: body(l.isCompact ? 16 : 18))),
                     ],
                   ),
                 ),
@@ -156,7 +155,12 @@ class _Page extends StatelessWidget {
           children: [
             BreathingCharacter(
               asset: image,
-              height: characterHeight(c, heightFraction: column ? 0.32 : 0.92, widthFraction: column ? 0.5 : 0.36, max: 420),
+              height: characterHeight(
+                c,
+                heightFraction: column ? 0.32 : 0.92,
+                widthFraction: column ? 0.5 : 0.36,
+                max: 420,
+              ),
             ),
             Expanded(child: text),
           ],
@@ -208,16 +212,19 @@ class _SettingsPage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        Text('19 h est conseillé. Il se réveille à ${ParentalSettings.wakeHour} h.', style: body(15, color: OupiColors.muted)),
+        Text(
+          '19 h est conseillé. Il se réveille à ${ParentalSettings.wakeHour} h.',
+          style: body(15, color: OupiColors.muted),
+        ),
       ],
     );
-    return SingleChildScrollView(
+    return CenteredScroll(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('RÉGLAGES', style: body(13, weight: 800, color: OupiColors.apricotInk)),
           const SizedBox(height: 8),
-          Text('Choisissez le rythme d’Oupi.', style: display(l.isCompact ? 26 : 30)),
+          Text('Choisissez le rythme d’Oupi.', style: display(l.isCompact ? 26 : 34)),
           const SizedBox(height: 6),
           Text('Vous pourrez tout changer plus tard dans l’espace parents.', style: body(16, color: OupiColors.muted)),
           const SizedBox(height: 22),
@@ -228,7 +235,10 @@ class _SettingsPage extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 32,
-              children: [Expanded(child: limitColumn), Expanded(child: sleepColumn)],
+              children: [
+                Expanded(child: limitColumn),
+                Expanded(child: sleepColumn),
+              ],
             ),
         ],
       ),

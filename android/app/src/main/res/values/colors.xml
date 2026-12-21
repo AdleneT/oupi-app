@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Vert du logo d'Oupi : fond de l'écran de lancement. -->
+    <color name="oupi_splash">#85A43E</color>
+</resources>

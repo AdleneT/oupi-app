@@ -55,7 +55,9 @@ class _BreathingCharacterState extends State<BreathingCharacter> with SingleTick
       decoration: BoxDecoration(
         color: OupiColors.cream,
         borderRadius: BorderRadius.circular(widget.height * 0.1),
-        boxShadow: [BoxShadow(color: OupiColors.ink.withValues(alpha: 0.18), blurRadius: 24, offset: const Offset(0, 10))],
+        boxShadow: [
+          BoxShadow(color: OupiColors.ink.withValues(alpha: 0.18), blurRadius: 24, offset: const Offset(0, 10)),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Image.asset(widget.asset, fit: BoxFit.cover, alignment: Alignment.topCenter),
@@ -68,7 +70,11 @@ class _BreathingCharacterState extends State<BreathingCharacter> with SingleTick
       animation: _c,
       builder: (context, child) {
         final t = Curves.easeInOut.transform(_c.value);
-        return Transform.scale(scale: 1 + t * (widget.asleep ? 0.015 : 0.03), alignment: Alignment.bottomCenter, child: child);
+        return Transform.scale(
+          scale: 1 + t * (widget.asleep ? 0.015 : 0.03),
+          alignment: Alignment.bottomCenter,
+          child: child,
+        );
       },
       child: card,
     );
@@ -113,7 +119,12 @@ class BigRoundButton extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 Icon(icon, size: size * 0.48, color: Colors.white),
-                if (locked) Positioned(right: size * 0.08, bottom: size * 0.08, child: SoftLock(size: size * 0.3)),
+                if (locked)
+                  Positioned(
+                    right: size * 0.08,
+                    bottom: size * 0.08,
+                    child: SoftLock(size: size * 0.3),
+                  ),
               ],
             ),
           ),
@@ -131,12 +142,12 @@ class KidBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BigRoundButton(
-        icon: Icons.arrow_back_rounded,
-        color: color,
-        size: context.layout.sp(72).clamp(64, 96),
-        semanticLabel: 'Retour',
-        onTap: onTap ?? () => Navigator.of(context).maybePop(),
-      );
+    icon: Icons.arrow_back_rounded,
+    color: color,
+    size: context.layout.sp(72).clamp(64, 96),
+    semanticLabel: 'Retour',
+    onTap: onTap ?? () => Navigator.of(context).maybePop(),
+  );
 }
 
 /// Petite icône discrète vers l'espace parents (GDD §9).
@@ -147,16 +158,18 @@ class ParentCornerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: 'Espace parents',
-        child: IconButton(
-          onPressed: onTap,
-          iconSize: 26,
-          style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-          icon: Icon(Icons.lock_outline_rounded,
-              color: (onDark ? OupiColors.onNight : OupiColors.ink).withValues(alpha: 0.45)),
-        ),
-      );
+    button: true,
+    label: 'Espace parents',
+    child: IconButton(
+      onPressed: onTap,
+      iconSize: 26,
+      style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+      icon: Icon(
+        Icons.lock_outline_rounded,
+        color: (onDark ? OupiColors.onNight : OupiColors.ink).withValues(alpha: 0.45),
+      ),
+    ),
+  );
 }
 
 /// Cadenas doux sur les contenus abonnés.
@@ -166,15 +179,15 @@ class SoftLock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.92),
-          shape: BoxShape.circle,
-          boxShadow: [BoxShadow(color: OupiColors.ink.withValues(alpha: 0.2), blurRadius: 6)],
-        ),
-        child: Icon(Icons.lock_rounded, size: size * 0.55, color: OupiColors.muted),
-      );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.92),
+      shape: BoxShape.circle,
+      boxShadow: [BoxShadow(color: OupiColors.ink.withValues(alpha: 0.2), blurRadius: 6)],
+    ),
+    child: Icon(Icons.lock_rounded, size: size * 0.55, color: OupiColors.muted),
+  );
 }
 
 /// Petite pousse en cœur : marque les épisodes déjà vus (GDD §9).
@@ -184,15 +197,15 @@ class SproutBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Déjà vu',
-        child: Container(
-          width: size,
-          height: size,
-          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-          padding: EdgeInsets.all(size * 0.14),
-          child: CustomPaint(painter: _SproutPainter()),
-        ),
-      );
+    label: 'Déjà vu',
+    child: Container(
+      width: size,
+      height: size,
+      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+      padding: EdgeInsets.all(size * 0.14),
+      child: CustomPaint(painter: _SproutPainter()),
+    ),
+  );
 }
 
 class _SproutPainter extends CustomPainter {
@@ -233,15 +246,15 @@ class NightSky extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [OupiColors.nightDeep, OupiColors.night, Color(0xFF3B4778)],
-          ),
-        ),
-        child: CustomPaint(painter: _StarsPainter(), child: child),
-      );
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [OupiColors.nightDeep, OupiColors.night, Color(0xFF3B4778)],
+      ),
+    ),
+    child: CustomPaint(painter: _StarsPainter(), child: child),
+  );
 }
 
 class _StarsPainter extends CustomPainter {
@@ -261,7 +274,11 @@ class _StarsPainter extends CustomPainter {
     final moonRadius = (size.shortestSide * 0.065).clamp(18.0, 44.0);
     final moon = Offset(size.width * 0.86, size.height * 0.18);
     canvas.drawCircle(moon, moonRadius, Paint()..color = const Color(0xFFFFF3D6));
-    canvas.drawCircle(moon.translate(moonRadius * 0.46, -moonRadius * 0.3), moonRadius * 0.92, Paint()..color = OupiColors.nightDeep);
+    canvas.drawCircle(
+      moon.translate(moonRadius * 0.46, -moonRadius * 0.3),
+      moonRadius * 0.92,
+      Paint()..color = OupiColors.nightDeep,
+    );
   }
 
   @override
@@ -283,26 +300,34 @@ class FamilySymbol extends StatelessWidget {
         return Container(
           padding: EdgeInsets.symmetric(horizontal: size * 0.05, vertical: size * 0.04),
           decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(size)),
-          child: _row([
-            _dot(const Color(0xFFE5533D)),
-            _dot(const Color(0xFFF2C230)),
-            _dot(const Color(0xFF3D7DD8)),
-          ]),
+          child: _row([_dot(const Color(0xFFE5533D)), _dot(const Color(0xFFF2C230)), _dot(const Color(0xFF3D7DD8))]),
         );
       case 'formes':
         return _row([
-          Container(width: size * 0.26, height: size * 0.26, decoration: BoxDecoration(color: white, shape: BoxShape.circle)),
+          Container(
+            width: size * 0.26,
+            height: size * 0.26,
+            decoration: BoxDecoration(color: white, shape: BoxShape.circle),
+          ),
           Container(width: size * 0.24, height: size * 0.24, color: white),
           CustomPaint(size: Size.square(size * 0.28), painter: _TrianglePainter(white)),
         ]);
       case 'chiffres':
-        return Text('1 2 3', style: display(size * 0.32, color: white), textScaler: TextScaler.noScaling);
+        return Text(
+          '1 2 3',
+          style: display(size * 0.32, color: white),
+          textScaler: TextScaler.noScaling,
+        );
       case 'emotions':
         return Icon(Icons.favorite_rounded, size: size * 0.6, color: white);
       case 'routines':
         return Icon(Icons.brush_rounded, size: size * 0.55, color: white);
       case 'lettres':
-        return Text('A E I', style: display(size * 0.32, color: white), textScaler: TextScaler.noScaling);
+        return Text(
+          'A E I',
+          style: display(size * 0.32, color: white),
+          textScaler: TextScaler.noScaling,
+        );
       case 'corps':
         return Icon(Icons.back_hand_rounded, size: size * 0.55, color: white);
       default:
@@ -311,17 +336,21 @@ class FamilySymbol extends StatelessWidget {
   }
 
   Widget _dot(Color c) => Container(
-        width: size * 0.24,
-        height: size * 0.24,
-        decoration: BoxDecoration(color: c, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3)),
-      );
+    width: size * 0.24,
+    height: size * 0.24,
+    decoration: BoxDecoration(
+      color: c,
+      shape: BoxShape.circle,
+      border: Border.all(color: Colors.white, width: 3),
+    ),
+  );
 
   Widget _row(List<Widget> children) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < children.length; i++) ...[if (i > 0) SizedBox(width: size * 0.05), children[i]],
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var i = 0; i < children.length; i++) ...[if (i > 0) SizedBox(width: size * 0.05), children[i]],
+    ],
+  );
 }
 
 class _TrianglePainter extends CustomPainter {
@@ -355,11 +384,12 @@ class NightCaption extends StatelessWidget {
     return Container(
       constraints: BoxConstraints(maxWidth: l.width - 2 * l.gutter),
       padding: EdgeInsets.symmetric(horizontal: l.sp(20), vertical: l.sp(12)),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(999),
+      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(999)),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: display(l.sp(22), weight: 500, color: OupiColors.onNight),
       ),
-      child: Text(text, textAlign: TextAlign.center, style: display(l.sp(22), weight: 500, color: OupiColors.onNight)),
     );
   }
 }

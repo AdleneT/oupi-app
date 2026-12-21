@@ -42,8 +42,17 @@ class SleepScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (!isRoot) Positioned(left: l.gutter, top: l.gutter * 0.6, child: const KidBackButton(color: OupiColors.night)),
-                Positioned(top: 4, right: 8, child: ParentCornerButton(onDark: true, onTap: () => openParentArea(context))),
+                if (!isRoot)
+                  Positioned(
+                    left: l.gutter,
+                    top: l.gutter * 0.6,
+                    child: const KidBackButton(color: OupiColors.night),
+                  ),
+                Positioned(
+                  top: 4,
+                  right: 8,
+                  child: ParentCornerButton(onDark: true, onTap: () => openParentArea(context)),
+                ),
               ],
             ),
           ),

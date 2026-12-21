@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../responsive.dart';
@@ -21,7 +23,7 @@ class GalleryScreen extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, c) {
                   final column = c.maxWidth < 640 || c.maxHeight > c.maxWidth;
-                  final polaroid = (c.maxWidth / (column ? 4.2 : 8)).clamp(64.0, 130.0);
+                  final polaroid = (c.maxWidth / (column ? 4.2 : 8)).clamp(64.0, l.sp(130));
                   return Center(
                     child: Padding(
                       padding: EdgeInsets.all(l.gutter),
@@ -33,7 +35,11 @@ class GalleryScreen extends StatelessWidget {
                         children: [
                           BreathingCharacter(
                             asset: oupiImage,
-                            height: characterHeight(c, heightFraction: column ? 0.38 : 0.62, widthFraction: column ? 0.5 : 0.35),
+                            height: characterHeight(
+                              c,
+                              heightFraction: column ? 0.38 : 0.62,
+                              widthFraction: column ? 0.5 : 0.35,
+                            ),
                             label: 'Oupi',
                           ),
                           Column(
@@ -54,18 +60,24 @@ class GalleryScreen extends StatelessWidget {
                                           borderRadius: BorderRadius.circular(10),
                                           border: Border.all(color: OupiColors.line, width: 2),
                                         ),
-                                        child: Icon(Icons.add_photo_alternate_outlined, color: OupiColors.line, size: polaroid * 0.42),
+                                        child: Icon(
+                                          Icons.add_photo_alternate_outlined,
+                                          color: OupiColors.line,
+                                          size: polaroid * 0.42,
+                                        ),
                                       ),
                                     ),
                                 ],
                               ),
                               SizedBox(height: l.sp(18)),
                               ConstrainedBox(
-                                constraints: BoxConstraints(maxWidth: (c.maxWidth - 2 * l.gutter).clamp(120, 360)),
+                                constraints: BoxConstraints(
+                                  maxWidth: (c.maxWidth - 2 * l.gutter).clamp(120, math.max(360, l.sp(360))),
+                                ),
                                 child: Text(
                                   'Les photos de vos créations apparaîtront ici. Elles restent sur cet appareil.',
                                   textAlign: TextAlign.center,
-                                  style: body(15, color: OupiColors.muted),
+                                  style: body(l.isCompact ? 15 : 17, color: OupiColors.muted),
                                 ),
                               ),
                             ],

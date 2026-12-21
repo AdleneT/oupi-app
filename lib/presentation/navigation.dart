@@ -16,12 +16,14 @@ import 'widgets/common.dart';
 
 /// Transition lente en fondu : pas de mouvement brusque (GDD §4).
 Route<T> gentleRoute<T>(Widget page) => PageRouteBuilder<T>(
-      transitionDuration: const Duration(milliseconds: 550),
-      reverseTransitionDuration: const Duration(milliseconds: 380),
-      pageBuilder: (context, animation, secondaryAnimation) => page,
-      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-          FadeTransition(opacity: CurvedAnimation(parent: animation, curve: Curves.easeInOut), child: child),
-    );
+  transitionDuration: const Duration(milliseconds: 550),
+  reverseTransitionDuration: const Duration(milliseconds: 380),
+  pageBuilder: (context, animation, secondaryAnimation) => page,
+  transitionsBuilder: (context, animation, secondaryAnimation, child) => FadeTransition(
+    opacity: CurvedAnimation(parent: animation, curve: Curves.easeInOut),
+    child: child,
+  ),
+);
 
 /// Lance un épisode en appliquant les règles : verrou, heure du dodo, limite du jour.
 Future<void> openEpisode(BuildContext context, Episode episode) async {
@@ -57,8 +59,10 @@ Future<void> askAGrownUp(BuildContext context, {required Widget destination}) as
     barrierColor: OupiColors.ink.withValues(alpha: 0.45),
     transitionDuration: const Duration(milliseconds: 350),
     pageBuilder: (dialogContext, animation, secondaryAnimation) => const _OupsBubble(),
-    transitionBuilder: (dialogContext, animation, secondaryAnimation, child) =>
-        FadeTransition(opacity: animation, child: ScaleTransition(scale: Tween(begin: 0.92, end: 1.0).animate(animation), child: child)),
+    transitionBuilder: (dialogContext, animation, secondaryAnimation, child) => FadeTransition(
+      opacity: animation,
+      child: ScaleTransition(scale: Tween(begin: 0.92, end: 1.0).animate(animation), child: child),
+    ),
   );
   final passed = await navigator.push<bool>(gentleRoute(const ParentGateScreen()));
   if (passed == true) await navigator.push(gentleRoute(destination));
@@ -105,7 +109,7 @@ class _OupsBubbleState extends State<_OupsBubble> {
               children: [
                 BreathingCharacter(
                   asset: oupiImage,
-                  height: characterHeight(c, heightFraction: 0.5, widthFraction: 0.3, max: 260),
+                  height: characterHeight(c, heightFraction: 0.45, widthFraction: l.isNarrow ? 0.6 : 0.3, max: 300),
                   label: 'Oupi',
                 ),
                 Flexible(

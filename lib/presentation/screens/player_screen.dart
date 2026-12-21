@@ -56,6 +56,8 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
   void initState() {
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    // Les épisodes sont en 16:9 : le lecteur passe à l'horizontale, le reste de l'appli suit l'appareil.
+    SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     _start();
   }
 
@@ -160,6 +162,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     _video?.removeListener(_onVideoTick);
     _video?.dispose();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
@@ -198,32 +201,33 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
                             showSymbols: _video == null,
                             onTap: _onZoneTap,
                           ),
+                        // Le bouton pause reste dans l'image 16:9 : il n'est jamais coupé par un bord ou une encoche.
+                        Positioned(
+                          top: video.maxHeight * 0.04,
+                          right: video.maxHeight * 0.04,
+                          child: Semantics(
+                            button: true,
+                            label: _userPaused ? 'Reprendre' : 'Pause',
+                            child: IconButton(
+                              onPressed: _togglePause,
+                              iconSize: 30,
+                              style: IconButton.styleFrom(
+                                backgroundColor: Colors.black.withValues(alpha: 0.25),
+                                minimumSize: const Size(52, 52),
+                              ),
+                              icon: Icon(
+                                _userPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                                color: Colors.white.withValues(alpha: 0.8),
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 ),
               ),
               if (_loading) const Center(child: CircularProgressIndicator(color: OupiColors.apricot)),
-              Positioned(
-                top: 12,
-                right: 12,
-                child: SafeArea(
-                  child: Semantics(
-                    button: true,
-                    label: _userPaused ? 'Reprendre' : 'Pause',
-                    child: IconButton(
-                      onPressed: _togglePause,
-                      iconSize: 30,
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.black.withValues(alpha: 0.25),
-                        minimumSize: const Size(52, 52),
-                      ),
-                      icon: Icon(_userPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-                          color: Colors.white.withValues(alpha: 0.7)),
-                    ),
-                  ),
-                ),
-              ),
               if (_userPaused)
                 ColoredBox(
                   color: Colors.black.withValues(alpha: 0.45),
@@ -292,7 +296,10 @@ class _MockScene extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             BreathingCharacter(asset: oupiImage, height: h * 0.62, asleep: ritual),
-            if (withLolo) ...[SizedBox(width: h * 0.06), BreathingCharacter(asset: loloImage, height: h * 0.5, asleep: ritual)],
+            if (withLolo) ...[
+              SizedBox(width: h * 0.06),
+              BreathingCharacter(asset: loloImage, height: h * 0.5, asleep: ritual),
+            ],
           ],
         );
         final content = Stack(
@@ -303,9 +310,15 @@ class _MockScene extends StatelessWidget {
               top: h * 0.04,
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: h * 0.035, vertical: h * 0.02),
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(99)),
-                child: Text('Maquette · $segment · $minutes:$seconds',
-                    style: body((h * 0.035).clamp(11, 16), weight: 800), textScaler: TextScaler.noScaling),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Text(
+                  'Maquette · $segment · $minutes:$seconds',
+                  style: body((h * 0.035).clamp(11, 16), weight: 800),
+                  textScaler: TextScaler.noScaling,
+                ),
               ),
             ),
             if (ritual)
@@ -356,39 +369,42 @@ class _TouchLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Stack(
-        children: [
-          for (final zone in pause.zones)
-            Positioned(
-              left: zone.x * size.width,
-              top: zone.y * size.height,
-              width: zone.w * size.width,
-              height: zone.h * size.height,
-              child: _Wiggle(
-                active: wrongZone == zone.id,
-                child: Semantics(
-                  button: true,
-                  label: zone.id,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => onTap(zone),
-                    child: showSymbols
-                        ? Container(
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.9),
-                              borderRadius: BorderRadius.circular(size.height * 0.07),
-                              boxShadow: [BoxShadow(color: OupiColors.ink.withValues(alpha: 0.2), blurRadius: 12)],
-                            ),
-                            child: Text(zone.symbol ?? '?',
-                                style: TextStyle(fontSize: zone.h * size.height * 0.5), textScaler: TextScaler.noScaling),
-                          )
-                        : const SizedBox.expand(),
-                  ),
-                ),
+    children: [
+      for (final zone in pause.zones)
+        Positioned(
+          left: zone.x * size.width,
+          top: zone.y * size.height,
+          width: zone.w * size.width,
+          height: zone.h * size.height,
+          child: _Wiggle(
+            active: wrongZone == zone.id,
+            child: Semantics(
+              button: true,
+              label: zone.id,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onTap(zone),
+                child: showSymbols
+                    ? Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          borderRadius: BorderRadius.circular(size.height * 0.07),
+                          boxShadow: [BoxShadow(color: OupiColors.ink.withValues(alpha: 0.2), blurRadius: 12)],
+                        ),
+                        child: Text(
+                          zone.symbol ?? '?',
+                          style: TextStyle(fontSize: zone.h * size.height * 0.5),
+                          textScaler: TextScaler.noScaling,
+                        ),
+                      )
+                    : const SizedBox.expand(),
               ),
             ),
-        ],
-      );
+          ),
+        ),
+    ],
+  );
 }
 
 class _Wiggle extends StatelessWidget {
@@ -398,13 +414,13 @@ class _Wiggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        key: ValueKey(active),
-        tween: Tween(begin: 0, end: active ? 1 : 0),
-        duration: const Duration(milliseconds: 600),
-        builder: (context, t, child) {
-          final angle = active ? 0.06 * (1 - t) * math.sin(t * 6 * math.pi) : 0.0;
-          return Transform.rotate(angle: angle, child: child);
-        },
-        child: child,
-      );
+    key: ValueKey(active),
+    tween: Tween(begin: 0, end: active ? 1 : 0),
+    duration: const Duration(milliseconds: 600),
+    builder: (context, t, child) {
+      final angle = active ? 0.06 * (1 - t) * math.sin(t * 6 * math.pi) : 0.0;
+      return Transform.rotate(angle: angle, child: child);
+    },
+    child: child,
+  );
 }

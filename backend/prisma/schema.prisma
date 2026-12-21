@@ -1,0 +1,79 @@
+// Schéma Postgres d'Oupi. Toute modification passe par une migration versionnée
+// (prisma/migrations) : `npm run db:migrate:dev -- --name <changement>` en local,
+// `npm run db:migrate` (migrate deploy) en production, jamais `db push`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EpisodeAccess {
+  free
+  premium
+}
+
+enum StoreEnvironment {
+  Sandbox
+  Production
+}
+
+model Episode {
+  id              String        @id @db.VarChar(8)
+  number          Int           @unique
+  family          String        @db.VarChar(32)
+  theme           String        @db.VarChar(120)
+  title           String?       @db.VarChar(120)
+  notion          String        @db.VarChar(240)
+  pitch           String
+  /// Fiche activité parent : { title, duration?, materials[], steps[], question? }
+  activity        Json
+  song            String?       @db.VarChar(120)
+  access          EpisodeAccess
+  durationSeconds Int           @map("duration_seconds")
+  videoUrl        String?       @map("video_url")
+  published       Boolean       @default(false)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime      @map("updated_at") @db.Timestamptz(3)
+
+  interactions EpisodeInteractions?
+
+  @@index([published, number])
+  @@map("episodes")
+}
+
+model EpisodeInteractions {
+  episodeId   String   @id @map("episode_id") @db.VarChar(8)
+  /// Pauses tactiles validées par le domaine (voir EpisodeInteractions.create).
+  touchPauses Json     @map("touch_pauses")
+  updatedAt   DateTime @map("updated_at") @db.Timestamptz(3)
+
+  episode Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+
+  @@map("episode_interactions")
+}
+
+model Entitlement {
+  originalTransactionId String           @id @map("original_transaction_id") @db.VarChar(64)
+  productId             String           @map("product_id") @db.VarChar(120)
+  environment           StoreEnvironment
+  expiresAt             DateTime?        @map("expires_at") @db.Timestamptz(3)
+  revokedAt             DateTime?        @map("revoked_at") @db.Timestamptz(3)
+  lastSignedAt          DateTime         @map("last_signed_at") @db.Timestamptz(3)
+  createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime         @map("updated_at") @db.Timestamptz(3)
+
+  @@map("entitlements")
+}
+
+model ProcessedNotification {
+  notificationUuid String   @id @map("notification_uuid") @db.Uuid
+  type             String   @db.VarChar(64)
+  processedAt      DateTime @map("processed_at") @db.Timestamptz(3)
+
+  @@index([processedAt])
+  @@map("processed_app_store_notifications")
+}

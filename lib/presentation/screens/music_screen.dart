@@ -28,12 +28,7 @@ class MusicScreen extends StatelessWidget {
                   if (portrait) {
                     return GridView.builder(
                       padding: EdgeInsets.all(l.gutter),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: c.maxWidth < 900 ? 2 : 3,
-                        childAspectRatio: 0.75,
-                        mainAxisSpacing: l.sp(16),
-                        crossAxisSpacing: l.sp(16),
-                      ),
+                      gridDelegate: adaptiveGrid(l, childAspectRatio: 0.75),
                       itemCount: songs.length,
                       itemBuilder: (context, i) => _SongCard(episode: songs[i]),
                     );
@@ -47,7 +42,8 @@ class MusicScreen extends StatelessWidget {
                         padding: EdgeInsets.symmetric(horizontal: l.gutter),
                         itemCount: songs.length,
                         separatorBuilder: (_, _) => SizedBox(width: l.sp(16)),
-                        itemBuilder: (context, i) => AspectRatio(aspectRatio: 0.75, child: _SongCard(episode: songs[i])),
+                        itemBuilder: (context, i) =>
+                            AspectRatio(aspectRatio: 0.75, child: _SongCard(episode: songs[i])),
                       ),
                     ),
                   );
@@ -80,7 +76,11 @@ class _SongCard extends StatelessWidget {
           padding: EdgeInsets.all(h * 0.06),
           child: Column(
             children: [
-              Expanded(child: Center(child: FamilySymbol(family: episode.family, size: c.maxWidth * 0.78))),
+              Expanded(
+                child: Center(
+                  child: FamilySymbol(family: episode.family, size: c.maxWidth * 0.78),
+                ),
+              ),
               Text(
                 episode.song ?? episode.theme,
                 textAlign: TextAlign.center,

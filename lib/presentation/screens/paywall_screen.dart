@@ -43,14 +43,21 @@ class _PaywallScreenState extends State<PaywallScreen> {
             ),
           ),
         const SizedBox(height: 6),
-        Text('Le contrôle du temps d’écran reste gratuit, et il n’y a jamais de publicité.',
-            style: body(14, color: OupiColors.muted)),
+        Text(
+          'Le contrôle du temps d’écran reste gratuit, et il n’y a jamais de publicité.',
+          style: body(14, color: OupiColors.muted),
+        ),
       ],
     );
 
     final plans = Column(
       children: [
-        _Plan(selected: !_yearly, title: 'Mensuel', price: '2,99 € / mois', onTap: () => setState(() => _yearly = false)),
+        _Plan(
+          selected: !_yearly,
+          title: 'Mensuel',
+          price: '2,99 € / mois',
+          onTap: () => setState(() => _yearly = false),
+        ),
         const SizedBox(height: 10),
         _Plan(
           selected: _yearly,
@@ -84,30 +91,37 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: CenteredScroll(
           padding: EdgeInsets.fromLTRB(l.gutter * 1.5, l.gutter * 0.5, l.gutter * 1.5, l.gutter),
-          child: ReadingColumn(
-            maxWidth: 1000,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                IconButton(onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded), tooltip: 'Fermer'),
-                Text('ABONNEMENT', style: body(13, weight: 800, color: OupiColors.apricotInk)),
-                const SizedBox(height: 6),
-                Text(state.premium ? 'Vous êtes abonné.' : 'Tous les épisodes d’Oupi, sans publicité.',
-                    style: display(l.isCompact ? 26 : 30)),
-                const SizedBox(height: 16),
-                // Deux colonnes quand il y a la place, sinon les avantages puis les formules.
-                if (l.isNarrow)
-                  Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 20, children: [benefits, plans])
-                else
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 24,
-                    children: [Expanded(child: benefits), Expanded(child: plans)],
-                  ),
-              ],
-            ),
+          maxWidth: 1000,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              IconButton(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close_rounded),
+                tooltip: 'Fermer',
+              ),
+              Text('ABONNEMENT', style: body(13, weight: 800, color: OupiColors.apricotInk)),
+              const SizedBox(height: 6),
+              Text(
+                state.premium ? 'Vous êtes abonné.' : 'Tous les épisodes d’Oupi, sans publicité.',
+                style: display(l.isCompact ? 26 : 30),
+              ),
+              const SizedBox(height: 16),
+              // Deux colonnes quand il y a la place, sinon les avantages puis les formules.
+              if (l.isNarrow)
+                Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 20, children: [benefits, plans])
+              else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 24,
+                  children: [
+                    Expanded(child: benefits),
+                    Expanded(child: plans),
+                  ],
+                ),
+            ],
           ),
         ),
       ),
@@ -125,42 +139,44 @@ class _Plan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: selected ? OupiColors.apricotSoft : Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: selected ? OupiColors.apricot : OupiColors.line, width: 2),
+    color: selected ? OupiColors.apricotSoft : Colors.white,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(20),
+      side: BorderSide(color: selected ? OupiColors.apricot : OupiColors.line, width: 2),
+    ),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        child: LayoutBuilder(
+          builder: (context, c) {
+            // Carte étroite : le prix passe sous le titre au lieu de déborder à droite.
+            final stacked = c.maxWidth < 300;
+            final priceText = Text(price, style: display(20), maxLines: 1, overflow: TextOverflow.ellipsis);
+            return Row(
+              children: [
+                Icon(
+                  selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                  color: selected ? OupiColors.apricotInk : OupiColors.muted,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: body(16, weight: 800)),
+                      if (note != null) Text(note!, style: body(13, weight: 700, color: OupiColors.sageInk)),
+                      if (stacked) priceText,
+                    ],
+                  ),
+                ),
+                if (!stacked) ...[const SizedBox(width: 8), Flexible(child: priceText)],
+              ],
+            );
+          },
         ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-            child: LayoutBuilder(
-              builder: (context, c) {
-                // Carte étroite : le prix passe sous le titre au lieu de déborder à droite.
-                final stacked = c.maxWidth < 300;
-                final priceText = Text(price, style: display(20), maxLines: 1, overflow: TextOverflow.ellipsis);
-                return Row(
-                  children: [
-                    Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                        color: selected ? OupiColors.apricotInk : OupiColors.muted),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(title, style: body(16, weight: 800)),
-                          if (note != null) Text(note!, style: body(13, weight: 700, color: OupiColors.sageInk)),
-                          if (stacked) priceText,
-                        ],
-                      ),
-                    ),
-                    if (!stacked) ...[const SizedBox(width: 8), Flexible(child: priceText)],
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
-      );
+      ),
+    ),
+  );
 }

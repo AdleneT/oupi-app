@@ -15,6 +15,7 @@ import '../domain/usecases/reset_app.dart';
 import '../domain/usecases/screen_time_report.dart';
 import '../domain/usecases/start_episode.dart';
 import '../domain/usecases/update_settings.dart';
+import 'serial_queue.dart';
 
 export '../domain/rules/viewing_rules.dart' show SleepReason, StartCheck;
 export '../domain/usecases/screen_time_report.dart' show DayReport;
@@ -67,6 +68,7 @@ class AppState extends ChangeNotifier {
   final UpdateSettings _updateSettings;
   final ResetApp _resetApp;
   static const _report = ScreenTimeReport();
+  final _queue = SerialQueue();
 
   ParentalSettings _settings;
   ViewingHistory _history;
@@ -98,33 +100,39 @@ class AppState extends ChangeNotifier {
   Future<EpisodeInteractions> interactionsFor(Episode e) => _catalogs.loadInteractions(e);
 
   /// Applique les règles et, si l'épisode peut démarrer, compte le lancement.
-  Future<StartCheck> startEpisode(Episode e) async {
-    final outcome = await _startEpisode(e, _settings, _history);
-    if (outcome.check == StartCheck.ok) _setHistory(outcome.history);
-    return outcome.check;
-  }
+  /// Passe par la file : la vérification et l'enregistrement se font sur l'état le plus récent.
+  Future<StartCheck> startEpisode(Episode e) => _queue.run(() async {
+        final outcome = await _startEpisode(e, _settings, _history);
+        if (outcome.check == StartCheck.ok) _setHistory(outcome.history);
+        return outcome.check;
+      });
 
-  Future<void> finishEpisode(Episode e) async => _setHistory(await _finishEpisode(e, _history));
+  Future<void> finishEpisode(Episode e) => _queue.run(() async => _setHistory(await _finishEpisode(e, _history)));
 
   Future<void> completeOnboarding({required int dailyLimit, required int sleepHour}) =>
-      _save(_settings.copyWith(dailyLimit: dailyLimit, sleepHour: sleepHour, onboardingDone: true));
-  Future<void> setDailyLimit(int value) => _save(_settings.copyWith(dailyLimit: value));
-  Future<void> setSleepHour(int hour) => _save(_settings.copyWith(sleepHour: hour));
-  Future<void> setPremium(bool value) => _save(_settings.copyWith(premium: value));
-  Future<void> setSound(bool value) => _save(_settings.copyWith(sound: value));
-  Future<void> setFastPlayback(bool value) => _save(_settings.copyWith(fastPlayback: value));
+      _update((s) => s.copyWith(dailyLimit: dailyLimit, sleepHour: sleepHour, onboardingDone: true));
+  Future<void> setDailyLimit(int value) => _update((s) => s.copyWith(dailyLimit: value));
+  Future<void> setSleepHour(int hour) => _update((s) => s.copyWith(sleepHour: hour));
+  Future<void> setPremium(bool value) => _update((s) => s.copyWith(premium: value));
+  Future<void> setSound(bool value) => _update((s) => s.copyWith(sound: value));
+  Future<void> setFastPlayback(bool value) => _update((s) => s.copyWith(fastPlayback: value));
 
-  Future<void> resetAll() async {
-    final (s, h) = await _resetApp();
-    _settings = s;
-    _history = h;
-    notifyListeners();
-  }
+  Future<void> resetAll() => _queue.run(() async {
+        final (s, h) = await _resetApp();
+        _settings = s;
+        _history = h;
+        notifyListeners();
+      });
 
-  Future<void> _save(ParentalSettings next) async {
-    _settings = await _updateSettings(next);
-    notifyListeners();
-  }
+  /// Le changement est calculé à partir des réglages au moment où il s'exécute, pas au moment de l'appel :
+  /// deux réglages changés coup sur coup se cumulent au lieu de s'écraser.
+  /// L'état n'est modifié qu'une fois l'écriture réussie.
+  Future<void> _update(ParentalSettings Function(ParentalSettings current) change) => _queue.run(() async {
+        final next = change(_settings);
+        if (next == _settings) return;
+        _settings = await _updateSettings(next);
+        notifyListeners();
+      });
 
   void _setHistory(ViewingHistory next) {
     if (identical(next, _history)) return;

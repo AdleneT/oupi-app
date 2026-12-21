@@ -42,22 +42,22 @@ FontWeight _weight(double w) => FontWeight.values[((w / 100).round() - 1).clamp(
 
 /// Polices variables embarquées : on règle l'axe « wght » explicitement.
 TextStyle display(double size, {double weight = 600, Color color = OupiColors.ink, double? height}) => TextStyle(
-      fontFamily: 'Fredoka',
-      fontSize: size,
-      fontWeight: _weight(weight),
-      fontVariations: [FontVariation('wght', weight)],
-      color: color,
-      height: height,
-    );
+  fontFamily: 'Fredoka',
+  fontSize: size,
+  fontWeight: _weight(weight),
+  fontVariations: [FontVariation('wght', weight)],
+  color: color,
+  height: height,
+);
 
 TextStyle body(double size, {double weight = 500, Color color = OupiColors.ink, double height = 1.4}) => TextStyle(
-      fontFamily: 'Nunito',
-      fontSize: size,
-      fontWeight: _weight(weight),
-      fontVariations: [FontVariation('wght', weight)],
-      color: color,
-      height: height,
-    );
+  fontFamily: 'Nunito',
+  fontSize: size,
+  fontWeight: _weight(weight),
+  fontVariations: [FontVariation('wght', weight)],
+  color: color,
+  height: height,
+);
 
 ThemeData buildTheme() {
   final scheme = ColorScheme.fromSeed(

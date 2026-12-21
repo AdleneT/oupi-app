@@ -27,16 +27,12 @@ class EpisodesScreen extends StatelessWidget {
             Expanded(
               child: LayoutBuilder(
                 builder: (context, c) {
-                  Widget card(Episode e) => _EpisodeCard(episode: e, watched: state.isWatched(e), locked: state.isLocked(e));
+                  Widget card(Episode e) =>
+                      _EpisodeCard(episode: e, watched: state.isWatched(e), locked: state.isLocked(e));
                   if (c.maxHeight > c.maxWidth) {
                     return GridView.builder(
                       padding: EdgeInsets.all(l.gutter),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: c.maxWidth < 900 ? 2 : 3,
-                        childAspectRatio: 0.82,
-                        mainAxisSpacing: l.sp(16),
-                        crossAxisSpacing: l.sp(16),
-                      ),
+                      gridDelegate: adaptiveGrid(l),
                       itemCount: episodes.length,
                       itemBuilder: (context, i) => card(episodes[i]),
                     );
@@ -76,7 +72,8 @@ class _EpisodeCard extends StatelessWidget {
     final color = OupiColors.family(episode.family);
     return Semantics(
       button: true,
-      label: 'Épisode ${episode.number}, ${episode.displayTitle}${locked ? ', verrouillé' : ''}${watched ? ', déjà vu' : ''}',
+      label:
+          'Épisode ${episode.number}, ${episode.displayTitle}${locked ? ', verrouillé' : ''}${watched ? ', déjà vu' : ''}',
       child: LayoutBuilder(
         builder: (context, c) {
           final h = c.maxHeight;
@@ -102,11 +99,22 @@ class _EpisodeCard extends StatelessWidget {
                       height: badge,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), shape: BoxShape.circle),
-                      child: Text('${episode.number}', style: display(badge * 0.52, color: color), textScaler: TextScaler.noScaling),
+                      child: Text(
+                        '${episode.number}',
+                        style: display(badge * 0.52, color: color),
+                        textScaler: TextScaler.noScaling,
+                      ),
                     ),
                   ),
-                  if (watched) Positioned(right: inset, top: inset, child: SproutBadge(size: badge)),
-                  Center(child: FamilySymbol(family: episode.family, size: w * 0.8)),
+                  if (watched)
+                    Positioned(
+                      right: inset,
+                      top: inset,
+                      child: SproutBadge(size: badge),
+                    ),
+                  Center(
+                    child: FamilySymbol(family: episode.family, size: w * 0.8),
+                  ),
                   if (episode.title != null)
                     Positioned(
                       left: 0,
@@ -121,7 +129,12 @@ class _EpisodeCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                  if (locked) Positioned(right: inset, bottom: inset, child: SoftLock(size: badge)),
+                  if (locked)
+                    Positioned(
+                      right: inset,
+                      bottom: inset,
+                      child: SoftLock(size: badge),
+                    ),
                 ],
               ),
             ),
@@ -139,13 +152,13 @@ class _Face extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: OupiColors.cream,
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 3),
-          image: DecorationImage(image: AssetImage(asset), fit: BoxFit.cover, alignment: const Alignment(0, -0.55)),
-        ),
-      );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: OupiColors.cream,
+      shape: BoxShape.circle,
+      border: Border.all(color: Colors.white, width: 3),
+      image: DecorationImage(image: AssetImage(asset), fit: BoxFit.cover, alignment: const Alignment(0, -0.55)),
+    ),
+  );
 }

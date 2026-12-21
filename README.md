@@ -22,13 +22,13 @@ Le domaine ne dépend ni de Flutter ni du stockage. Les écrans ne parlent qu'à
 lib/
 ├── domain/                      Dart pur, testable sans Flutter
 │   ├── entities/                Episode, Catalog, ParentalSettings, ViewingHistory, Interactions
-│   ├── rules/                   ViewingRules (verrou > dodo > limite), ParentGateChallenge
+│   ├── rules/                   ViewingRules (verrou > dodo > limite), ParentGateChallenge, CatalogIntegrity
 │   ├── ports/                   CatalogRepository, SettingsRepository, HistoryRepository, Clock
 │   └── usecases/                BootstrapApp, StartEpisode, FinishEpisode, UpdateSettings, ResetApp, ScreenTimeReport
-├── application/                 AppState (façade ChangeNotifier pour les widgets), AppScope
+├── application/                 AppState (façade ChangeNotifier pour les widgets), AppScope, SerialQueue
 ├── infrastructure/              adaptateurs des ports
 │   ├── assets/                  AssetCatalogRepository + mapping JSON
-│   ├── persistence/             SharedPrefs{Settings,History}Repository (mêmes clés que le prototype)
+│   ├── persistence/             SharedPrefs{Settings,History}Repository (mêmes clés que le prototype), StorageSchema
 │   ├── memory/                  dépôts en mémoire pour les tests
 │   └── clock.dart               SystemClock, FakeClock
 ├── presentation/                écrans, widgets, thème, navigation, responsive.dart
@@ -37,9 +37,17 @@ lib/
 
 Règles de dépendance : `presentation → application → domain ← infrastructure`. Rien dans `domain/` n'importe `package:flutter`. Pour changer de stockage (fichier, base locale, nuage) ou de source de catalogue (en ligne), on écrit un nouvel adaptateur et on le branche dans `main.dart` : les écrans et les règles ne bougent pas.
 
+### Garanties du back-end
+
+- **Écritures en file.** Toutes les modifications d'état passent par `SerialQueue`, l'une après l'autre, à partir de l'état le plus récent. Un double appui ne contourne pas la limite du jour, et deux réglages changés coup sur coup se cumulent. L'état en mémoire ne change qu'après une écriture réussie.
+- **Invariants dans les entités.** `ParentalSettings` borne la limite (1 à 3) et l'heure du dodo (17 h à 21 h), même si le stockage est corrompu.
+- **Contenu vérifié.** `CatalogIntegrity` contrôle le catalogue (identifiants et numéros uniques, famille connue, durée plausible) et les pauses tactiles (au moins une bonne réponse, zones dans l'image, instant dans l'épisode). L'adaptateur écarte ce qui est invalide et le signale en debug, sans jamais empêcher l'appli de démarrer. Les interactions sont lues une seule fois.
+- **Stockage tolérant et versionné.** Une valeur du mauvais type ou un historique abîmé sont ignorés, le reste est gardé. `StorageSchema` pose un numéro de version au démarrage ; pour changer de format, on ajoute une étape de migration.
+- **Tests.** `test/backend_test.dart` couvre la concurrence, les invariants, l'intégrité du contenu, la tolérance des adaptateurs et la migration.
+
 ## Responsive
 
-Chaque écran se construit à partir de `Layout` (`lib/presentation/responsive.dart`) et d'un `LayoutBuilder` : tailles en proportion de la hauteur et de la largeur, jamais en pixels fixes.
+L'appli suit l'orientation de l'appareil (portrait et paysage, téléphone et tablette). Seul le lecteur d'épisode, en 16:9, se verrouille à l'horizontale le temps de la lecture. Chaque écran se construit à partir de `Layout` (`lib/presentation/responsive.dart`) et d'un `LayoutBuilder` : tailles en proportion de la hauteur et de la largeur, jamais en pixels fixes.
 
 - `Layout.screenClass` (compact, medium, expanded) selon le côté le plus court, `isPortrait`, `isNarrow`.
 - `Layout.scale` met les tailles à l'échelle (1 sur un iPhone à l'horizontale, jusqu'à 1,5 sur grand écran) ; `textScale` agrandit doucement les textes sur tablette en respectant le réglage d'accessibilité.
