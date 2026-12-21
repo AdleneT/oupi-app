@@ -5,6 +5,7 @@ import '../../domain/entities/parental_settings.dart';
 import '../responsive.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/parent_ui.dart';
 
 /// Onboarding parent au premier lancement (GDD §9, écran 1) :
 /// la philosophie, le visionnage accompagné et la limite quotidienne.
@@ -62,7 +63,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ],
                     ),
                     const _Page(
-                      image: loloImage,
+                      image: lalaImage,
                       eyebrow: 'Visionnage accompagné',
                       title: 'Regardez avec votre enfant.',
                       lines: [
@@ -80,7 +81,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ],
                 ),
               ),
-              SizedBox(height: l.sp(8)),
               Row(
                 children: [
                   for (var i = 0; i < _count; i++)
@@ -115,59 +115,66 @@ class _Page extends StatelessWidget {
   final List<String> lines;
 
   @override
-  Widget build(BuildContext context) {
-    final l = context.layout;
-    return LayoutBuilder(
-      builder: (context, c) {
-        // En colonne seulement quand la largeur manque (téléphone en portrait) : une tablette en portrait
-        // a la place de mettre Oupi à côté du texte.
-        final column = c.maxWidth < 640;
-        final text = SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final l = context.layout;
+      final column = c.maxWidth < 640 || c.maxHeight > c.maxWidth;
+      final hero = characterHeight(c, heightFraction: column ? 0.32 : 0.92, widthFraction: column ? 0.5 : 0.36, max: 420);
+      return AdaptiveFlex(
+        column: column,
+        spacing: l.sp(column ? 16 : 36),
+        children: [
+          // Le personnage détouré se tient devant un soleil, un clin d'œil au monde côté enfant.
+          Stack(
+            alignment: Alignment.bottomCenter,
+            clipBehavior: Clip.none,
             children: [
-              Text(eyebrow.toUpperCase(), style: body(13, weight: 800, color: OupiColors.apricotInk)),
-              const SizedBox(height: 8),
-              Text(title, style: display(l.isCompact ? 26 : 34, height: 1.15)),
-              const SizedBox(height: 16),
-              for (final line in lines)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: 8, right: 10),
-                        child: CircleAvatar(radius: 4, backgroundColor: OupiColors.apricot),
-                      ),
-                      Expanded(child: Text(line, style: body(l.isCompact ? 16 : 18))),
-                    ],
+              Positioned(
+                bottom: hero * 0.24,
+                child: Container(
+                  width: hero * 0.78,
+                  height: hero * 0.78,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(colors: [Vivid.sunny.withValues(alpha: 0.45), Vivid.mango.withValues(alpha: 0.12)]),
                   ),
                 ),
+              ),
+              BreathingCharacter(asset: image, height: hero),
             ],
           ),
-        );
-        return AdaptiveFlex(
-          column: column,
-          crossAxisAlignment: column ? CrossAxisAlignment.center : CrossAxisAlignment.center,
-          spacing: l.sp(column ? 16 : 36),
-          children: [
-            BreathingCharacter(
-              asset: image,
-              height: characterHeight(
-                c,
-                heightFraction: column ? 0.32 : 0.92,
-                widthFraction: column ? 0.5 : 0.36,
-                max: 420,
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(eyebrow.toUpperCase(), style: body(13, weight: 800, color: OupiColors.apricotInk)),
+                  const SizedBox(height: 8),
+                  Text(title, style: display(l.isCompact ? 26 : 30, height: 1.15)),
+                  const SizedBox(height: 16),
+                  for (final line in lines)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(top: 8, right: 10),
+                            child: CircleAvatar(radius: 4, backgroundColor: OupiColors.apricot),
+                          ),
+                          Expanded(child: Text(line, style: body(l.isCompact ? 16 : 17))),
+                        ],
+                      ),
+                    ),
+                ],
               ),
             ),
-            Expanded(child: text),
-          ],
-        );
-      },
-    );
-  }
+          ),
+        ],
+      );
+    },
+  );
 }
 
 class _SettingsPage extends StatelessWidget {
@@ -185,17 +192,15 @@ class _SettingsPage extends StatelessWidget {
       children: [
         Text('Épisodes par jour', style: body(17, weight: 800)),
         const SizedBox(height: 8),
-        SegmentedButton<int>(
-          segments: [
-            for (var v = ParentalSettings.minDailyLimit; v <= ParentalSettings.maxDailyLimit; v++)
-              ButtonSegment(value: v, label: Text('$v')),
-          ],
-          selected: {limit},
-          showSelectedIcon: false,
-          onSelectionChanged: (s) => onLimit(s.first),
+        ChoicePills<int>(
+          values: [for (var v = ParentalSettings.minDailyLimit; v <= ParentalSettings.maxDailyLimit; v++) v],
+          selected: limit,
+          recommended: ParentalSettings.defaultDailyLimit,
+          label: (v) => '$v',
+          onSelected: onLimit,
         ),
         const SizedBox(height: 8),
-        Text('1 par jour est conseillé.', style: body(15, color: OupiColors.muted)),
+        Text('Un épisode dure 5 minutes.', style: body(15, color: OupiColors.muted)),
       ],
     );
     final sleepColumn = Column(
@@ -203,28 +208,24 @@ class _SettingsPage extends StatelessWidget {
       children: [
         Text('Oupi s’endort à', style: body(17, weight: 800)),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final h in ParentalSettings.sleepHourChoices)
-              ChoiceChip(label: Text('$h h'), selected: h == sleepHour, onSelected: (_) => onSleepHour(h)),
-          ],
+        ChoicePills<int>(
+          values: ParentalSettings.sleepHourChoices,
+          selected: sleepHour,
+          recommended: ParentalSettings.defaultSleepHour,
+          label: (h) => '$h h',
+          onSelected: onSleepHour,
         ),
         const SizedBox(height: 8),
-        Text(
-          '19 h est conseillé. Il se réveille à ${ParentalSettings.wakeHour} h.',
-          style: body(15, color: OupiColors.muted),
-        ),
+        Text('Il se réveille à ${ParentalSettings.wakeHour} h.', style: body(15, color: OupiColors.muted)),
       ],
     );
-    return CenteredScroll(
+    return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('RÉGLAGES', style: body(13, weight: 800, color: OupiColors.apricotInk)),
           const SizedBox(height: 8),
-          Text('Choisissez le rythme d’Oupi.', style: display(l.isCompact ? 26 : 34)),
+          Text('Choisissez le rythme d’Oupi.', style: display(l.isCompact ? 26 : 30)),
           const SizedBox(height: 6),
           Text('Vous pourrez tout changer plus tard dans l’espace parents.', style: body(16, color: OupiColors.muted)),
           const SizedBox(height: 22),

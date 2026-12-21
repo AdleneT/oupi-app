@@ -86,6 +86,16 @@ class AppState extends ChangeNotifier {
   bool get fastPlayback => _settings.fastPlayback;
 
   bool isSleepTime([DateTime? at]) => _settings.isSleepTime(at ?? now);
+  bool isWithinSleepHours(DateTime at) => _settings.isWithinSleepHours(at);
+
+  /// Jusqu'à quand le parent a réveillé Oupi, ou `null` si aucun réveil n'est en cours.
+  bool get wokenByParent => _settings.isWokenByParent(now);
+  DateTime? get wakeUntil => wokenByParent ? _settings.wakeUntil : null;
+
+  /// Pourquoi Oupi dort, ou `null` s'il est réveillé. Tant qu'il dort, l'enfant n'a accès qu'à l'écran
+  /// « Il fait dodo » : seul le code parent ouvre l'espace parents, d'où l'on peut le réveiller.
+  SleepReason? get sleepReason => _rules.sleepReason(_settings, _history, now);
+
   int get startedToday => _history.startedOn(now);
   int get episodesLeftToday => _rules.episodesLeft(_settings, _history, now);
   bool get limitReached => _rules.limitReached(_settings, _history, now);
@@ -116,6 +126,12 @@ class AppState extends ChangeNotifier {
   Future<void> setPremium(bool value) => _update((s) => s.copyWith(premium: value));
   Future<void> setSound(bool value) => _update((s) => s.copyWith(sound: value));
   Future<void> setFastPlayback(bool value) => _update((s) => s.copyWith(fastPlayback: value));
+
+  /// Réveille Oupi pour [duration], depuis l'espace parents.
+  Future<void> wakeUp(Duration duration) => _update((s) => s.withWakeUntil(now.add(duration)));
+
+  /// Annule le réveil : Oupi suit de nouveau l'heure du dodo et la limite du jour.
+  Future<void> sendBackToSleep() => _update((s) => s.withWakeUntil(null));
 
   Future<void> resetAll() => _queue.run(() async {
         final (s, h) = await _resetApp();

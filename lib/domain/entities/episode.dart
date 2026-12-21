@@ -31,6 +31,9 @@ class Episode {
     required this.durationSeconds,
     this.title,
     this.song,
+    this.songSeconds,
+    this.songAudio,
+    this.songCover,
     this.video,
     this.interactionsAsset,
   });
@@ -44,6 +47,11 @@ class Episode {
   final String pitch;
   final ActivitySheet activity;
   final String? song;
+
+  /// Chanson de l'épisode (MP3 embarqué) et sa miniature carrée, quand elles existent.
+  final int? songSeconds;
+  final String? songAudio;
+  final String? songCover;
   final bool premium;
   final int durationSeconds;
 

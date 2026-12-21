@@ -53,6 +53,39 @@ void main() {
       expect(notified, 1);
     });
 
+    test('réveiller Oupi suspend l’heure du dodo, puis il se rendort tout seul', () async {
+      final h = TestHarness(at: DateTime(2026, 11, 4, 20));
+      final ep1 = h.episode('ep01');
+      expect(h.state.sleepReason, SleepReason.sleepTime);
+      await h.state.wakeUp(const Duration(minutes: 30));
+      expect(h.state.wokenByParent, isTrue);
+      expect(h.state.sleepReason, isNull);
+      expect(h.state.checkStart(ep1), StartCheck.ok);
+      h.clock.current = DateTime(2026, 11, 4, 20, 31);
+      expect(h.state.wokenByParent, isFalse);
+      expect(h.state.wakeUntil, isNull);
+      expect(h.state.checkStart(ep1), StartCheck.sleepTime);
+    });
+
+    test('réveiller Oupi suspend aussi la limite du jour ; le rendormir la rétablit', () async {
+      final h = TestHarness();
+      await h.state.startEpisode(h.episode('ep01'));
+      expect(h.state.sleepReason, SleepReason.limitReached);
+      await h.state.wakeUp(const Duration(hours: 1));
+      expect(h.state.checkStart(h.episode('ep02')), StartCheck.ok);
+      // Changer un autre réglage ne rendort pas Oupi.
+      await h.state.setSound(false);
+      expect(h.state.wokenByParent, isTrue);
+      await h.state.sendBackToSleep();
+      expect(h.state.checkStart(h.episode('ep02')), StartCheck.limitReached);
+    });
+
+    test('un réveil ne débloque jamais un épisode abonné', () async {
+      final h = TestHarness(at: DateTime(2026, 11, 4, 21));
+      await h.state.wakeUp(const Duration(hours: 2));
+      expect(h.state.checkStart(h.episode('ep06')), StartCheck.locked);
+    });
+
     test('réinitialiser remet les réglages par défaut et vide l’historique', () async {
       final h = TestHarness(settings: const ParentalSettings(onboardingDone: true, dailyLimit: 3, premium: true));
       await h.state.startEpisode(h.episode('ep01'));
@@ -82,6 +115,17 @@ void main() {
       expect(s.sleepHour, 20);
       expect(h.startedOn(morning), 1);
       expect(h.hasWatched('ep04'), isTrue);
+    });
+
+    test('un réveil survit à un redémarrage, et son annulation aussi', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repo = SharedPrefsSettingsRepository(prefs);
+      final until = DateTime(2026, 11, 4, 21);
+      await repo.save(ParentalSettings.defaults.withWakeUntil(until));
+      expect((await repo.load()).wakeUntil, until);
+      await repo.save(ParentalSettings.defaults);
+      expect((await repo.load()).wakeUntil, isNull);
     });
 
     test('un historique illisible ne bloque pas l’appli', () async {

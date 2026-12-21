@@ -18,14 +18,23 @@ class ViewingRules {
 
   int episodesLeft(ParentalSettings s, ViewingHistory h, DateTime now) => max(0, s.dailyLimit - h.startedOn(now));
 
-  bool limitReached(ParentalSettings s, ViewingHistory h, DateTime now) => episodesLeft(s, h, now) == 0;
+  /// Un réveil accordé par le parent suspend la limite du jour.
+  bool limitReached(ParentalSettings s, ViewingHistory h, DateTime now) => !s.isWokenByParent(now) && episodesLeft(s, h, now) == 0;
+
+  /// Pourquoi Oupi dort, ou `null` s'il est réveillé. L'heure du dodo passe avant la limite du jour.
+  SleepReason? sleepReason(ParentalSettings s, ViewingHistory h, DateTime now) {
+    if (s.isSleepTime(now)) return SleepReason.sleepTime;
+    return limitReached(s, h, now) ? SleepReason.limitReached : null;
+  }
 
   /// Un épisode verrouillé passe toujours par le contrôle parental, jamais par un écran d'achat (GDD §9).
   /// Le verrou passe avant l'heure du dodo, qui passe avant la limite du jour.
   StartCheck checkStart(Episode e, ParentalSettings s, ViewingHistory h, DateTime now) {
     if (isLocked(e, s)) return StartCheck.locked;
-    if (s.isSleepTime(now)) return StartCheck.sleepTime;
-    if (limitReached(s, h, now)) return StartCheck.limitReached;
-    return StartCheck.ok;
+    return switch (sleepReason(s, h, now)) {
+      SleepReason.sleepTime => StartCheck.sleepTime,
+      SleepReason.limitReached => StartCheck.limitReached,
+      null => StartCheck.ok,
+    };
   }
 }

@@ -20,6 +20,17 @@ import 'package:oupi/presentation/screens/sleep_screen.dart';
 
 /// Parcours complet sur un vrai appareil ou simulateur, avec une capture de chaque écran.
 /// Lancer : `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d <appareil>`
+/// Les rubriques de l'espace parents, dans l'ordre.
+const _parentSections = [
+  (Icons.schedule_rounded, 'Temps d’écran'),
+  (Icons.palette_outlined, 'Activités'),
+  (Icons.photo_library_outlined, 'Mur des trésors'),
+  (Icons.health_and_safety_outlined, 'Repères écrans'),
+  (Icons.favorite_outline_rounded, 'Pourquoi Oupi'),
+  (Icons.card_membership_rounded, 'Abonnement'),
+  (Icons.tune_rounded, 'Réglages'),
+];
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -195,13 +206,13 @@ void main() {
     expect(find.byType(ParentSpaceScreen), findsOneWidget);
     // Téléphone : des onglets qui défilent en haut. Tablette : un rail sur le côté.
     // L'icône de chaque rubrique est présente dans les deux dispositions.
-    for (var i = 0; i < ParentSpaceScreenSections.icons.length; i++) {
-      final icon = find.byIcon(ParentSpaceScreenSections.icons[i]).first;
+    for (var i = 0; i < _parentSections.length; i++) {
+      final icon = find.byIcon(_parentSections[i].$1).first;
       await tester.ensureVisible(icon);
       await settle(tester, 300);
       await tester.tap(icon);
       await settle(tester, 400);
-      expect(find.text(ParentSpaceScreenSections.labels[i]), findsWidgets);
+      expect(find.text(_parentSections[i].$2), findsWidgets);
       await shot(tester, '16-parents-${i + 1}-portrait');
     }
     await orient(tester, DeviceOrientation.landscapeLeft);

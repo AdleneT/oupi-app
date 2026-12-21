@@ -1,0 +1,104 @@
+# Compile Oupi pour iPhone et iPad sur un Mac de Codemagic, puis l'envoie sur TestFlight.
+#
+# À régler une seule fois dans Codemagic (appli > Environment variables), dans le
+# groupe « app_store_credentials ». Ne jamais écrire ces valeurs dans le dépôt.
+#
+#   APP_STORE_CONNECT_ISSUER_ID       Issuer ID de la clé API App Store Connect
+#   APP_STORE_CONNECT_KEY_IDENTIFIER  Key ID de cette clé (rôle App Manager)
+#   APP_STORE_CONNECT_PRIVATE_KEY     contenu du fichier .p8 (Secret)
+#   CERTIFICATE_PRIVATE_KEY           clé RSA du certificat de distribution (Secret)
+#   APP_STORE_APPLE_ID                Apple ID de l'appli : App Information > Apple ID
+#
+# Le certificat et le profil de signature sont créés au premier build, puis réutilisés.
+
+workflows:
+  ios-testflight:
+    name: iOS vers TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+
+    environment:
+      groups:
+        - app_store_credentials
+      vars:
+        BUNDLE_ID: fr.oupi.oupi
+      flutter: "3.47.9"
+      xcode: "26.6"
+
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+      cancel_previous_builds: true
+
+    # Pas de build quand seuls ces fichiers changent : ils ne vont pas dans l'appli iOS.
+    when:
+      changeset:
+        includes:
+          - '.'
+        excludes:
+          - '**/*.md'
+          - 'design/**'
+          - 'tool/**'
+          - 'web/**'
+          - 'android/**'
+
+    scripts:
+      - name: Vérifier les réglages Codemagic
+        script: |
+          set -eu
+          : "${APP_STORE_CONNECT_ISSUER_ID:?variable absente du groupe app_store_credentials}"
+          : "${APP_STORE_CONNECT_KEY_IDENTIFIER:?variable absente du groupe app_store_credentials}"
+          : "${APP_STORE_CONNECT_PRIVATE_KEY:?variable absente du groupe app_store_credentials}"
+          : "${CERTIFICATE_PRIVATE_KEY:?variable absente du groupe app_store_credentials}"
+          : "${APP_STORE_APPLE_ID:?variable absente du groupe app_store_credentials}"
+
+      - name: Installer les paquets
+        script: flutter pub get
+
+      - name: Analyser et tester
+        script: |
+          set -eu
+          flutter analyze
+          flutter test
+
+      - name: Préparer la signature
+        script: |
+          set -eu
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --strict-match-identifier \
+            --create
+          keychain add-certificates
+          xcode-project use-profiles
+
+      # Apple refuse deux fois le même numéro : on prend celui qui suit le dernier
+      # build de TestFlight, ou celui de pubspec.yaml s'il est plus grand.
+      - name: Compiler l'appli
+        script: |
+          set -eu
+          DERNIER=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" --platform IOS)
+          PUBSPEC=$(sed -nE 's/^version: .*\+([0-9]+).*/\1/p' pubspec.yaml)
+          NUMERO=$(( ${DERNIER:-0} + 1 ))
+          if [ "${PUBSPEC:-1}" -gt "$NUMERO" ]; then NUMERO=$PUBSPEC; fi
+          echo "Dernier build sur TestFlight : ${DERNIER:-aucun}. Build envoyé : $NUMERO"
+          flutter build ipa --release \
+            --build-number="$NUMERO" \
+            --export-options-plist="$HOME/export_options.plist"
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        # false : le build arrive sur TestFlight pour les testeurs internes.
+        # true : il part aussi en validation chez Apple, pour les testeurs externes.
+        submit_to_testflight: false

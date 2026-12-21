@@ -6,13 +6,14 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
-import '../../application/app_scope.dart';
 import '../../domain/entities/episode.dart';
 import '../../domain/entities/interactions.dart';
 import '../navigation.dart';
-import '../responsive.dart';
+import '../../application/app_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/premium.dart';
+import '../widgets/scenery.dart';
 import 'rest_screen.dart';
 
 /// Lecteur d'épisode (GDD §9, écran 4) : plein écran, un seul bouton pause discret,
@@ -28,8 +29,15 @@ class PlayerScreen extends StatefulWidget {
   State<PlayerScreen> createState() => _PlayerScreenState();
 }
 
+/// Place de la chanson dans la maquette (secondes), selon la structure du GDD.
+const _songStart = 225.0;
+const _songEnd = 280.0;
+
 class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderStateMixin {
   VideoPlayerController? _video;
+
+  /// Chanson de l'épisode, jouée pendant la séquence « Chanson » de la maquette.
+  VideoPlayerController? _song;
   Ticker? _ticker;
   Duration _lastTick = Duration.zero;
 
@@ -56,8 +64,6 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
   void initState() {
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    // Les épisodes sont en 16:9 : le lecteur passe à l'horizontale, le reste de l'appli suit l'appareil.
-    SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     _start();
   }
 
@@ -74,6 +80,21 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
       controller.addListener(_onVideoTick);
       await controller.play();
     } else {
+      final audio = widget.episode.songAudio;
+      if (audio != null) {
+        final song = VideoPlayerController.asset(audio);
+        try {
+          await song.initialize();
+          if (!mounted) {
+            await song.dispose();
+            return;
+          }
+          await song.setVolume(AppScope.read(context).sound ? 1 : 0);
+          _song = song;
+        } on Exception {
+          await song.dispose();
+        }
+      }
       _ticker = createTicker(_onTick)..start();
     }
     if (mounted) setState(() => _loading = false);
@@ -84,6 +105,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     _lastTick = elapsed;
     if (!_playing || _finished) return;
     setState(() => _position = (_position + dt * _speed).clamp(0, _duration));
+    _syncSong();
     _checkPauses();
     if (_position >= _duration) _finish();
   }
@@ -135,6 +157,23 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     _playing = value;
     final v = _video;
     if (v != null) value ? v.play() : v.pause();
+    _syncSong();
+  }
+
+  /// La chanson suit la maquette : elle démarre au bon endroit quand on entre dans la séquence,
+  /// s'arrête en pause et à la fin de la séquence. En lecture accélérée (test), elle reste muette.
+  void _syncSong() {
+    final song = _song;
+    if (song == null) return;
+    final inSong = _playing && !_finished && _speed == 1 && _position >= _songStart && _position < _songEnd;
+    final offset = Duration(milliseconds: ((_position - _songStart) * 1000).round());
+    if (inSong && !song.value.isPlaying && offset < song.value.duration - const Duration(milliseconds: 300)) {
+      song.seekTo(offset).then((_) {
+        if (mounted && _playing) song.play();
+      });
+    } else if (!inSong && song.value.isPlaying) {
+      song.pause();
+    }
   }
 
   void _togglePause() {
@@ -161,15 +200,14 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     _ticker?.dispose();
     _video?.removeListener(_onVideoTick);
     _video?.dispose();
+    _song?.dispose();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final color = OupiColors.family(widget.episode.family);
-    final l = context.layout;
     return PopScope(
       canPop: false,
       // Le geste retour met en pause au lieu de quitter : on sort par le bouton maison.
@@ -178,88 +216,88 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
       },
       child: Scaffold(
         backgroundColor: Colors.black,
-        body: LayoutBuilder(
-          builder: (context, c) => Stack(
-            fit: StackFit.expand,
-            children: [
-              Center(
-                child: AspectRatio(
-                  aspectRatio: 16 / 9,
-                  child: LayoutBuilder(
-                    builder: (context, video) => Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        if (_video != null && _video!.value.isInitialized)
-                          VideoPlayer(_video!)
-                        else
-                          _MockScene(episode: widget.episode, position: _position, color: color),
-                        if (_activePause != null)
-                          _TouchLayer(
-                            pause: _activePause!,
-                            size: video.biggest,
-                            wrongZone: _wrongZone,
-                            showSymbols: _video == null,
-                            onTap: _onZoneTap,
-                          ),
-                        // Le bouton pause reste dans l'image 16:9 : il n'est jamais coupé par un bord ou une encoche.
-                        Positioned(
-                          top: video.maxHeight * 0.04,
-                          right: video.maxHeight * 0.04,
-                          child: Semantics(
-                            button: true,
-                            label: _userPaused ? 'Reprendre' : 'Pause',
-                            child: IconButton(
-                              onPressed: _togglePause,
-                              iconSize: 30,
-                              style: IconButton.styleFrom(
-                                backgroundColor: Colors.black.withValues(alpha: 0.25),
-                                minimumSize: const Size(52, 52),
-                              ),
-                              icon: Icon(
-                                _userPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-                                color: Colors.white.withValues(alpha: 0.8),
-                              ),
-                            ),
-                          ),
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            Center(
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: LayoutBuilder(
+                  builder: (context, c) => Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (_video != null && _video!.value.isInitialized)
+                        VideoPlayer(_video!)
+                      else
+                        _MockScene(episode: widget.episode, position: _position, color: color),
+                      if (_activePause != null)
+                        _TouchLayer(
+                          pause: _activePause!,
+                          size: c.biggest,
+                          wrongZone: _wrongZone,
+                          showSymbols: _video == null,
+                          onTap: _onZoneTap,
                         ),
-                      ],
-                    ),
+                    ],
                   ),
                 ),
               ),
-              if (_loading) const Center(child: CircularProgressIndicator(color: OupiColors.apricot)),
-              if (_userPaused)
-                ColoredBox(
-                  color: Colors.black.withValues(alpha: 0.45),
-                  child: Stack(
-                    children: [
-                      Center(
-                        child: BigRoundButton(
-                          icon: Icons.play_arrow_rounded,
-                          color: OupiColors.apricot,
-                          size: l.bigButton(c, fraction: 0.38, max: 200),
+            ),
+            if (_loading) const Center(child: CircularProgressIndicator(color: OupiColors.apricot)),
+            Positioned(
+              top: 12,
+              right: 12,
+              child: SafeArea(
+                // Un seul bouton pause, discret (GDD §9) : le badge pause, à demi transparent.
+                child: Opacity(
+                  opacity: 0.72,
+                  child: BadgeButton(
+                    asset: 'assets/images/badge_pause.png',
+                    size: 92,
+                    glow: Vivid.grape,
+                    phase: 0.6,
+                    semanticLabel: _userPaused ? 'Reprendre' : 'Pause',
+                    onTap: _togglePause,
+                  ),
+                ),
+              ),
+            ),
+            if (_userPaused)
+              ColoredBox(
+                color: Colors.black.withValues(alpha: 0.45),
+                child: Stack(
+                  children: [
+                    Center(
+                      child: GlowHalo(
+                        size: 160,
+                        color: Vivid.sunny,
+                        child: BadgeButton(
+                          asset: 'assets/images/badge_play.png',
+                          size: 160,
+                          glow: Vivid.mango,
                           semanticLabel: 'Reprendre l’épisode',
                           onTap: _togglePause,
                         ),
                       ),
-                      Positioned(
-                        left: l.gutter,
-                        bottom: l.gutter,
-                        child: SafeArea(
-                          child: BigRoundButton(
-                            icon: Icons.home_rounded,
-                            color: OupiColors.leaf,
-                            size: l.sp(72).clamp(64, 96),
-                            semanticLabel: 'Retour à l’accueil',
-                            onTap: _goHome,
-                          ),
+                    ),
+                    Positioned(
+                      left: 24,
+                      bottom: 24,
+                      child: SafeArea(
+                        child: BadgeButton(
+                          asset: 'assets/images/badge_home.png',
+                          size: 112,
+                          glow: Vivid.coral,
+                          phase: 0.4,
+                          semanticLabel: 'Retour à l’accueil',
+                          onTap: _goHome,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );
@@ -276,8 +314,8 @@ class _MockScene extends StatelessWidget {
   static const _segments = <(double, String)>[
     (15, 'Générique'),
     (45, 'Mise en situation'),
-    (225, 'Aventure'),
-    (280, 'Chanson'),
+    (_songStart, 'Aventure'),
+    (_songEnd, 'Chanson'),
     (300, 'Rituel de fin'),
   ];
 
@@ -285,67 +323,84 @@ class _MockScene extends StatelessWidget {
   Widget build(BuildContext context) {
     final segment = _segments.firstWhere((s) => position < s.$1, orElse: () => _segments.last).$2;
     final ritual = segment == 'Rituel de fin';
-    final withLolo = episode.title != null;
+    final cover = segment == 'Chanson' ? episode.songCover : null;
+    final withLala = episode.title != null;
     final minutes = position ~/ 60;
     final seconds = (position % 60).floor().toString().padLeft(2, '0');
+    final (cloud, cloudAspect, dream) = withLala ? duoCloud : oupiCloud;
     return LayoutBuilder(
       builder: (context, c) {
         final h = c.maxHeight;
-        final scene = Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
+        // Le jour dans le parc ; pour le rituel de fin, le parc s'endort et Oupi rejoint son nuage.
+        return Stack(
+          fit: StackFit.expand,
           children: [
-            BreathingCharacter(asset: oupiImage, height: h * 0.62, asleep: ritual),
-            if (withLolo) ...[
-              SizedBox(width: h * 0.06),
-              BreathingCharacter(asset: loloImage, height: h * 0.5, asleep: ritual),
-            ],
-          ],
-        );
-        final content = Stack(
-          children: [
-            Positioned(left: 0, right: 0, bottom: h * 0.08, child: scene),
+            ParkBackdrop(night: ritual),
+            if (cover != null)
+              Center(
+                child: Semantics(
+                  image: true,
+                  label: episode.song,
+                  child: Container(
+                    width: h * 0.7,
+                    height: h * 0.7,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(h * 0.08),
+                      border: Border.all(color: Colors.white, width: h * 0.014),
+                      boxShadow: [BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 30, offset: const Offset(0, 10))],
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Image.asset(cover, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+                  ),
+                ),
+              )
+            else if (ritual)
+              Align(
+                alignment: const Alignment(0, 0.9),
+                child: CloudSleepers(
+                  asset: cloud,
+                  aspect: cloudAspect,
+                  width: h * 0.55 / cloudBoxFactor * cloudAspect,
+                  dreamFrom: dream,
+                  label: withLala ? 'Oupi et Lala s’endorment' : 'Oupi s’endort',
+                ),
+              )
+            else
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: h * 0.06,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    BreathingCharacter(asset: withLala ? oupiSideRight : oupiImage, height: h * 0.66),
+                    if (withLala) ...[SizedBox(width: h * 0.08), BreathingCharacter(asset: lalaSideLeft, height: h * 0.54)],
+                  ],
+                ),
+              ),
             Positioned(
-              left: h * 0.05,
-              top: h * 0.04,
+              left: 20,
+              top: 16,
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: h * 0.035, vertical: h * 0.02),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.85),
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Text(
-                  'Maquette · $segment · $minutes:$seconds',
-                  style: body((h * 0.035).clamp(11, 16), weight: 800),
-                  textScaler: TextScaler.noScaling,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(99)),
+                child: Text('Maquette · $segment · $minutes:$seconds', style: body(14, weight: 800, color: Vivid.plum)),
               ),
             ),
             if (ritual)
               Positioned(
-                left: h * 0.1,
-                right: h * 0.1,
+                left: 40,
+                right: 40,
                 top: h * 0.14,
                 child: Text(
                   '« Merci pour l’aventure ! Mes yeux sont fatigués… et les tiens aussi. On éteint l’écran, et on va jouer pour de vrai ! '
                   'Demande à un grand de t’aider : ${episode.activity.title.toLowerCase()}. À bientôt, mon ami ! »',
                   textAlign: TextAlign.center,
-                  style: display(h * 0.045, weight: 500, color: OupiColors.onNight, height: 1.3),
-                  textScaler: TextScaler.noScaling,
+                  style: display(h * 0.045, weight: 500, color: Colors.white, height: 1.3),
                 ),
               ),
           ],
-        );
-        if (ritual) return NightSky(child: content);
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color.lerp(color, Colors.white, 0.78)!, Color.lerp(OupiColors.meadow, color, 0.12)!],
-            ),
-          ),
-          child: content,
         );
       },
     );
@@ -388,15 +443,14 @@ class _TouchLayer extends StatelessWidget {
                     ? Container(
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.9),
-                          borderRadius: BorderRadius.circular(size.height * 0.07),
-                          boxShadow: [BoxShadow(color: OupiColors.ink.withValues(alpha: 0.2), blurRadius: 12)],
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(color: Vivid.sunny, width: 5),
+                          boxShadow: [
+                            BoxShadow(color: Vivid.plum.withValues(alpha: 0.3), blurRadius: 14, offset: const Offset(0, 6)),
+                          ],
                         ),
-                        child: Text(
-                          zone.symbol ?? '?',
-                          style: TextStyle(fontSize: zone.h * size.height * 0.5),
-                          textScaler: TextScaler.noScaling,
-                        ),
+                        child: Text(zone.symbol ?? '?', style: TextStyle(fontSize: zone.h * size.height * 0.5)),
                       )
                     : const SizedBox.expand(),
               ),
