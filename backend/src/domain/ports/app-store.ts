@@ -1,4 +1,4 @@
-import { StoreEnvironment, VerifiedTransaction } from '../entities/entitlement';
+import { StoreEnvironment, SubscriptionStatus, VerifiedTransaction } from '../entities/entitlement';
 
 export interface VerifiedNotification {
   readonly notificationUuid: string;
@@ -8,6 +8,10 @@ export interface VerifiedNotification {
   readonly signedAt: Date;
   /** Absente pour certaines notifications (TEST, résumés…). */
   readonly transaction: VerifiedTransaction | null;
+  /** État de l'abonnement à la signature. Absent hors abonnement. */
+  readonly subscriptionStatus?: SubscriptionStatus | null;
+  /** Fin du délai de grâce, si l'abonnement s'y trouve : Apple demande de maintenir l'accès jusque-là. */
+  readonly gracePeriodExpiresAt?: Date | null;
 }
 
 /**

@@ -9,7 +9,7 @@ export interface EntitlementProps {
   readonly originalTransactionId: string;
   readonly productId: string;
   readonly environment: StoreEnvironment;
-  /** Fin de la période payée. `null` pour un achat non expirant. */
+  /** Fin de l'accès : fin de la période payée, ou du délai de grâce accordé par Apple. `null` pour un achat non expirant. */
   readonly expiresAt: Date | null;
   /** Remboursement ou révocation par Apple : coupe l'accès immédiatement. */
   readonly revokedAt: Date | null;
@@ -27,7 +27,15 @@ export interface VerifiedTransaction {
   readonly expiresAt: Date | null;
   readonly revokedAt: Date | null;
   readonly signedAt: Date;
+  /** L'abonné est passé à une autre formule : cette transaction ne décrit plus son abonnement. */
+  readonly isUpgraded?: boolean;
 }
+
+/** État de l'abonnement entier selon Apple, alors qu'une transaction ne décrit qu'une seule période. */
+export type SubscriptionStatus = 'active' | 'expired' | 'billing_retry' | 'grace_period' | 'revoked';
+
+/** Dans ces états, Apple indique que plus aucune période ne donne accès. */
+const WITHOUT_ACCESS: ReadonlySet<SubscriptionStatus> = new Set(['expired', 'billing_retry', 'revoked']);
 
 export class Entitlement {
   private constructor(private readonly props: EntitlementProps) {}
@@ -62,17 +70,34 @@ export class Entitlement {
   }
 
   /**
-   * Applique une information plus récente d'Apple. Une information plus ancienne que la
-   * dernière appliquée est ignorée : les notifications peuvent arriver dans le désordre.
+   * Applique une information d'Apple. Sans effet, rend `this`, dans trois cas :
+   * - elle est plus ancienne que la dernière appliquée (les notifications arrivent dans le désordre) ;
+   * - elle est signée au même instant et contredit une révocation : la révocation l'emporte,
+   *   quel que soit l'ordre d'arrivée ;
+   * - elle est récente mais décrit une période passée de l'abonnement.
    */
-  apply(tx: VerifiedTransaction, now: Date): Entitlement {
-    if (tx.signedAt.getTime() < this.props.lastSignedAt.getTime()) return this;
+  apply(tx: VerifiedTransaction, now: Date, status: SubscriptionStatus | null = null): Entitlement {
+    const age = tx.signedAt.getTime() - this.props.lastSignedAt.getTime();
+    if (age < 0) return this;
+    if (age === 0 && this.props.revokedAt !== null && tx.revokedAt === null) return this;
+    if (this.isPastPeriod(tx, status)) return this;
     return Entitlement.fromTransaction(tx, now);
   }
 
-  revoke(at: Date, signedAt: Date, now: Date): Entitlement {
-    if (signedAt.getTime() < this.props.lastSignedAt.getTime()) return this;
-    return new Entitlement({ ...this.props, revokedAt: at, lastSignedAt: signedAt, updatedAt: now });
+  /**
+   * Tous les renouvellements partagent le même originalTransactionId : Apple peut signer aujourd'hui
+   * une information sur une ancienne période (remboursement du mois dernier, demande de
+   * remboursement…). Elle ne doit pas raccourcir la période en cours.
+   */
+  private isPastPeriod(tx: VerifiedTransaction, status: SubscriptionStatus | null): boolean {
+    if (tx.isUpgraded) return true;
+    if (this.props.revokedAt !== null) return false;
+    if (status !== null && WITHOUT_ACCESS.has(status)) return false;
+    if (tx.expiresAt === null || this.props.expiresAt === null) return false;
+    if (tx.productId === this.props.productId) return tx.expiresAt.getTime() < this.props.expiresAt.getTime();
+    // Entre deux formules, les dates de fin ne se comparent pas : on se fie à l'état donné par Apple.
+    const givesAccess = tx.revokedAt === null && tx.expiresAt.getTime() > tx.signedAt.getTime();
+    return status === 'active' && !givesAccess;
   }
 
   toProps(): EntitlementProps {

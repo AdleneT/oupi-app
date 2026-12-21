@@ -15,7 +15,7 @@ describe('Entitlement', () => {
   });
 
   it('une révocation coupe l’accès immédiatement', () => {
-    const e = Entitlement.fromTransaction(tx(), now).revoke(now, new Date('2026-12-11T11:00:00Z'), now);
+    const e = Entitlement.fromTransaction(tx(), now).apply(tx({ revokedAt: now, signedAt: new Date('2026-12-11T11:00:00Z') }), now);
     expect(e.isActive(now)).toBe(false);
   });
 

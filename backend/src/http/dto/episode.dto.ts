@@ -38,6 +38,9 @@ export class SaveEpisodeDto {
   @IsString() @MinLength(1) @MaxLength(2000) pitch!: string;
   @ValidateNested() @Type(() => ActivitySheetDto) activity!: ActivitySheetDto;
   @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(120) song: string | null = null;
+  @ValidateIf((_, v) => v !== null) @IsInt() songSeconds: number | null = null;
+  @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(2048) songAudio: string | null = null;
+  @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(2048) songCover: string | null = null;
   @IsIn(['free', 'premium']) access!: EpisodeAccess;
   @IsInt() @Min(1) @Max(1200) durationSeconds!: number;
   @ValidateIf((_, v) => v !== null)

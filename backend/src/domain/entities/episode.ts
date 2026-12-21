@@ -24,7 +24,13 @@ export interface EpisodeProps {
   readonly notion: string;
   readonly pitch: string;
   readonly activity: ActivitySheet;
+  /** Titre de la chanson. Ses médias (durée, MP3, miniature) n'existent pas sans lui. */
   readonly song: string | null;
+  readonly songSeconds: number | null;
+  /** MP3 de la chanson : fichier embarqué dans l'appli (« assets/… ») ou URL https. */
+  readonly songAudio: string | null;
+  /** Miniature carrée de la chanson, mêmes formes que `songAudio`. */
+  readonly songCover: string | null;
   readonly access: EpisodeAccess;
   readonly durationSeconds: number;
   /** URL de la vidéo (MP4/HLS). `null` tant que l'épisode n'est pas produit. */
@@ -36,6 +42,9 @@ export interface EpisodeProps {
 
 const ID_PATTERN = /^ep\d{2,3}$/;
 const MAX_DURATION_SECONDS = 20 * 60; // GDD : épisodes courts, jamais plus de 20 min.
+const MAX_SONG_SECONDS = 10 * 60;
+/** Chemin d'un fichier embarqué : segments simples, ni caché, ni vide. « .. » est refusé à part. */
+const ASSET_PATTERN = /^assets(\/[A-Za-z0-9_-][A-Za-z0-9._-]*)+$/;
 
 /**
  * Un épisode du catalogue. Immuable : chaque changement renvoie une nouvelle instance,
@@ -63,6 +72,15 @@ export class Episode {
       errors.push(`durationSeconds : entier entre 1 et ${MAX_DURATION_SECONDS}`);
     }
     if (props.videoUrl !== null && !isHttpsUrl(props.videoUrl)) errors.push('videoUrl : URL https');
+    if (props.songSeconds !== null && !isIntegerBetween(props.songSeconds, 1, MAX_SONG_SECONDS)) {
+      errors.push(`songSeconds : entier entre 1 et ${MAX_SONG_SECONDS}`);
+    }
+    for (const k of ['songAudio', 'songCover'] as const) {
+      const media = props[k];
+      if (media !== null && !isAssetPath(media) && !isHttpsUrl(media)) errors.push(`${k} : chemin « assets/… » ou URL https`);
+    }
+    const hasSongMedia = props.songSeconds !== null || props.songAudio !== null || props.songCover !== null;
+    if (hasSongMedia && !props.song?.trim()) errors.push('song : obligatoire avec songSeconds, songAudio ou songCover');
     if (errors.length) throw new ValidationError(`Épisode ${props.id} invalide`, errors);
     return new Episode({ ...props, activity: freezeActivity(props.activity) });
   }
@@ -76,6 +94,9 @@ export class Episode {
   get pitch() { return this.props.pitch; }
   get activity() { return this.props.activity; }
   get song() { return this.props.song; }
+  get songSeconds() { return this.props.songSeconds; }
+  get songAudio() { return this.props.songAudio; }
+  get songCover() { return this.props.songCover; }
   get access() { return this.props.access; }
   get durationSeconds() { return this.props.durationSeconds; }
   get videoUrl() { return this.props.videoUrl; }
@@ -108,12 +129,17 @@ export class Episode {
 /** Ce qu'un administrateur peut modifier. */
 export type EpisodeContent = Omit<EpisodeProps, 'id' | 'published' | 'createdAt' | 'updatedAt'>;
 
+/** Le préfixe exact est exigé, comme en base : « HTTPS://… » ou « https:… » y seraient refusés. */
 function isHttpsUrl(value: string): boolean {
-  try {
-    return new URL(value).protocol === 'https:';
-  } catch {
-    return false;
-  }
+  return value.startsWith('https://') && URL.canParse(value);
+}
+
+function isAssetPath(value: string): boolean {
+  return ASSET_PATTERN.test(value) && !value.includes('..');
+}
+
+function isIntegerBetween(value: number, min: number, max: number): boolean {
+  return Number.isInteger(value) && value >= min && value <= max;
 }
 
 function freezeActivity(a: ActivitySheet): ActivitySheet {

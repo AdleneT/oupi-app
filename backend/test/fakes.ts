@@ -62,6 +62,9 @@ export function content(over: Partial<EpisodeContent> = {}): EpisodeContent {
     pitch: 'Lolo est triste parce que son ballon s’est envolé.',
     activity: { title: 'Un dessin-cadeau', materials: ['Une feuille'], steps: ['Dessiner'], question: 'Et toi ?' },
     song: 'Triste ou content',
+    songSeconds: null,
+    songAudio: null,
+    songCover: null,
     access: 'free',
     durationSeconds: 300,
     videoUrl: null,
@@ -102,17 +105,20 @@ export function testConfig(): AppConfig {
       subscriptionProductIds: new Set([PRODUCT]),
     },
     corsOrigins: [],
+    trustProxy: false,
   };
 }
 
 export function memoryAdapters(config = testConfig()) {
   const clock = new FakeClock(new Date('2026-12-11T12:00:00Z'));
   const appStore = new FakeAppStore();
+  const episodes = new InMemoryEpisodeRepository();
+  const processedNotifications = new InMemoryProcessedNotificationRepository();
   const adapters = {
-    episodes: new InMemoryEpisodeRepository(),
-    interactions: new InMemoryInteractionsRepository(),
-    entitlements: new InMemoryEntitlementRepository(),
-    processedNotifications: new InMemoryProcessedNotificationRepository(),
+    episodes,
+    interactions: new InMemoryInteractionsRepository(episodes),
+    entitlements: new InMemoryEntitlementRepository(processedNotifications),
+    processedNotifications,
     appStore,
     playbackTokens: new JwtPlaybackTokenIssuer(config.playbackTokenSecret, config.playbackTokenTtlSeconds, clock),
     clock,

@@ -32,6 +32,10 @@ model Episode {
   /// Fiche activité parent : { title, duration?, materials[], steps[], question? }
   activity        Json
   song            String?       @db.VarChar(120)
+  songSeconds     Int?          @map("song_seconds")
+  /// Fichier embarqué dans l'appli (assets/…) ou URL https.
+  songAudio       String?       @map("song_audio")
+  songCover       String?       @map("song_cover")
   access          EpisodeAccess
   durationSeconds Int           @map("duration_seconds")
   videoUrl        String?       @map("video_url")

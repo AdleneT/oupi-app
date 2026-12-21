@@ -16,6 +16,7 @@ import { AppStoreController } from '../http/app-store.controller';
 import { ErrorFilter } from '../http/error.filter';
 import { AdminGuard } from '../http/guards/admin.guard';
 import { HealthController } from '../http/health.controller';
+import { HttpDrain } from '../http/http-drain';
 import { PublicController } from '../http/public.controller';
 import { Adapters } from './adapters';
 import { ADAPTERS, APP_CONFIG } from './tokens';
@@ -66,6 +67,7 @@ export class AppModule {
         { provide: APP_FILTER, useClass: ErrorFilter },
         AdminGuard,
         AdaptersLifecycle,
+        HttpDrain,
         ...useCases,
       ],
     };

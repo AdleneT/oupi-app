@@ -9,7 +9,11 @@ async function main() {
   const adapters = await buildProductionAdapters(config);
   const app = await createApp(config, adapters);
   await app.listen(config.port, '0.0.0.0');
-  new Logger('Oupi').log(`API prête sur le port ${config.port} (${config.nodeEnv}, App Store ${config.apple.environment})`);
+  const logger = new Logger('Oupi');
+  logger.log(`API prête sur le port ${config.port} (${config.nodeEnv}, App Store ${config.apple.environment})`);
+  if (config.nodeEnv === 'production' && config.trustProxy === false) {
+    logger.warn('TRUST_PROXY non défini : derrière un proxy, tous les clients partagent la même limite de débit');
+  }
 }
 
 main().catch((e) => {

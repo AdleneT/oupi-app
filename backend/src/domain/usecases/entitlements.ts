@@ -1,6 +1,6 @@
-import { Entitlement } from '../entities/entitlement';
+import { Entitlement, VerifiedTransaction } from '../entities/entitlement';
 import { InvalidPurchaseError } from '../errors';
-import { AppStoreVerifier } from '../ports/app-store';
+import { AppStoreVerifier, VerifiedNotification } from '../ports/app-store';
 import { Clock } from '../ports/clock';
 import { EntitlementRepository, ProcessedNotificationRepository } from '../ports/entitlement.repository';
 import { PlaybackToken, PlaybackTokenIssuer } from '../ports/playback-token';
@@ -32,9 +32,9 @@ export class VerifyApplePurchase {
       throw new InvalidPurchaseError(`Produit ${tx.productId} inconnu`);
     }
     const now = this.clock.now();
-    const existing = await this.entitlements.findByOriginalTransactionId(tx.originalTransactionId);
-    const entitlement = existing ? existing.apply(tx, now) : Entitlement.fromTransaction(tx, now);
-    if (entitlement !== existing) await this.entitlements.save(entitlement);
+    const entitlement = await this.entitlements.update(tx.originalTransactionId, (current) =>
+      current ? current.apply(tx, now) : Entitlement.fromTransaction(tx, now),
+    );
 
     const active = entitlement.isActive(now);
     return {
@@ -62,24 +62,35 @@ export class HandleAppStoreNotification {
   ) {}
 
   async execute(signedPayload: string): Promise<NotificationOutcome> {
+    // La vérification appelle Apple : elle se termine avant de réserver le droit en base.
     const n = await this.verifier.verifyNotification(signedPayload);
-    if (await this.processed.has(n.notificationUuid)) return 'duplicate';
-
     const now = this.clock.now();
-    let outcome: NotificationOutcome = 'ignored';
-    const tx = n.transaction;
-    if (tx && this.subscriptionProductIds.has(tx.productId)) {
-      const existing = await this.entitlements.findByOriginalTransactionId(tx.originalTransactionId);
-      let next = existing ? existing.apply(tx, now) : Entitlement.fromTransaction(tx, now);
-      if (REVOKING.has(n.type) && next.revokedAt === null) {
-        next = next.revoke(tx.revokedAt ?? n.signedAt, n.signedAt, now);
-      }
-      if (next !== existing) await this.entitlements.save(next);
-      outcome = 'applied';
+
+    if (!n.transaction || !this.subscriptionProductIds.has(n.transaction.productId)) {
+      return (await this.processed.record(n.notificationUuid, n.type, now)) ? 'ignored' : 'duplicate';
     }
-    // Enregistré après le traitement : en cas de panne entre les deux, Apple renvoie
-    // la notification et l'application reste sans effet (ordre par date de signature).
-    await this.processed.record(n.notificationUuid, n.type, now);
-    return outcome;
+    const tx = transactionAccordingTo(n, n.transaction);
+    const applied = await this.entitlements.updateOnce(
+      { notificationUuid: n.notificationUuid, type: n.type, at: now },
+      tx.originalTransactionId,
+      (current) => (current ? current.apply(tx, now, n.subscriptionStatus) : Entitlement.fromTransaction(tx, now)),
+    );
+    return applied ? 'applied' : 'duplicate';
   }
+}
+
+/** Complète la transaction avec ce que seule la notification indique : révocation, remboursement annulé, délai de grâce. */
+function transactionAccordingTo(n: VerifiedNotification, tx: VerifiedTransaction): VerifiedTransaction {
+  let { revokedAt, expiresAt } = tx;
+  if (REVOKING.has(n.type)) revokedAt ??= n.signedAt;
+  if (n.type === 'REFUND_REVERSED') revokedAt = null;
+
+  const inGrace = n.subscriptionStatus === 'grace_period' || (n.type === 'DID_FAIL_TO_RENEW' && n.subtype === 'GRACE_PERIOD');
+  const graceEnd = n.gracePeriodExpiresAt;
+  if (inGrace && graceEnd && expiresAt && graceEnd.getTime() > expiresAt.getTime()) expiresAt = graceEnd;
+
+  if (revokedAt === tx.revokedAt && expiresAt === tx.expiresAt) return tx;
+  // L'information vient de la notification : elle date de la signature de celle-ci.
+  const signedAt = n.signedAt.getTime() > tx.signedAt.getTime() ? n.signedAt : tx.signedAt;
+  return { ...tx, revokedAt, expiresAt, signedAt };
 }

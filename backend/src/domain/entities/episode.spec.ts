@@ -28,6 +28,20 @@ describe('Episode', () => {
     [{ durationSeconds: 1201 }, 'durationSeconds'],
     [{ videoUrl: 'http://cdn.oupi.fr/ep04.mp4' }, 'videoUrl'],
     [{ videoUrl: 'pas une url' }, 'videoUrl'],
+    [{ videoUrl: 'HTTPS://cdn.oupi.fr/ep04.mp4' }, 'videoUrl'],
+    [{ songSeconds: 0 }, 'songSeconds'],
+    [{ songSeconds: 46.5 }, 'songSeconds'],
+    [{ songSeconds: 601 }, 'songSeconds'],
+    [{ songAudio: '' }, 'songAudio'],
+    [{ songAudio: 'http://cdn.oupi.fr/a.mp3' }, 'songAudio'],
+    [{ songAudio: 'audio/a.mp3' }, 'songAudio'],
+    [{ songAudio: 'assets/../secret.mp3' }, 'songAudio'],
+    [{ songAudio: 'assets//a.mp3' }, 'songAudio'],
+    [{ songCover: '/assets/images/a.png' }, 'songCover'],
+    [{ songCover: 'assets/' }, 'songCover'],
+    [{ song: null, songSeconds: 46 }, 'song :'],
+    [{ song: null, songAudio: 'assets/audio/a.mp3' }, 'song :'],
+    [{ song: ' ', songCover: 'assets/images/a.png' }, 'song :'],
   ])('refuse %j', (over, field) => {
     expect(() => make(over)).toThrow(ValidationError);
     try {
@@ -35,6 +49,17 @@ describe('Episode', () => {
     } catch (e) {
       expect((e as ValidationError).details.join()).toContain(field);
     }
+  });
+
+  it('accepte une chanson avec ses médias, embarqués ou en ligne, tous facultatifs', () => {
+    const e = make({ songSeconds: 46, songAudio: 'assets/audio/quelle-est-ta-couleur.mp3', songCover: 'https://cdn.oupi.fr/c.png' });
+    expect([e.songSeconds, e.songAudio, e.songCover]).toEqual([
+      46,
+      'assets/audio/quelle-est-ta-couleur.mp3',
+      'https://cdn.oupi.fr/c.png',
+    ]);
+    expect(make({ song: null }).songAudio).toBeNull();
+    expect(make({ songSeconds: 600 }).songSeconds).toBe(600);
   });
 
   it('liste toutes les erreurs d’un coup', () => {

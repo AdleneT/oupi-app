@@ -72,14 +72,8 @@ export class SaveEpisodeInteractions {
     if (!episode) throw new NotFoundError(`Épisode ${episodeId} introuvable`);
     const now = this.clock.now();
     const interactions = EpisodeInteractions.create(episodeId, pauses, episode.durationSeconds, now);
+    // Le dépôt date aussi l'épisode, d'un seul tenant : la version du catalogue publié monte avec les pauses.
     await this.interactions.save(interactions);
-    // Le changement doit faire monter la version du catalogue publié.
-    if (episode.published) await this.episodes.save(episode.revise(contentOf(episode), now));
     return interactions;
   }
-}
-
-function contentOf(e: Episode): EpisodeContent {
-  const { id: _id, published: _p, createdAt: _c, updatedAt: _u, ...content } = e.toProps();
-  return content;
 }

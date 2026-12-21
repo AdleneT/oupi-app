@@ -20,7 +20,7 @@ npm run start:dev
 ## Tests
 
 ```sh
-npm test                      # domaine, cas d'usage, configuration, jetons
+npm test                      # domaine, cas d'usage, configuration, jetons, sens des dépendances
 npm run test:e2e              # API HTTP complète, adaptateurs en mémoire
 TEST_DATABASE_URL=postgresql://oupi:oupi_dev@localhost:5433/oupi_test npm run test:e2e   # + dépôts Postgres
 ```
@@ -43,13 +43,14 @@ src/
 │   ├── apple/              vérification JWS avec la bibliothèque officielle d'Apple
 │   ├── auth/               jetons de lecture HS256 (node:crypto)
 │   └── memory/             dépôts en mémoire pour les tests
-├── http/                   contrôleurs, DTO (class-validator), garde admin, filtre d'erreurs
+├── http/                   contrôleurs, DTO (class-validator), garde admin, filtre d'erreurs, journal, arrêt progressif
 ├── app/                    module Nest, racine de composition (seul endroit qui branche les adaptateurs)
 ├── config.ts               lecture et validation de l'environnement
 └── main.ts
 ```
 
 Les dépendances vont dans un seul sens : `http → domain ← infrastructure`, et `app` assemble le tout.
+`src/architecture.spec.ts` le vérifie à chaque `npm test` : un import interdit fait échouer les tests.
 Pour changer de base ou de fournisseur de paiement, on écrit un nouvel adaptateur et on le branche dans `src/app/composition.ts`. Le domaine et les contrôleurs ne bougent pas.
 
 Les règles métier sont dans le domaine, pas dans les DTO. Les DTO ne contrôlent que la forme des données.
@@ -69,8 +70,8 @@ Les règles métier sont dans le domaine, pas dans les DTO. Les DTO ne contrôle
 | PUT | `/v1/admin/episodes/:id/interactions` | admin | remplace les pauses tactiles |
 | POST | `/v1/admin/episodes/:id/publish`, `/unpublish` | admin | publication |
 
-Les erreurs ont toutes la même forme : `{ "error": { "code", "message", "details?" } }`.
-Codes : 400 forme invalide, 401 jeton admin, 403 `entitlement_required`, 404, 409 `conflict` ou `not_yet_available`, 422 `validation_failed` ou `invalid_purchase`, 429 `rate_limited`, 503 `upstream_unavailable`.
+Les erreurs ont toutes la même forme : `{ "error": { "code", "message", "details?", "requestId" } }`.
+Codes : 400 forme invalide, 401 jeton admin, 403 `entitlement_required`, 404, 409 `conflict` ou `not_yet_available`, 413 `payload_too_large` (256 Ko maximum), 415 `unsupported_media_type`, 422 `validation_failed` ou `invalid_purchase`, 429 `rate_limited`, 503 `upstream_unavailable`.
 
 ## Règles importantes
 
@@ -79,6 +80,15 @@ Codes : 400 forme invalide, 401 jeton admin, 403 `entitlement_required`, 404, 40
 - **Notifications Apple :** chaque notification n'est appliquée qu'une fois (journal par `notificationUUID`). Une information plus ancienne que la dernière appliquée est ignorée, car Apple ne garantit pas l'ordre d'arrivée.
 - **Pauses tactiles :** une pause doit avoir au moins deux choix, dont au moins une bonne réponse. Elle doit rester dans l'image et avant la fin de l'épisode. Une attente relance toujours la vidéo, pour ne jamais bloquer l'enfant.
 - **Base de données :** des contraintes `CHECK` doublent les règles du domaine (format d'identifiant, durée, famille, vidéo en https). Une écriture SQL directe ne peut donc pas créer d'incohérence.
+
+## Exploitation
+
+- **Journal :** une ligne JSON par requête sur la sortie standard : `time`, `event`, `requestId`, `method`, `route`, `status`, `durationMs`. `route` est le modèle (`/v1/episodes/:id/playback`), ou `null` si aucune route n'a été atteinte. `status` vaut `null` si le client a coupé avant la fin. Jamais de corps, d'`Authorization`, de transaction, de jeton, de chaîne de requête ni d'adresse IP. Une exception imprévue est journalisée avec son type, son code et sa pile, sans son message, qui peut citer les données reçues.
+- **Identifiant de requête :** renvoyé dans `X-Request-Id` et dans le corps des erreurs. Celui du client est repris s'il fait 8 à 64 caractères parmi lettres, chiffres, `-` et `_`. Sinon l'API en génère un.
+- **Proxy :** derrière un équilibreur de charge ou un CDN, `TRUST_PROXY` est à remplir : le nombre exact de proxys, ou leurs adresses. Vide (par défaut), `X-Forwarded-For` est ignoré. Sans ce réglage, tous les clients partagent la même limite de débit. Avec un nombre trop grand, un client peut la contourner.
+- **Cache :** toute réponse est `no-store`, sauf si la route pose son propre `Cache-Control` (catalogue et pauses tactiles). Une erreur n'est jamais mise en cache.
+- **Arrêt :** à la réception de SIGTERM, l'API n'accepte plus de connexion, termine les requêtes en cours (8 s au plus), puis ferme la base. L'hébergeur doit laisser au moins 10 s avant de tuer le processus.
+- **Délais :** 15 s pour recevoir les en-têtes et 30 s pour la requête entière, contrôlés par Node toutes les 30 s. Une connexion inoccupée est gardée 65 s.
 
 ## Migrations
 
@@ -94,5 +104,5 @@ Ne jamais utiliser `prisma db push`. L'image Docker applique `migrate deploy` à
 ## Mise en production
 
 1. Créer une base PostgreSQL et construire l'image (`docker build -t oupi-api .`). Les certificats Apple sont récupérés pendant la construction.
-2. Variables d'environnement : `DATABASE_URL`, `ADMIN_API_TOKEN`, `PLAYBACK_TOKEN_SECRET` (deux secrets différents, 32 caractères minimum), `APPLE_ENVIRONMENT=Production`, `APPLE_APP_APPLE_ID` (identifiant numérique de l'app dans App Store Connect) et `APPLE_SUBSCRIPTION_PRODUCT_IDS`.
+2. Variables d'environnement : `DATABASE_URL`, `ADMIN_API_TOKEN`, `PLAYBACK_TOKEN_SECRET` (deux secrets différents, 32 caractères minimum), `APPLE_ENVIRONMENT=Production`, `APPLE_APP_APPLE_ID` (identifiant numérique de l'app dans App Store Connect), `APPLE_SUBSCRIPTION_PRODUCT_IDS`, et `TRUST_PROXY` si l'API est derrière un proxy (voir Exploitation).
 3. Dans App Store Connect → Oupi → Informations sur l'app → Notifications du serveur App Store, déclarer `https://<domaine>/v1/webhooks/app-store` en version 2, pour la production et pour le bac à sable.

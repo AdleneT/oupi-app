@@ -25,6 +25,9 @@ interface CatalogJson {
     pitch: string;
     activity: { title: string; duration?: string; materials?: string[]; steps?: string[]; question?: string };
     song: string | null;
+    songSeconds?: number | null;
+    songAudio?: string | null;
+    songCover?: string | null;
     access: EpisodeAccess;
     durationSeconds: number;
     video: string | null;
@@ -53,6 +56,9 @@ async function main() {
         pitch: e.pitch,
         activity: { ...e.activity, materials: e.activity.materials ?? [], steps: e.activity.steps ?? [] },
         song: e.song,
+        songSeconds: e.songSeconds ?? null,
+        songAudio: e.songAudio ?? null,
+        songCover: e.songCover ?? null,
         access: e.access,
         durationSeconds: e.durationSeconds,
         // Les vidéos embarquées (assets) ne sont pas des URL : elles seront ajoutées à la mise en ligne.

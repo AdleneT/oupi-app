@@ -1,6 +1,7 @@
 import { Episode as EpisodeRow, EpisodeInteractions as InteractionsRow, Prisma, PrismaClient } from '@prisma/client';
 import { ActivitySheet, Episode, EpisodeFamily } from '../../domain/entities/episode';
 import { EpisodeInteractions, TouchPause } from '../../domain/entities/interactions';
+import { ConflictError } from '../../domain/errors';
 import { EpisodeRepository, InteractionsRepository } from '../../domain/ports/episode.repository';
 
 export class PrismaEpisodeRepository implements EpisodeRepository {
@@ -35,17 +36,26 @@ export class PrismaEpisodeRepository implements EpisodeRepository {
       pitch: p.pitch,
       activity: p.activity as unknown as Prisma.InputJsonObject,
       song: p.song,
+      songSeconds: p.songSeconds,
+      songAudio: p.songAudio,
+      songCover: p.songCover,
       access: p.access,
       durationSeconds: p.durationSeconds,
       videoUrl: p.videoUrl,
       published: p.published,
       updatedAt: p.updatedAt,
     };
-    await this.db.episode.upsert({
-      where: { id: p.id },
-      create: { id: p.id, createdAt: p.createdAt, ...data },
-      update: data,
-    });
+    try {
+      await this.db.episode.upsert({
+        where: { id: p.id },
+        create: { id: p.id, createdAt: p.createdAt, ...data },
+        update: data,
+      });
+    } catch (e) {
+      // Deux écritures simultanées ont pu passer ensemble la vérification du cas d'usage : la base tranche.
+      if (isNumberTaken(e)) throw new ConflictError(`Le numéro ${p.number} est déjà pris`);
+      throw e;
+    }
   }
 }
 
@@ -64,12 +74,25 @@ export class PrismaInteractionsRepository implements InteractionsRepository {
 
   async save(i: EpisodeInteractions) {
     const touchPauses = i.touchPauses as unknown as Prisma.InputJsonArray;
-    await this.db.episodeInteractions.upsert({
-      where: { episodeId: i.episodeId },
-      create: { episodeId: i.episodeId, touchPauses, updatedAt: i.updatedAt },
-      update: { touchPauses, updatedAt: i.updatedAt },
-    });
+    await this.db.$transaction([
+      // `lt` : une écriture plus récente de l'épisode ne doit pas voir sa date reculer.
+      this.db.episode.updateMany({
+        where: { id: i.episodeId, updatedAt: { lt: i.updatedAt } },
+        data: { updatedAt: i.updatedAt },
+      }),
+      this.db.episodeInteractions.upsert({
+        where: { episodeId: i.episodeId },
+        create: { episodeId: i.episodeId, touchPauses, updatedAt: i.updatedAt },
+        update: { touchPauses, updatedAt: i.updatedAt },
+      }),
+    ]);
   }
+}
+
+/** P2002 : contrainte d'unicité violée. Seule celle du numéro est un conflit métier. */
+function isNumberTaken(e: unknown): boolean {
+  if (!(e instanceof Prisma.PrismaClientKnownRequestError) || e.code !== 'P2002') return false;
+  return [e.meta?.target].flat().some((t) => t === 'number' || t === 'episodes_number_key');
 }
 
 /** Les lignes passent par les fabriques du domaine : une donnée corrompue en base est détectée à la lecture. */
@@ -84,6 +107,9 @@ function toEpisode(r: EpisodeRow): Episode {
     pitch: r.pitch,
     activity: r.activity as unknown as ActivitySheet,
     song: r.song,
+    songSeconds: r.songSeconds,
+    songAudio: r.songAudio,
+    songCover: r.songCover,
     access: r.access,
     durationSeconds: r.durationSeconds,
     videoUrl: r.videoUrl,

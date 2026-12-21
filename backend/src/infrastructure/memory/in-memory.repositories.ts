@@ -1,7 +1,13 @@
 import { Entitlement } from '../../domain/entities/entitlement';
 import { Episode } from '../../domain/entities/episode';
 import { EpisodeInteractions } from '../../domain/entities/interactions';
-import { EntitlementRepository, ProcessedNotificationRepository } from '../../domain/ports/entitlement.repository';
+import {
+  AppStoreNotificationRecord,
+  EntitlementChange,
+  EntitlementRepository,
+  ProcessedNotificationRepository,
+} from '../../domain/ports/entitlement.repository';
+import { ConflictError } from '../../domain/errors';
 import { EpisodeRepository, InteractionsRepository } from '../../domain/ports/episode.repository';
 
 /** Dépôts en mémoire : tests des cas d'usage et de l'API sans base de données. */
@@ -18,12 +24,17 @@ export class InMemoryEpisodeRepository implements EpisodeRepository {
     return [...this.items.values()].filter((e) => !publishedOnly || e.published).sort((a, b) => a.number - b.number);
   }
   async save(episode: Episode) {
+    // Comme la contrainte d'unicité en base : vérifié au moment même de l'écriture.
+    const taken = [...this.items.values()].some((e) => e.number === episode.number && e.id !== episode.id);
+    if (taken) throw new ConflictError(`Le numéro ${episode.number} est déjà pris`);
     this.items.set(episode.id, episode);
   }
 }
 
 export class InMemoryInteractionsRepository implements InteractionsRepository {
   readonly items = new Map<string, EpisodeInteractions>();
+
+  constructor(private readonly episodes: InMemoryEpisodeRepository) {}
 
   async findByEpisodeId(episodeId: string) {
     return this.items.get(episodeId) ?? null;
@@ -33,17 +44,32 @@ export class InMemoryInteractionsRepository implements InteractionsRepository {
   }
   async save(i: EpisodeInteractions) {
     this.items.set(i.episodeId, i);
+    const episode = this.episodes.items.get(i.episodeId);
+    if (episode && episode.updatedAt < i.updatedAt) {
+      this.episodes.items.set(episode.id, Episode.create({ ...episode.toProps(), updatedAt: i.updatedAt }));
+    }
   }
 }
 
 export class InMemoryEntitlementRepository implements EntitlementRepository {
   readonly items = new Map<string, Entitlement>();
 
+  constructor(private readonly processed = new InMemoryProcessedNotificationRepository()) {}
+
   async findByOriginalTransactionId(id: string) {
     return this.items.get(id) ?? null;
   }
-  async save(e: Entitlement) {
-    this.items.set(e.originalTransactionId, e);
+  /** Sans `await` entre la lecture et l'écriture : rien ne peut s'intercaler. */
+  async update(id: string, change: EntitlementChange) {
+    const next = change(this.items.get(id) ?? null);
+    this.items.set(id, next);
+    return next;
+  }
+  async updateOnce(n: AppStoreNotificationRecord, id: string, change: EntitlementChange) {
+    if (this.processed.items.has(n.notificationUuid)) return false;
+    this.items.set(id, change(this.items.get(id) ?? null));
+    this.processed.items.set(n.notificationUuid, { type: n.type, at: n.at });
+    return true;
   }
 }
 
@@ -54,6 +80,8 @@ export class InMemoryProcessedNotificationRepository implements ProcessedNotific
     return this.items.has(uuid);
   }
   async record(uuid: string, type: string, at: Date) {
-    if (!this.items.has(uuid)) this.items.set(uuid, { type, at });
+    if (this.items.has(uuid)) return false;
+    this.items.set(uuid, { type, at });
+    return true;
   }
 }

@@ -4,10 +4,11 @@ import {
   Environment,
   JWSTransactionDecodedPayload,
   SignedDataVerifier,
+  Status,
   VerificationException,
   VerificationStatus,
 } from '@apple/app-store-server-library';
-import { StoreEnvironment, VerifiedTransaction } from '../../domain/entities/entitlement';
+import { StoreEnvironment, SubscriptionStatus, VerifiedTransaction } from '../../domain/entities/entitlement';
 import { InvalidPurchaseError, UpstreamUnavailableError } from '../../domain/errors';
 import { AppStoreVerifier, VerifiedNotification } from '../../domain/ports/app-store';
 
@@ -20,6 +21,14 @@ export interface AppleVerifierConfig {
   /** Vérification OCSP des certificats en ligne. Désactivée seulement dans les tests. */
   onlineChecks: boolean;
 }
+
+const STATUSES: Readonly<Record<number, SubscriptionStatus>> = {
+  [Status.ACTIVE]: 'active',
+  [Status.EXPIRED]: 'expired',
+  [Status.BILLING_RETRY]: 'billing_retry',
+  [Status.BILLING_GRACE_PERIOD]: 'grace_period',
+  [Status.REVOKED]: 'revoked',
+};
 
 /** Adaptateur vers la bibliothèque officielle d'Apple : signature JWS, chaîne x5c jusqu'à la racine Apple, app et environnement. */
 export class AppleAppStoreVerifier implements AppStoreVerifier {
@@ -50,6 +59,10 @@ export class AppleAppStoreVerifier implements AppStoreVerifier {
     const transaction = signedTx
       ? this.toTransaction(await this.guard(() => this.verifier.verifyAndDecodeTransaction(signedTx)))
       : null;
+    const subscriptionStatus = STATUSES[Number(n.data?.status)] ?? null;
+    // La fin du délai de grâce n'est donnée que par les informations de renouvellement.
+    const signedRenewal = subscriptionStatus === 'grace_period' ? n.data?.signedRenewalInfo : undefined;
+    const renewal = signedRenewal ? await this.guard(() => this.verifier.verifyAndDecodeRenewalInfo(signedRenewal)) : null;
     return {
       notificationUuid: n.notificationUUID,
       type: String(n.notificationType),
@@ -57,6 +70,8 @@ export class AppleAppStoreVerifier implements AppStoreVerifier {
       environment: this.config.environment,
       signedAt: new Date(n.signedDate),
       transaction,
+      subscriptionStatus,
+      gracePeriodExpiresAt: renewal?.gracePeriodExpiresDate ? new Date(renewal.gracePeriodExpiresDate) : null,
     };
   }
 
@@ -73,6 +88,7 @@ export class AppleAppStoreVerifier implements AppStoreVerifier {
       expiresAt: p.expiresDate ? new Date(p.expiresDate) : null,
       revokedAt: p.revocationDate ? new Date(p.revocationDate) : null,
       signedAt: new Date(p.signedDate),
+      isUpgraded: p.isUpgraded === true,
     };
   }
 

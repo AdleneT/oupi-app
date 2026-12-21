@@ -55,6 +55,9 @@ function presentEpisodeContent(e: Episode) {
     pitch: e.pitch,
     activity: e.activity,
     song: e.song,
+    songSeconds: e.songSeconds,
+    songAudio: e.songAudio,
+    songCover: e.songCover,
     access: e.access,
     durationSeconds: e.durationSeconds,
   };

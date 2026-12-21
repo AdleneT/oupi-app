@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 import { StoreEnvironment } from './domain/entities/entitlement';
 
 export interface AppConfig {
@@ -15,6 +16,11 @@ export interface AppConfig {
     subscriptionProductIds: ReadonlySet<string>;
   };
   corsOrigins: string[];
+  /**
+   * Proxys dont on croit l'en-tête X-Forwarded-For : `false` (aucun), un nombre de sauts, ou des adresses.
+   * Sert à la limite de débit : trop permissif, un client la contourne ; oublié, tous partagent la même.
+   */
+  trustProxy: false | number | string[];
 }
 
 /** Lit et valide l'environnement. Le serveur refuse de démarrer avec une configuration incomplète ou faible. */
@@ -51,6 +57,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const productIds = (env.APPLE_SUBSCRIPTION_PRODUCT_IDS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   if (productIds.length === 0) errors.push('APPLE_SUBSCRIPTION_PRODUCT_IDS manquant');
 
+  const trustProxy = parseTrustProxy(env.TRUST_PROXY);
+  if (trustProxy === null) {
+    errors.push('TRUST_PROXY : vide, nombre de proxys (1 à 10), ou adresses IP / CIDR séparées par des virgules');
+  }
+
   const config: AppConfig = {
     nodeEnv,
     port,
@@ -66,10 +77,29 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       subscriptionProductIds: new Set(productIds),
     },
     corsOrigins: (env.CORS_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+    trustProxy: trustProxy ?? false,
   };
   if (config.adminApiToken && config.adminApiToken === config.playbackTokenSecret) {
     errors.push('ADMIN_API_TOKEN et PLAYBACK_TOKEN_SECRET doivent être différents');
   }
   if (errors.length) throw new Error(`Configuration invalide :\n - ${errors.join('\n - ')}`);
   return config;
+}
+
+/** `null` si la valeur est invalide. « true » est refusé : croire tout le monde revient à n'avoir aucune limite. */
+function parseTrustProxy(raw = ''): AppConfig['trustProxy'] | null {
+  const value = raw.trim();
+  if (value === '' || value === '0' || value === 'false') return false;
+  if (/^\d+$/.test(value)) return Number(value) <= 10 ? Number(value) : null;
+  const proxies = value.split(',').map((s) => s.trim()).filter(Boolean);
+  return proxies.length > 0 && proxies.every(isProxyAddress) ? proxies : null;
+}
+
+function isProxyAddress(value: string): boolean {
+  if (['loopback', 'linklocal', 'uniquelocal'].includes(value)) return true;
+  const [ip, prefix, ...rest] = value.split('/');
+  const version = isIP(ip);
+  if (version === 0 || rest.length > 0) return false;
+  if (prefix === undefined) return true;
+  return /^\d+$/.test(prefix) && Number(prefix) >= 1 && Number(prefix) <= (version === 4 ? 32 : 128);
 }

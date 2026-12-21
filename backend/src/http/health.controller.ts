@@ -3,6 +3,9 @@ import { SkipThrottle } from '@nestjs/throttler';
 import { Adapters } from '../app/adapters';
 import { ADAPTERS } from '../app/tokens';
 
+/** Une base qui ne répond plus doit donner un 503 rapide, pas une sonde suspendue. */
+const PING_TIMEOUT_MS = 2_000;
+
 @Controller('health')
 @SkipThrottle()
 export class HealthController {
@@ -17,11 +20,17 @@ export class HealthController {
   /** Disponibilité : la base répond aussi. */
   @Get('ready')
   async ready() {
+    let timer: NodeJS.Timeout | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('délai dépassé')), PING_TIMEOUT_MS);
+    });
     try {
-      await this.adapters.ping();
+      await Promise.race([this.adapters.ping(), timeout]);
       return { status: 'ok' };
     } catch {
       throw new ServiceUnavailableException('Base de données indisponible');
+    } finally {
+      clearTimeout(timer);
     }
   }
 }

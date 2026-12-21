@@ -18,7 +18,8 @@ const url = process.env.TEST_DATABASE_URL;
 const maybe = url ? describe : describe.skip;
 
 maybe('Postgres', () => {
-  const db = new PrismaClient({ datasources: { db: { url } } });
+  // Suite sautée sans base : l'URL factice évite seulement l'échec du constructeur au chargement.
+  const db = new PrismaClient({ datasources: { db: { url: url ?? 'postgresql://sans-base' } } });
   const episodes = new PrismaEpisodeRepository(db);
   const interactions = new PrismaInteractionsRepository(db);
   const entitlements = new PrismaEntitlementRepository(db);
@@ -76,9 +77,10 @@ maybe('Postgres', () => {
 
   it('droits : aller-retour exact, dates comprises', async () => {
     const e = Entitlement.fromTransaction(tx(), at);
-    await entitlements.save(e);
+    await entitlements.update(e.originalTransactionId, () => e);
     expect((await entitlements.findByOriginalTransactionId(tx().originalTransactionId))!.toProps()).toEqual(e.toProps());
-    await entitlements.save(e.revoke(at, new Date('2026-12-11T13:00:00Z'), at));
+    const refunded = tx({ revokedAt: at, signedAt: new Date('2026-12-11T13:00:00Z') });
+    await entitlements.update(e.originalTransactionId, (current) => current!.apply(refunded, at));
     expect((await entitlements.findByOriginalTransactionId(tx().originalTransactionId))!.isActive(at)).toBe(false);
   });
 
