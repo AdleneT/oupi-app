@@ -17,7 +17,7 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
-import { EPISODE_FAMILIES, EpisodeAccess, EpisodeFamily } from '../../domain/entities/episode';
+import { EPISODE_FAMILIES, EpisodeAccess, EpisodeFamily, MAX_EPISODE_SECONDS } from '../../domain/entities/episode';
 import { PauseOutcome } from '../../domain/entities/interactions';
 
 /** Contrôle de forme à l'entrée de l'API. Les règles métier restent dans le domaine. */
@@ -42,7 +42,7 @@ export class SaveEpisodeDto {
   @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(2048) songAudio: string | null = null;
   @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(2048) songCover: string | null = null;
   @IsIn(['free', 'premium']) access!: EpisodeAccess;
-  @IsInt() @Min(1) @Max(1200) durationSeconds!: number;
+  @IsInt() @Min(1) @Max(MAX_EPISODE_SECONDS) durationSeconds!: number;
   @ValidateIf((_, v) => v !== null)
   @IsUrl({ protocols: ['https'], require_protocol: true })
   @MaxLength(2048)

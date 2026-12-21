@@ -41,7 +41,11 @@ export interface EpisodeProps {
 }
 
 const ID_PATTERN = /^ep\d{2,3}$/;
-const MAX_DURATION_SECONDS = 20 * 60; // GDD : épisodes courts, jamais plus de 20 min.
+/**
+ * Même limite que l'appli (CatalogIntegrity.maxEpisodeSeconds), qui écarte sans rien dire un épisode plus long.
+ * La contrainte SQL est plus large (1200 s) : c'est cette règle-ci qui fait foi.
+ */
+export const MAX_EPISODE_SECONDS = 10 * 60;
 const MAX_SONG_SECONDS = 10 * 60;
 /** Chemin d'un fichier embarqué : segments simples, ni caché, ni vide. « .. » est refusé à part. */
 const ASSET_PATTERN = /^assets(\/[A-Za-z0-9_-][A-Za-z0-9._-]*)+$/;
@@ -67,9 +71,9 @@ export class Episode {
     if (
       !Number.isInteger(props.durationSeconds) ||
       props.durationSeconds < 1 ||
-      props.durationSeconds > MAX_DURATION_SECONDS
+      props.durationSeconds > MAX_EPISODE_SECONDS
     ) {
-      errors.push(`durationSeconds : entier entre 1 et ${MAX_DURATION_SECONDS}`);
+      errors.push(`durationSeconds : entier entre 1 et ${MAX_EPISODE_SECONDS}`);
     }
     if (props.videoUrl !== null && !isHttpsUrl(props.videoUrl)) errors.push('videoUrl : URL https');
     if (props.songSeconds !== null && !isIntegerBetween(props.songSeconds, 1, MAX_SONG_SECONDS)) {
@@ -109,16 +113,29 @@ export class Episode {
   get displayTitle() { return this.props.title ?? this.props.theme; }
 
   publish(now: Date): Episode {
-    return Episode.create({ ...this.props, published: true, updatedAt: now });
+    return Episode.create({ ...this.props, published: true, updatedAt: this.nextUpdate(now) });
   }
 
   unpublish(now: Date): Episode {
-    return Episode.create({ ...this.props, published: false, updatedAt: now });
+    return Episode.create({ ...this.props, published: false, updatedAt: this.nextUpdate(now) });
   }
 
   /** Remplace le contenu éditable, en gardant l'identité, la date de création et l'état de publication. */
   revise(content: EpisodeContent, now: Date): Episode {
-    return Episode.create({ ...this.props, ...content, id: this.props.id, updatedAt: now });
+    return Episode.create({ ...this.props, ...content, id: this.props.id, updatedAt: this.nextUpdate(now) });
+  }
+
+  /** Signale un changement rattaché à l'épisode mais rangé ailleurs : ses pauses tactiles. */
+  touch(now: Date): Episode {
+    return Episode.create({ ...this.props, updatedAt: this.nextUpdate(now) });
+  }
+
+  /**
+   * `updatedAt` avance à chaque changement, même dans la même milliseconde ou si l'horloge recule :
+   * la version du catalogue en dépend.
+   */
+  private nextUpdate(now: Date): Date {
+    return new Date(Math.max(now.getTime(), this.props.updatedAt.getTime() + 1));
   }
 
   toProps(): EpisodeProps {

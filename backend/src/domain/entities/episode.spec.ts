@@ -25,7 +25,7 @@ describe('Episode', () => {
     [{ theme: '  ' }, 'theme'],
     [{ title: '' }, 'title'],
     [{ durationSeconds: 0 }, 'durationSeconds'],
-    [{ durationSeconds: 1201 }, 'durationSeconds'],
+    [{ durationSeconds: 601 }, 'durationSeconds'],
     [{ videoUrl: 'http://cdn.oupi.fr/ep04.mp4' }, 'videoUrl'],
     [{ videoUrl: 'pas une url' }, 'videoUrl'],
     [{ videoUrl: 'HTTPS://cdn.oupi.fr/ep04.mp4' }, 'videoUrl'],
@@ -83,6 +83,17 @@ describe('Episode', () => {
     expect(revised.theme).toBe('Émotions');
     expect(revised.published).toBe(true);
     expect(revised.createdAt).toEqual(at);
+  });
+
+  it('accepte la durée maximale de l’appli', () => {
+    expect(make({ durationSeconds: 600 }).durationSeconds).toBe(600);
+  });
+
+  it('chaque changement avance la date, même si l’horloge n’a pas bougé ou a reculé', () => {
+    const e = make();
+    const past = new Date(at.getTime() - 60_000);
+    const dates = [e, e.publish(at), e.publish(at).touch(at), e.publish(at).touch(at).unpublish(past)];
+    expect(dates.map((x) => x.updatedAt.getTime() - at.getTime())).toEqual([0, 1, 2, 3]);
   });
 
   it('fige la fiche activité', () => {

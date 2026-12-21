@@ -16,9 +16,10 @@ const lib = {
   verifyAndDecodeNotification: jest.fn(),
   verifyAndDecodeRenewalInfo: jest.fn(),
 };
+const PURCHASED = Date.parse('2026-12-11T10:00:00Z');
 const SIGNED = Date.parse('2027-01-11T10:00:00Z');
 const GRACE_END = Date.parse('2027-01-27T10:00:00Z');
-const transaction = { originalTransactionId: '1', productId: 'p', bundleId: 'fr.oupi.oupi', signedDate: SIGNED, expiresDate: SIGNED };
+const transaction = { originalTransactionId: '1', productId: 'p', bundleId: 'fr.oupi.oupi', purchaseDate: PURCHASED, signedDate: SIGNED, expiresDate: SIGNED };
 const notification = (status: number) => ({
   notificationUUID: 'u',
   notificationType: 'DID_FAIL_TO_RENEW',
@@ -61,6 +62,12 @@ describe('AppleAppStoreVerifier', () => {
     lib.verifyAndDecodeNotification.mockResolvedValue(notification(status));
     expect(await verifier.verifyNotification('n')).toMatchObject({ subscriptionStatus: expected, gracePeriodExpiresAt: null });
     expect(lib.verifyAndDecodeRenewalInfo).not.toHaveBeenCalled();
+  });
+
+  it('transmet la date d’achat, et refuse une transaction qui n’en a pas', async () => {
+    expect((await verifier.verifyTransaction('tx')).purchasedAt).toEqual(new Date(PURCHASED));
+    lib.verifyAndDecodeTransaction.mockResolvedValue({ ...transaction, purchaseDate: undefined });
+    await expect(verifier.verifyTransaction('tx')).rejects.toThrow(InvalidPurchaseError);
   });
 
   it('signale une transaction remplacée par une autre formule', async () => {

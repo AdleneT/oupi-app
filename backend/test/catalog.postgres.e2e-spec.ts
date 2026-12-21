@@ -8,7 +8,8 @@ import request from 'supertest';
 import { createApp } from '../src/app/bootstrap';
 import { Episode } from '../src/domain/entities/episode';
 import { EpisodeInteractions } from '../src/domain/entities/interactions';
-import { ConflictError } from '../src/domain/errors';
+import { ConflictError, ValidationError } from '../src/domain/errors';
+import { SaveEpisodeInteractions } from '../src/domain/usecases/admin-episodes';
 import { PrismaEpisodeRepository, PrismaInteractionsRepository } from '../src/infrastructure/prisma/prisma-episode.repository';
 import { ADMIN_TOKEN, content, memoryAdapters, pause, testConfig } from './fakes';
 
@@ -55,33 +56,30 @@ maybe('Catalogue sur Postgres', () => {
     await expect(db.episode.create({ data: row })).rejects.toThrow(constraint);
   });
 
-  it('les pauses datent l’épisode, sans jamais faire reculer sa date', async () => {
+  it('l’épisode et ses pauses sont enregistrés ensemble', async () => {
     await episodes.save(episode());
-    await interactions.save(pauses(later));
+    await interactions.updateWithEpisode('ep04', (e) => ({ episode: e!.touch(later), interactions: pauses(later) }));
     expect((await episodes.findById('ep04'))!.updatedAt).toEqual(later);
-    await interactions.save(pauses(at));
-    expect((await episodes.findById('ep04'))!.updatedAt).toEqual(later);
+    expect((await interactions.findByEpisodeId('ep04'))!.touchPauses).toEqual([pause()]);
   });
 
-  it('atomicité : si l’écriture des pauses échoue, la date de l’épisode ne bouge pas', async () => {
+  it('atomicité : si l’écriture des pauses échoue, l’épisode ne bouge pas', async () => {
     await episodes.save(episode());
     const broken = { ...pauses(later), touchPauses: {} } as unknown as EpisodeInteractions;
-    await expect(interactions.save(broken)).rejects.toThrow(/episode_interactions_array/);
+    await expect(
+      interactions.updateWithEpisode('ep04', (e) => ({ episode: e!.touch(later), interactions: broken })),
+    ).rejects.toThrow(/episode_interactions_array/);
     expect((await episodes.findById('ep04'))!.updatedAt).toEqual(at);
     expect(await interactions.findByEpisodeId('ep04')).toBeNull();
   });
 
-  it('atomicité : si la date de l’épisode ne peut pas être écrite, les pauses non plus', async () => {
-    await episodes.save(episode());
-    await db.$executeRawUnsafe(
-      `ALTER TABLE episodes ADD CONSTRAINT test_gel CHECK (updated_at <= '${at.toISOString()}')`,
-    );
-    try {
-      await expect(interactions.save(pauses(later))).rejects.toThrow(/test_gel/);
-    } finally {
-      await db.$executeRawUnsafe('ALTER TABLE episodes DROP CONSTRAINT test_gel');
-    }
-    expect(await interactions.findByEpisodeId('ep04')).toBeNull();
+  it('des pauses devenues incohérentes en base peuvent être réparées par l’administration', async () => {
+    await episodes.save(episode('ep04', { durationSeconds: 100 }));
+    await interactions.save(pauses(at));
+    await expect(interactions.findByEpisodeId('ep04')).rejects.toThrow(ValidationError);
+    const clock = { now: () => later };
+    await new SaveEpisodeInteractions(episodes, interactions, clock).execute('ep04', [pause({ atSeconds: 50 })]);
+    expect((await interactions.findByEpisodeId('ep04'))!.touchPauses[0].atSeconds).toBe(50);
   });
 
   it('numéro déjà pris : ConflictError à la création, à la modification et en simultané', async () => {

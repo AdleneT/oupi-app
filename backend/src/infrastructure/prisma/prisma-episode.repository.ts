@@ -2,7 +2,16 @@ import { Episode as EpisodeRow, EpisodeInteractions as InteractionsRow, Prisma, 
 import { ActivitySheet, Episode, EpisodeFamily } from '../../domain/entities/episode';
 import { EpisodeInteractions, TouchPause } from '../../domain/entities/interactions';
 import { ConflictError } from '../../domain/errors';
-import { EpisodeRepository, InteractionsRepository } from '../../domain/ports/episode.repository';
+import {
+  EpisodeChange,
+  EpisodeRepository,
+  EpisodeUpdate,
+  EpisodeWithPausesChange,
+  InteractionsRepository,
+} from '../../domain/ports/episode.repository';
+
+/** Client Prisma, ou transaction en cours. */
+type Db = PrismaClient | Prisma.TransactionClient;
 
 export class PrismaEpisodeRepository implements EpisodeRepository {
   constructor(private readonly db: PrismaClient) {}
@@ -25,37 +34,19 @@ export class PrismaEpisodeRepository implements EpisodeRepository {
     return rows.map(toEpisode);
   }
 
+  update(id: string, change: EpisodeChange) {
+    return serialised(this.db, id, async (t) => {
+      const row = await t.episode.findUnique({ where: { id } });
+      const current = row ? toEpisode(row) : null;
+      const next = change(current);
+      if (next !== current) await writeEpisode(t, next);
+      return next;
+    });
+  }
+
+  /** Remplace l'épisode sans regarder l'état actuel. Hors du port : réservé à la préparation des tests. */
   async save(episode: Episode) {
-    const p = episode.toProps();
-    const data = {
-      number: p.number,
-      family: p.family,
-      theme: p.theme,
-      title: p.title,
-      notion: p.notion,
-      pitch: p.pitch,
-      activity: p.activity as unknown as Prisma.InputJsonObject,
-      song: p.song,
-      songSeconds: p.songSeconds,
-      songAudio: p.songAudio,
-      songCover: p.songCover,
-      access: p.access,
-      durationSeconds: p.durationSeconds,
-      videoUrl: p.videoUrl,
-      published: p.published,
-      updatedAt: p.updatedAt,
-    };
-    try {
-      await this.db.episode.upsert({
-        where: { id: p.id },
-        create: { id: p.id, createdAt: p.createdAt, ...data },
-        update: data,
-      });
-    } catch (e) {
-      // Deux écritures simultanées ont pu passer ensemble la vérification du cas d'usage : la base tranche.
-      if (isNumberTaken(e)) throw new ConflictError(`Le numéro ${p.number} est déjà pris`);
-      throw e;
-    }
+    await this.update(episode.id, () => episode);
   }
 }
 
@@ -72,21 +63,59 @@ export class PrismaInteractionsRepository implements InteractionsRepository {
     return new Set(rows.filter((r) => Array.isArray(r.touchPauses) && r.touchPauses.length > 0).map((r) => r.episodeId));
   }
 
-  async save(i: EpisodeInteractions) {
-    const touchPauses = i.touchPauses as unknown as Prisma.InputJsonArray;
-    await this.db.$transaction([
-      // `lt` : une écriture plus récente de l'épisode ne doit pas voir sa date reculer.
-      this.db.episode.updateMany({
-        where: { id: i.episodeId, updatedAt: { lt: i.updatedAt } },
-        data: { updatedAt: i.updatedAt },
-      }),
-      this.db.episodeInteractions.upsert({
-        where: { episodeId: i.episodeId },
-        create: { episodeId: i.episodeId, touchPauses, updatedAt: i.updatedAt },
-        update: { touchPauses, updatedAt: i.updatedAt },
-      }),
-    ]);
+  updateWithEpisode<U extends EpisodeUpdate>(episodeId: string, change: EpisodeWithPausesChange<U>) {
+    return serialised(this.db, episodeId, async (t) => {
+      const row = await t.episode.findUnique({ where: { id: episodeId }, include: { interactions: true } });
+      const current = row ? toEpisode(row) : null;
+      const next = change(current, (row?.interactions?.touchPauses ?? []) as unknown as TouchPause[]);
+      if (next.episode !== current) await writeEpisode(t, next.episode);
+      if (next.interactions) await writeInteractions(t, next.interactions);
+      return next;
+    });
   }
+
+  /** Remplace les pauses sans toucher à l'épisode. Hors du port : réservé à la préparation des tests. */
+  async save(i: EpisodeInteractions) {
+    await writeInteractions(this.db, i);
+  }
+}
+
+/**
+ * Transaction courte qui réserve l'épisode par un verrou consultatif, rendu à la fin. Un SELECT … FOR UPDATE
+ * ne suffirait pas : il ne verrouille rien tant que la ligne n'existe pas. Le préfixe sépare ces verrous de
+ * ceux des abonnements. READ COMMITTED explicite : la lecture faite après l'obtention du verrou doit voir
+ * ce que le détenteur précédent vient de valider.
+ */
+function serialised<T>(db: PrismaClient, episodeId: string, work: (t: Prisma.TransactionClient) => Promise<T>) {
+  const key = `episode:${episodeId}`;
+  return db.$transaction(
+    async (t) => {
+      await t.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
+      return work(t);
+    },
+    { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, maxWait: 5_000, timeout: 10_000 },
+  );
+}
+
+async function writeEpisode(t: Prisma.TransactionClient, episode: Episode) {
+  const { id, createdAt, activity, ...rest } = episode.toProps();
+  const data = { ...rest, activity: activity as unknown as Prisma.InputJsonObject };
+  try {
+    await t.episode.upsert({ where: { id }, create: { id, createdAt, ...data }, update: data });
+  } catch (e) {
+    // Deux épisodes différents ont pu passer ensemble la vérification du cas d'usage : la base tranche.
+    if (isNumberTaken(e)) throw new ConflictError(`Le numéro ${episode.number} est déjà pris`);
+    throw e;
+  }
+}
+
+async function writeInteractions(db: Db, { episodeId, updatedAt, ...i }: EpisodeInteractions) {
+  const touchPauses = i.touchPauses as unknown as Prisma.InputJsonArray;
+  await db.episodeInteractions.upsert({
+    where: { episodeId },
+    create: { episodeId, touchPauses, updatedAt },
+    update: { touchPauses, updatedAt },
+  });
 }
 
 /** P2002 : contrainte d'unicité violée. Seule celle du numéro est un conflit métier. */

@@ -42,6 +42,7 @@ export function tx(over: Partial<VerifiedTransaction> = {}): VerifiedTransaction
     productId: PRODUCT,
     bundleId: 'fr.oupi.oupi',
     environment: 'Sandbox' as StoreEnvironment,
+    purchasedAt: new Date('2026-12-11T10:00:00Z'),
     expiresAt: new Date('2027-01-11T10:00:00Z'),
     revokedAt: null,
     signedAt: new Date('2026-12-11T10:00:00Z'),

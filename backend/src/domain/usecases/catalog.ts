@@ -10,7 +10,10 @@ export interface PublicEpisode {
 }
 
 export interface PublicCatalog {
-  /** Croît à chaque changement visible du catalogue : l'appli s'en sert pour son cache. */
+  /**
+   * Croît à chaque changement visible du catalogue, retrait d'un épisode compris. C'est un nombre
+   * opaque, pas une date. Il peut aussi croître sans changement visible, quand un brouillon est modifié.
+   */
   readonly version: number;
   readonly episodes: readonly PublicEpisode[];
 }
@@ -23,16 +26,24 @@ export class GetPublicCatalog {
   ) {}
 
   async execute(): Promise<PublicCatalog> {
-    const [published, withInteractions] = await Promise.all([
-      this.episodes.list({ publishedOnly: true }),
-      this.interactions.episodeIdsWithInteractions(),
-    ]);
-    const latest = published.reduce((max, e) => Math.max(max, e.updatedAt.getTime()), 0);
+    // Les épisodes d'abord : une version ne doit jamais accompagner des pauses plus anciennes qu'elle.
+    const all = await this.episodes.list({ publishedOnly: false });
+    const withInteractions = await this.interactions.episodeIdsWithInteractions();
     return {
-      version: Math.floor(latest / 1000),
-      episodes: published.map((episode) => ({ episode, hasInteractions: withInteractions.has(episode.id) })),
+      version: catalogVersion(all),
+      episodes: all.filter((e) => e.published).map((episode) => ({ episode, hasInteractions: withInteractions.has(episode.id) })),
     };
   }
+}
+
+/**
+ * Somme des dates de modification (ms) de tous les épisodes, brouillons compris. Chaque changement avance
+ * strictement la date de son épisode et aucun épisode n'est supprimé : la somme ne peut que croître, même si
+ * deux épisodes changent dans la même milliseconde ou sont enregistrés dans le désordre, ce que le maximum
+ * ne garantit pas. Avec 1 100 identifiants possibles, elle reste un entier exact en JSON (< 2^53).
+ */
+function catalogVersion(all: readonly Episode[]): number {
+  return all.reduce((sum, e) => sum + e.updatedAt.getTime(), 0);
 }
 
 /** Pauses tactiles d'un épisode publié. Un épisode sans pause renvoie une liste vide. */

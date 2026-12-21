@@ -1,4 +1,4 @@
-import { Entitlement, VerifiedTransaction } from '../entities/entitlement';
+import { Entitlement, SubscriptionNotice, VerifiedTransaction } from '../entities/entitlement';
 import { InvalidPurchaseError } from '../errors';
 import { AppStoreVerifier, VerifiedNotification } from '../ports/app-store';
 import { Clock } from '../ports/clock';
@@ -8,6 +8,7 @@ import { PlaybackToken, PlaybackTokenIssuer } from '../ports/playback-token';
 export interface EntitlementStatus {
   readonly active: boolean;
   readonly productId: string;
+  /** Fin de l'accès, délai de grâce compris. */
   readonly expiresAt: Date | null;
   /** Présent seulement si l'abonnement est actif. */
   readonly playback: PlaybackToken | null;
@@ -40,8 +41,8 @@ export class VerifyApplePurchase {
     return {
       active,
       productId: entitlement.productId,
-      expiresAt: entitlement.expiresAt,
-      playback: active ? await this.tokens.issue(entitlement.originalTransactionId, entitlement.expiresAt) : null,
+      expiresAt: entitlement.accessEndsAt,
+      playback: active ? await this.tokens.issue(entitlement.originalTransactionId, entitlement.accessEndsAt) : null,
     };
   }
 }
@@ -70,27 +71,29 @@ export class HandleAppStoreNotification {
       return (await this.processed.record(n.notificationUuid, n.type, now)) ? 'ignored' : 'duplicate';
     }
     const tx = transactionAccordingTo(n, n.transaction);
+    const notice = noticeFrom(n);
     const applied = await this.entitlements.updateOnce(
       { notificationUuid: n.notificationUuid, type: n.type, at: now },
       tx.originalTransactionId,
-      (current) => (current ? current.apply(tx, now, n.subscriptionStatus) : Entitlement.fromTransaction(tx, now)),
+      (current) => (current ? current.apply(tx, now, notice) : Entitlement.fromTransaction(tx, now, notice)),
     );
     return applied ? 'applied' : 'duplicate';
   }
 }
 
-/** Complète la transaction avec ce que seule la notification indique : révocation, remboursement annulé, délai de grâce. */
+/** Complète la transaction avec ce que seul le type de notification indique : révocation, ou remboursement annulé. */
 function transactionAccordingTo(n: VerifiedNotification, tx: VerifiedTransaction): VerifiedTransaction {
-  let { revokedAt, expiresAt } = tx;
+  let { revokedAt } = tx;
   if (REVOKING.has(n.type)) revokedAt ??= n.signedAt;
   if (n.type === 'REFUND_REVERSED') revokedAt = null;
-
-  const inGrace = n.subscriptionStatus === 'grace_period' || (n.type === 'DID_FAIL_TO_RENEW' && n.subtype === 'GRACE_PERIOD');
-  const graceEnd = n.gracePeriodExpiresAt;
-  if (inGrace && graceEnd && expiresAt && graceEnd.getTime() > expiresAt.getTime()) expiresAt = graceEnd;
-
-  if (revokedAt === tx.revokedAt && expiresAt === tx.expiresAt) return tx;
+  if (revokedAt === tx.revokedAt) return tx;
   // L'information vient de la notification : elle date de la signature de celle-ci.
   const signedAt = n.signedAt.getTime() > tx.signedAt.getTime() ? n.signedAt : tx.signedAt;
-  return { ...tx, revokedAt, expiresAt, signedAt };
+  return { ...tx, revokedAt, signedAt };
+}
+
+function noticeFrom(n: VerifiedNotification): SubscriptionNotice | null {
+  const enteringGrace = n.type === 'DID_FAIL_TO_RENEW' && n.subtype === 'GRACE_PERIOD';
+  const status = n.subscriptionStatus ?? (enteringGrace ? 'grace_period' : null);
+  return status && { status, graceExpiresAt: n.gracePeriodExpiresAt ?? null, signedAt: n.signedAt };
 }

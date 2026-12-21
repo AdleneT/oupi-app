@@ -29,17 +29,17 @@ export class SaveEpisode {
     if (sameNumber && sameNumber.id !== id) {
       throw new ConflictError(`Le numéro ${content.number} est déjà pris par ${sameNumber.id}`);
     }
-    const existing = await this.episodes.findById(id);
-    const episode = existing
-      ? existing.revise(content, now)
-      : Episode.create({ ...content, id, published: false, createdAt: now, updatedAt: now });
-
-    // Raccourcir un épisode ne doit pas laisser une pause tactile après la fin.
-    const pauses = await this.interactions.findByEpisodeId(id);
-    if (pauses) EpisodeInteractions.create(id, pauses.touchPauses, episode.durationSeconds, pauses.updatedAt);
-
-    await this.episodes.save(episode);
-    return { episode, created: !existing };
+    let created = false;
+    const { episode } = await this.interactions.updateWithEpisode(id, (existing, touchPauses) => {
+      created = existing === null;
+      const episode = existing
+        ? existing.revise(content, now)
+        : Episode.create({ ...content, id, published: false, createdAt: now, updatedAt: now });
+      // Raccourcir un épisode ne doit pas laisser une pause tactile après la fin.
+      EpisodeInteractions.create(id, touchPauses, episode.durationSeconds, now);
+      return { episode };
+    });
+    return { episode, created };
   }
 }
 
@@ -49,14 +49,13 @@ export class SetEpisodePublication {
     private readonly clock: Clock,
   ) {}
 
-  async execute(id: string, published: boolean): Promise<Episode> {
-    const existing = await this.episodes.findById(id);
-    if (!existing) throw new NotFoundError(`Épisode ${id} introuvable`);
-    if (existing.published === published) return existing;
+  execute(id: string, published: boolean): Promise<Episode> {
     const now = this.clock.now();
-    const updated = published ? existing.publish(now) : existing.unpublish(now);
-    await this.episodes.save(updated);
-    return updated;
+    return this.episodes.update(id, (existing) => {
+      if (!existing) throw new NotFoundError(`Épisode ${id} introuvable`);
+      if (existing.published === published) return existing;
+      return published ? existing.publish(now) : existing.unpublish(now);
+    });
   }
 }
 
@@ -68,12 +67,17 @@ export class SaveEpisodeInteractions {
   ) {}
 
   async execute(episodeId: string, pauses: readonly TouchPause[]): Promise<EpisodeInteractions> {
-    const episode = await this.episodes.findById(episodeId);
-    if (!episode) throw new NotFoundError(`Épisode ${episodeId} introuvable`);
+    // Identifiant inconnu : on répond sans rien réserver.
+    if (!(await this.episodes.findById(episodeId))) throw new NotFoundError(`Épisode ${episodeId} introuvable`);
     const now = this.clock.now();
-    const interactions = EpisodeInteractions.create(episodeId, pauses, episode.durationSeconds, now);
-    // Le dépôt date aussi l'épisode, d'un seul tenant : la version du catalogue publié monte avec les pauses.
-    await this.interactions.save(interactions);
+    const { interactions } = await this.interactions.updateWithEpisode(episodeId, (episode) => {
+      if (!episode) throw new NotFoundError(`Épisode ${episodeId} introuvable`);
+      return {
+        // La version du catalogue publié doit monter avec les pauses.
+        episode: episode.touch(now),
+        interactions: EpisodeInteractions.create(episodeId, pauses, episode.durationSeconds, now),
+      };
+    });
     return interactions;
   }
 }

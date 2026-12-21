@@ -8,7 +8,7 @@ import {
   ProcessedNotificationRepository,
 } from '../../domain/ports/entitlement.repository';
 import { ConflictError } from '../../domain/errors';
-import { EpisodeRepository, InteractionsRepository } from '../../domain/ports/episode.repository';
+import { EpisodeChange, EpisodeRepository, EpisodeUpdate, EpisodeWithPausesChange, InteractionsRepository } from '../../domain/ports/episode.repository';
 
 /** Dépôts en mémoire : tests des cas d'usage et de l'API sans base de données. */
 export class InMemoryEpisodeRepository implements EpisodeRepository {
@@ -23,7 +23,13 @@ export class InMemoryEpisodeRepository implements EpisodeRepository {
   async list({ publishedOnly }: { publishedOnly: boolean }) {
     return [...this.items.values()].filter((e) => !publishedOnly || e.published).sort((a, b) => a.number - b.number);
   }
-  async save(episode: Episode) {
+  /** Sans `await` entre la lecture et l'écriture : rien ne peut s'intercaler. */
+  async update(id: string, change: EpisodeChange) {
+    const next = change(this.items.get(id) ?? null);
+    this.write(next);
+    return next;
+  }
+  write(episode: Episode) {
     // Comme la contrainte d'unicité en base : vérifié au moment même de l'écriture.
     const taken = [...this.items.values()].some((e) => e.number === episode.number && e.id !== episode.id);
     if (taken) throw new ConflictError(`Le numéro ${episode.number} est déjà pris`);
@@ -42,12 +48,11 @@ export class InMemoryInteractionsRepository implements InteractionsRepository {
   async episodeIdsWithInteractions() {
     return new Set([...this.items.values()].filter((i) => i.touchPauses.length > 0).map((i) => i.episodeId));
   }
-  async save(i: EpisodeInteractions) {
-    this.items.set(i.episodeId, i);
-    const episode = this.episodes.items.get(i.episodeId);
-    if (episode && episode.updatedAt < i.updatedAt) {
-      this.episodes.items.set(episode.id, Episode.create({ ...episode.toProps(), updatedAt: i.updatedAt }));
-    }
+  async updateWithEpisode<U extends EpisodeUpdate>(episodeId: string, change: EpisodeWithPausesChange<U>) {
+    const next = change(this.episodes.items.get(episodeId) ?? null, this.items.get(episodeId)?.touchPauses ?? []);
+    this.episodes.write(next.episode);
+    if (next.interactions) this.items.set(episodeId, next.interactions);
+    return next;
   }
 }
 

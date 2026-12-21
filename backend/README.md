@@ -79,7 +79,7 @@ Codes : 400 forme invalide, 401 jeton admin, 403 `entitlement_required`, 404, 40
 - **Jeton de lecture :** il vit au plus `PLAYBACK_TOKEN_TTL_SECONDS` et ne dépasse jamais la fin de l'abonnement. L'appli le renouvelle en renvoyant sa transaction au lancement.
 - **Notifications Apple :** chaque notification n'est appliquée qu'une fois (journal par `notificationUUID`). Une information plus ancienne que la dernière appliquée est ignorée, car Apple ne garantit pas l'ordre d'arrivée.
 - **Pauses tactiles :** une pause doit avoir au moins deux choix, dont au moins une bonne réponse. Elle doit rester dans l'image et avant la fin de l'épisode. Une attente relance toujours la vidéo, pour ne jamais bloquer l'enfant.
-- **Base de données :** des contraintes `CHECK` doublent les règles du domaine (format d'identifiant, durée, famille, vidéo en https). Une écriture SQL directe ne peut donc pas créer d'incohérence.
+- **Base de données :** des contraintes `CHECK` servent de filet de sécurité (format d'identifiant, durée, famille, vidéo en https). Elles sont plus larges que les règles du domaine (durée : 1200 s en SQL, 600 s dans le domaine) : passer par l'API d'administration, pas par une écriture SQL directe, car un épisode invalide bloque tout le catalogue.
 
 ## Exploitation
 
@@ -105,4 +105,4 @@ Ne jamais utiliser `prisma db push`. L'image Docker applique `migrate deploy` à
 
 1. Créer une base PostgreSQL et construire l'image (`docker build -t oupi-api .`). Les certificats Apple sont récupérés pendant la construction.
 2. Variables d'environnement : `DATABASE_URL`, `ADMIN_API_TOKEN`, `PLAYBACK_TOKEN_SECRET` (deux secrets différents, 32 caractères minimum), `APPLE_ENVIRONMENT=Production`, `APPLE_APP_APPLE_ID` (identifiant numérique de l'app dans App Store Connect), `APPLE_SUBSCRIPTION_PRODUCT_IDS`, et `TRUST_PROXY` si l'API est derrière un proxy (voir Exploitation).
-3. Dans App Store Connect → Oupi → Informations sur l'app → Notifications du serveur App Store, déclarer `https://<domaine>/v1/webhooks/app-store` en version 2, pour la production et pour le bac à sable.
+3. Dans App Store Connect → Oupi → Informations sur l'app → Notifications du serveur App Store, déclarer `https://<domaine>/v1/webhooks/app-store` en version 2. Un serveur n'accepte qu'un seul environnement Apple (`APPLE_ENVIRONMENT`) : un serveur de production refuse les achats du bac à sable (TestFlight, validation Apple).

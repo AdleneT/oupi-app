@@ -4,7 +4,7 @@
  */
 import { randomInt, randomUUID } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
-import { VerifiedTransaction } from '../src/domain/entities/entitlement';
+import { Entitlement, VerifiedTransaction } from '../src/domain/entities/entitlement';
 import { EntitlementRepository, ProcessedNotificationRepository } from '../src/domain/ports/entitlement.repository';
 import { HandleAppStoreNotification, VerifyApplePurchase } from '../src/domain/usecases/entitlements';
 import {
@@ -86,6 +86,28 @@ function contract(servers: () => Server[]) {
     expect(restored).toBe(0);
   });
 
+  it('mois remboursé, renouvellement et délai de grâce simultanés : la période payée reste, avec ou sans droit existant', async () => {
+    const end1 = new Date('2027-01-11T10:00:00Z');
+    const end2 = new Date('2027-02-11T10:00:00Z');
+    const late = new Date('2027-01-20T10:00:00Z');
+    let lost = 0;
+    for (let round = 0; round < ROUNDS; round++) {
+      const id = newId();
+      const month1 = tx({ originalTransactionId: id, expiresAt: end1 });
+      if (round % 2) await purchase(month1)(0);
+      const calls: ((i: number) => Promise<unknown>)[] = [
+        event('REFUND', { ...month1, signedAt: late, revokedAt: late }),
+        purchase({ ...month1, signedAt: late }),
+        event('DID_FAIL_TO_RENEW', { ...month1, signedAt: end1 }),
+      ];
+      calls.splice(round % 4, 0, event('DID_RENEW', { ...month1, purchasedAt: end1, expiresAt: end2, signedAt: end1 }));
+      await Promise.all(calls.map((call, i) => call(i)));
+      const e = (await find(id))!;
+      if (!e.isActive(late) || e.expiresAt?.getTime() !== end2.getTime()) lost++;
+    }
+    expect(lost).toBe(0);
+  });
+
   it('premières insertions simultanées : aucune erreur, la plus récente reste', async () => {
     const id = newId();
     const calls = Array.from({ length: 10 }, (_, i) => purchase(tx({ originalTransactionId: id, signedAt: at(i) })));
@@ -131,6 +153,30 @@ describe('Droits : dépôts en mémoire', () => {
   afterAll(() => Promise.all(clients.map((db) => db.$disconnect())));
 
   contract(() => servers);
+
+  it('conserve la date d’achat, la fin payée et le délai de grâce', async () => {
+    const id = newId();
+    const graceExpiresAt = new Date('2027-01-27T10:00:00Z');
+    const notice = { status: 'grace_period' as const, graceExpiresAt, signedAt: at(5) };
+    const written = await servers[0].entitlements.update(id, () =>
+      Entitlement.fromTransaction(tx({ originalTransactionId: id }), at(6), notice),
+    );
+    const read = await servers[1].entitlements.findByOriginalTransactionId(id);
+    expect(read!.toProps()).toEqual(written.toProps());
+    expect(read!.accessEndsAt).toEqual(graceExpiresAt);
+  });
+
+  it('une ligne antérieure à la date d’achat reste valable et se complète', async () => {
+    const id = newId();
+    const { purchasedAt, expiresAt, productId } = tx();
+    await clients[0].entitlement.create({
+      data: { originalTransactionId: id, productId, environment: 'Sandbox', expiresAt, lastSignedAt: at(0), updatedAt: at(0) },
+    });
+    const { entitlements } = servers[0];
+    expect((await entitlements.findByOriginalTransactionId(id))!.isActive(at(10))).toBe(true);
+    await entitlements.update(id, (current) => current!.apply(tx({ originalTransactionId: id, signedAt: at(5) }), at(6)));
+    expect((await entitlements.findByOriginalTransactionId(id))!.toProps()).toMatchObject({ purchasedAt, expiresAt });
+  });
 
   it('un échec d’écriture du droit annule aussi l’inscription au journal', async () => {
     const id = newId();

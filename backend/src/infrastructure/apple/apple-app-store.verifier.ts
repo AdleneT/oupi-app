@@ -76,7 +76,7 @@ export class AppleAppStoreVerifier implements AppStoreVerifier {
   }
 
   private toTransaction(p: JWSTransactionDecodedPayload): VerifiedTransaction {
-    if (!p.originalTransactionId || !p.productId || !p.bundleId || !p.signedDate) {
+    if (!p.originalTransactionId || !p.productId || !p.bundleId || !p.purchaseDate || !p.signedDate) {
       throw new InvalidPurchaseError('Transaction App Store incomplète');
     }
     if (p.bundleId !== this.config.bundleId) throw new InvalidPurchaseError('Transaction d’une autre app');
@@ -85,6 +85,7 @@ export class AppleAppStoreVerifier implements AppStoreVerifier {
       productId: p.productId,
       bundleId: p.bundleId,
       environment: this.config.environment,
+      purchasedAt: new Date(p.purchaseDate),
       expiresAt: p.expiresDate ? new Date(p.expiresDate) : null,
       revokedAt: p.revocationDate ? new Date(p.revocationDate) : null,
       signedAt: new Date(p.signedDate),

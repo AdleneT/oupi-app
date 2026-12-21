@@ -64,7 +64,12 @@ model Entitlement {
   originalTransactionId String           @id @map("original_transaction_id") @db.VarChar(64)
   productId             String           @map("product_id") @db.VarChar(120)
   environment           StoreEnvironment
+  /// Début de la période décrite. NULL pour un droit enregistré avant l'ajout de cette colonne.
+  purchasedAt           DateTime?        @map("purchased_at") @db.Timestamptz(3)
+  /// Fin de la période payée, sans le délai de grâce.
   expiresAt             DateTime?        @map("expires_at") @db.Timestamptz(3)
+  graceExpiresAt        DateTime?        @map("grace_expires_at") @db.Timestamptz(3)
+  graceSignedAt         DateTime?        @map("grace_signed_at") @db.Timestamptz(3)
   revokedAt             DateTime?        @map("revoked_at") @db.Timestamptz(3)
   lastSignedAt          DateTime         @map("last_signed_at") @db.Timestamptz(3)
   createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
