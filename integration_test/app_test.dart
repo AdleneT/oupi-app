@@ -177,9 +177,12 @@ void main() {
     await shot(tester, '13-abonnement-paysage');
     await orient(tester, DeviceOrientation.portraitUp);
     await shot(tester, '13-abonnement-portrait');
-    await tester.tap(find.text('Commencer l’essai gratuit de 7 jours'));
+    await tester.tap(find.text('S’abonner'));
     await settle(tester);
     expect(settings.current.premium, isTrue);
+    // Le message « Abonnement simulé » couvre le bas de l'écran pendant 4 s.
+    await wait(tester, 4500);
+    await settle(tester);
 
     // 6. Musique (abonné) et galerie.
     await tester.tap(find.bySemanticsLabel('Musique'));
@@ -223,13 +226,9 @@ void main() {
 
     // 8. Le soir : Oupi dort.
     clock.current = DateTime(2026, 11, 9, 20);
-    await tester.tap(find.byTooltip('Quitter l’espace parents'));
+    await tester.tap(find.byTooltip('Retour à Oupi'));
     await settle(tester);
-    // L'accueil ne se rafraîchit qu'une fois par minute : on vérifie la règle en lançant un épisode.
-    await tester.tap(find.bySemanticsLabel('Épisodes'));
-    await settle(tester);
-    await tester.tap(find.bySemanticsLabel(RegExp('^Épisode 1,')));
-    await settle(tester);
+    // L'accueil passe directement à l'écran du dodo.
     expect(find.byType(SleepScreen), findsOneWidget);
     expect(find.text('Il fait dodo. On se retrouve demain matin !'), findsOneWidget);
     await shot(tester, '18-dodo-paysage');

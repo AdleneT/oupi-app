@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/episode.dart';
 import '../../domain/entities/parental_settings.dart';
+import '../../domain/entities/subscription.dart';
 import '../navigation.dart';
 import '../../application/app_scope.dart';
 import '../../application/app_state.dart';
@@ -779,7 +781,7 @@ class _ActivityCardState extends State<_ActivityCard> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Fiche détaillée à venir : durée, matériel, 3 étapes illustrées et une question à poser.',
+                  'À faire ensemble après l’épisode, avec ce que vous avez à la maison.',
                   style: body(14.5, color: OupiColors.muted),
                 ),
               ),
@@ -1314,23 +1316,28 @@ class _Subscription extends StatelessWidget {
             style: body(15.5),
           ),
           const SizedBox(height: 14),
-          const IntrinsicHeight(
+          IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: _PriceTile(title: 'Mensuel', price: '2,99 €', unit: '/ mois'),
+                  child: _PriceTile(title: 'Mensuel', price: planPrice(s.subscriptions, PlanPeriod.monthly), unit: '/ mois'),
                 ),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: _PriceTile(title: 'Annuel', price: '19,99 €', unit: '/ an', note: 'Le plus avantageux'),
+                  child: _PriceTile(
+                    title: 'Annuel',
+                    price: planPrice(s.subscriptions, PlanPeriod.yearly),
+                    unit: '/ an',
+                    note: 'Le plus avantageux',
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 10),
           Text(
-            '7 jours d’essai gratuit. Le contrôle du temps d’écran reste gratuit, et il n’y a jamais de publicité.',
+            '7 jours gratuits pour un premier abonnement. Le contrôle du temps d’écran reste gratuit, et il n’y a jamais de publicité.',
             style: body(14, color: OupiColors.muted),
           ),
           const SizedBox(height: 16),
@@ -1624,15 +1631,18 @@ class _SettingsState extends State<_Settings> {
                 value: s.sound,
                 onChanged: s.setSound,
               ),
-              const Divider(height: 12, color: OupiColors.line),
-              SwitchRow(
-                icon: Icons.fast_forward_rounded,
-                tone: Tone.eye,
-                title: 'Lecture accélérée ×10',
-                subtitle: 'Test du prototype : un épisode maquette en 30 secondes.',
-                value: s.fastPlayback,
-                onChanged: s.setFastPlayback,
-              ),
+              // Outil de test : absent de l'appli publiée.
+              if (kDebugMode) ...[
+                const Divider(height: 12, color: OupiColors.line),
+                SwitchRow(
+                  icon: Icons.fast_forward_rounded,
+                  tone: Tone.eye,
+                  title: 'Lecture accélérée ×10',
+                  subtitle: 'Debug : un épisode en 30 secondes.',
+                  value: s.fastPlayback,
+                  onChanged: s.setFastPlayback,
+                ),
+              ],
             ],
           ),
         ),

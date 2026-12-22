@@ -94,6 +94,8 @@ Les écrans parents (onboarding, espace parents) suivent la charte du dashboard 
 - Au lancement, les abonnements en cours sont redemandés à l’App Store sans mot de passe ; le dernier accès connu est gardé sur l’appareil et reste valable hors ligne jusqu’à sa date de fin.
 - L’achat n’est accessible que derrière le contrôle parental. « Restaurer un achat » est dans l’écran d’abonnement et dans l’espace parents.
 - Hors iOS (et dans les tests), il n’y a pas de boutique : l’abonnement est simulé en debug seulement.
+- Les prix affichés sont ceux de l’App Store ; si la boutique ne répond pas, aucun prix n’est inventé et le bouton reste désactivé.
+- Liens obligatoires sous l’écran d’abonnement : conditions d’utilisation (contrat standard d’Apple) et politique de confidentialité, fixée à la compilation avec `--dart-define=OUPI_PRIVACY_URL=https://…` (obligatoire pour publier).
 - Pour tester : créer les deux abonnements dans App Store Connect, puis acheter avec un compte Sandbox sur un iPhone (build Xcode ou TestFlight).
 
 ## Données

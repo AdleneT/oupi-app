@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../application/app_scope.dart';
 import '../../application/subscription_controller.dart';
 import '../../domain/entities/subscription.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../responsive.dart';
 import '../theme.dart';
 
@@ -20,6 +21,23 @@ class PaywallScreen extends StatefulWidget {
   @override
   State<PaywallScreen> createState() => _PaywallScreenState();
 }
+
+/// Le prix d'une formule tel que l'App Store le donne. Sans boutique (debug, autres plateformes),
+/// le prix décidé ; boutique muette : un tiret plutôt qu'un prix inventé.
+String planPrice(SubscriptionController? subs, PlanPeriod period) {
+  if (subs == null) return period == PlanPeriod.monthly ? '2,99 €' : '19,99 €';
+  return subs.product(period)?.displayPrice ?? '—';
+}
+
+/// Conditions d'utilisation : le contrat de licence standard d'Apple, sauf si un contrat propre à Oupi
+/// est déclaré dans App Store Connect.
+const termsOfUseUrl = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+
+/// Politique de confidentialité, fixée à la compilation : `--dart-define=OUPI_PRIVACY_URL=https://…`.
+/// Obligatoire pour publier (catégorie Enfants et abonnements).
+const privacyPolicyUrl = String.fromEnvironment('OUPI_PRIVACY_URL');
+
+Future<void> _open(String url) => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
 
 /// Message affiché au parent après une action sur l'abonnement.
 String subscriptionMessage(SubscriptionNotice notice) => switch (notice) {
@@ -69,11 +87,12 @@ class _PaywallScreenState extends State<PaywallScreen> {
     final subs = state.subscriptions;
     final l = context.layout;
     final busy = subs?.busy ?? false;
-    String price(PlanPeriod period, String fallback) => subs?.product(period)?.displayPrice ?? fallback;
+    final period = _yearly ? PlanPeriod.yearly : PlanPeriod.monthly;
     final VoidCallback? subscribe = state.premium || busy
         ? null
         : subs != null
-            ? () => subs.buy(_yearly ? PlanPeriod.yearly : PlanPeriod.monthly)
+            // Pas de prix de l'App Store, pas d'achat : on n'affiche jamais un prix inventé.
+            ? (subs.product(period) == null ? null : () => subs.buy(period))
             : kDebugMode
                 ? _simulate
                 : null;
@@ -84,7 +103,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
         for (final line in const [
           'Les 10 épisodes, puis les nouveaux dès leur sortie',
           'Toutes les chansons dans le juke-box, à tout moment',
-          'Toutes les fiches activités et les PDF à imprimer',
+          'Toutes les fiches activités à faire ensemble',
         ])
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -110,14 +129,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
         _Plan(
           selected: !_yearly,
           title: 'Mensuel',
-          price: '${price(PlanPeriod.monthly, '2,99 €')} / mois',
+          price: '${planPrice(subs, PlanPeriod.monthly)} / mois',
           onTap: () => setState(() => _yearly = false),
         ),
         const SizedBox(height: 10),
         _Plan(
           selected: _yearly,
           title: 'Annuel',
-          price: '${price(PlanPeriod.yearly, '19,99 €')} / an',
+          price: '${planPrice(subs, PlanPeriod.yearly)} / an',
           note: 'Le plus avantageux',
           onTap: () => setState(() => _yearly = true),
         ),
@@ -128,7 +147,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
             onPressed: subscribe,
             child: busy
                 ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 3))
-                : Text(state.premium ? 'Vous êtes abonné' : 'Commencer l’essai gratuit de 7 jours'),
+                : Text(state.premium ? 'Vous êtes abonné' : 'S’abonner'),
           ),
         ),
         const SizedBox(height: 8),
@@ -145,11 +164,20 @@ class _PaywallScreenState extends State<PaywallScreen> {
         else
           // Mentions demandées par Apple pour un abonnement à renouvellement automatique.
           Text(
-            '7 jours gratuits, puis le prix choisi. Le paiement est débité sur votre compte Apple à la fin de l’essai. '
+            '7 jours gratuits pour un premier abonnement, puis le prix choisi, débité sur votre compte Apple. '
             'L’abonnement se renouvelle automatiquement sauf résiliation au moins 24 heures avant la fin de la période. '
             'Vous pouvez le gérer ou le résilier dans les réglages de votre compte App Store.',
             style: body(12.5, color: OupiColors.muted),
           ),
+        // Liens obligatoires pour un abonnement. L'écran est derrière le contrôle parental.
+        Wrap(
+          spacing: 4,
+          children: [
+            TextButton(onPressed: () => _open(termsOfUseUrl), child: const Text('Conditions d’utilisation')),
+            if (privacyPolicyUrl.isNotEmpty)
+              TextButton(onPressed: () => _open(privacyPolicyUrl), child: const Text('Politique de confidentialité')),
+          ],
+        ),
       ],
     );
 

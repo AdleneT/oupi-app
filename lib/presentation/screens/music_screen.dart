@@ -102,7 +102,11 @@ class _MusicScreenState extends State<MusicScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final songs = AppScope.of(context).catalog.episodes;
+    // Seules les chansons qui existent vraiment : pas de vignette « bientôt » qu'on ne peut pas toucher.
+    final songs = [
+      for (final e in AppScope.of(context).catalog.episodes)
+        if (e.songAudio != null && vignetteArts.containsKey(e.id)) e,
+    ];
     const back = 112.0;
     final notch = MediaQuery.paddingOf(context);
     return Scaffold(

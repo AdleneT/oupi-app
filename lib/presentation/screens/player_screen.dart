@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -362,7 +363,9 @@ class _MockScene extends StatelessWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(h * 0.08),
                       border: Border.all(color: Colors.white, width: h * 0.014),
-                      boxShadow: [BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 30, offset: const Offset(0, 10))],
+                      boxShadow: [
+                        BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 30, offset: const Offset(0, 10)),
+                      ],
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: mediaImage(cover, fit: BoxFit.cover),
@@ -390,19 +393,30 @@ class _MockScene extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     BreathingCharacter(asset: withLala ? oupiSideRight : oupiImage, height: h * 0.66),
-                    if (withLala) ...[SizedBox(width: h * 0.08), BreathingCharacter(asset: lalaSideLeft, height: h * 0.54)],
+                    if (withLala) ...[
+                      SizedBox(width: h * 0.08),
+                      BreathingCharacter(asset: lalaSideLeft, height: h * 0.54),
+                    ],
                   ],
                 ),
               ),
-            Positioned(
-              left: 20,
-              top: 16,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(99)),
-                child: Text('Maquette · $segment · $minutes:$seconds', style: body(14, weight: 800, color: Vivid.plum)),
+            // Repère de développement : jamais visible dans l'appli publiée.
+            if (kDebugMode)
+              Positioned(
+                left: 20,
+                top: 16,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Text(
+                    'Maquette · $segment · $minutes:$seconds',
+                    style: body(14, weight: 800, color: Vivid.plum),
+                  ),
+                ),
               ),
-            ),
             if (ritual)
               Positioned(
                 left: 40,
@@ -462,7 +476,11 @@ class _TouchLayer extends StatelessWidget {
                           borderRadius: BorderRadius.circular(28),
                           border: Border.all(color: Vivid.sunny, width: 5),
                           boxShadow: [
-                            BoxShadow(color: Vivid.plum.withValues(alpha: 0.3), blurRadius: 14, offset: const Offset(0, 6)),
+                            BoxShadow(
+                              color: Vivid.plum.withValues(alpha: 0.3),
+                              blurRadius: 14,
+                              offset: const Offset(0, 6),
+                            ),
                           ],
                         ),
                         child: Text(zone.symbol ?? '?', style: TextStyle(fontSize: zone.h * size.height * 0.5)),
