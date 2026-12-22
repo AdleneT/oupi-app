@@ -68,6 +68,10 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Oupi utilise l’appareil photo pour garder les créations de votre enfant dans sa galerie, uniquement sur ce téléphone.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Oupi ouvre votre photothèque pour ajouter les créations de votre enfant à sa galerie, uniquement sur ce téléphone.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

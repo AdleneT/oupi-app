@@ -1,13 +1,19 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../application/app_scope.dart';
+import '../../application/subscription_controller.dart';
+import '../../domain/entities/subscription.dart';
 import '../responsive.dart';
 import '../theme.dart';
 
 /// Abonnement, côté parent uniquement (on y arrive toujours après le contrôle parental).
 /// Décision du 4 nov. 2026 : abonnement dès le lancement, 2,99 €/mois ou 19,99 €/an, essai de 7 jours.
 ///
-/// Prototype : aucun paiement réel. Les achats intégrés natifs (`in_app_purchase`) restent à brancher.
+/// Sur iPhone et iPad, l'achat passe par l'App Store (StoreKit 2) et, si l'appli a un serveur, par sa
+/// vérification. Sans boutique (tests, autres plateformes), l'abonnement est simulé en debug seulement.
 class PaywallScreen extends StatefulWidget {
   const PaywallScreen({super.key});
 
@@ -15,13 +21,62 @@ class PaywallScreen extends StatefulWidget {
   State<PaywallScreen> createState() => _PaywallScreenState();
 }
 
+/// Message affiché au parent après une action sur l'abonnement.
+String subscriptionMessage(SubscriptionNotice notice) => switch (notice) {
+      SubscriptionNotice.purchased => 'Merci ! Tous les épisodes sont débloqués.',
+      SubscriptionNotice.restored => 'Abonnement retrouvé : tous les épisodes sont débloqués.',
+      SubscriptionNotice.nothingToRestore => 'Aucun abonnement en cours sur ce compte Apple.',
+      SubscriptionNotice.pending => 'Achat en attente d’approbation. Oupi se débloquera dès qu’il sera accepté.',
+      SubscriptionNotice.canceled => 'Achat annulé.',
+      SubscriptionNotice.failed => 'L’achat n’a pas abouti. Vous n’avez pas été débité. Réessayez plus tard.',
+      SubscriptionNotice.storeUnavailable => 'L’App Store ne répond pas. Vérifiez la connexion puis réessayez.',
+    };
+
 class _PaywallScreenState extends State<PaywallScreen> {
   bool _yearly = true;
+  StreamSubscription<SubscriptionNotice>? _notices;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _notices ??= AppScope.read(context).subscriptions?.notices.listen(_onNotice);
+  }
+
+  void _onNotice(SubscriptionNotice notice) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(subscriptionMessage(notice))));
+    if (notice == SubscriptionNotice.purchased || notice == SubscriptionNotice.restored) Navigator.of(context).maybePop();
+  }
+
+  @override
+  void dispose() {
+    _notices?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _simulate() async {
+    final state = AppScope.read(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    await state.setPremium(true);
+    messenger.showSnackBar(const SnackBar(content: Text('Abonnement simulé : tous les épisodes sont débloqués.')));
+    navigator.pop();
+  }
 
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
+    final subs = state.subscriptions;
     final l = context.layout;
+    final busy = subs?.busy ?? false;
+    String price(PlanPeriod period, String fallback) => subs?.product(period)?.displayPrice ?? fallback;
+    final VoidCallback? subscribe = state.premium || busy
+        ? null
+        : subs != null
+            ? () => subs.buy(_yearly ? PlanPeriod.yearly : PlanPeriod.monthly)
+            : kDebugMode
+                ? _simulate
+                : null;
 
     final benefits = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,14 +110,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
         _Plan(
           selected: !_yearly,
           title: 'Mensuel',
-          price: '2,99 € / mois',
+          price: '${price(PlanPeriod.monthly, '2,99 €')} / mois',
           onTap: () => setState(() => _yearly = false),
         ),
         const SizedBox(height: 10),
         _Plan(
           selected: _yearly,
           title: 'Annuel',
-          price: '19,99 € / an',
+          price: '${price(PlanPeriod.yearly, '19,99 €')} / an',
           note: 'Le plus avantageux',
           onTap: () => setState(() => _yearly = true),
         ),
@@ -70,22 +125,31 @@ class _PaywallScreenState extends State<PaywallScreen> {
         SizedBox(
           width: double.infinity,
           child: FilledButton(
-            onPressed: state.premium
-                ? null
-                : () async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    final navigator = Navigator.of(context);
-                    await state.setPremium(true);
-                    messenger.showSnackBar(
-                      const SnackBar(content: Text('Abonnement simulé : tous les épisodes sont débloqués.')),
-                    );
-                    navigator.pop();
-                  },
-            child: const Text('Commencer l’essai gratuit de 7 jours'),
+            onPressed: subscribe,
+            child: busy
+                ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 3))
+                : Text(state.premium ? 'Vous êtes abonné' : 'Commencer l’essai gratuit de 7 jours'),
           ),
         ),
         const SizedBox(height: 8),
-        Text('Prototype : aucun paiement réel n’est effectué.', style: body(13, weight: 700, color: OupiColors.muted)),
+        if (subs != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(onPressed: busy ? null : subs.restore, child: const Text('Restaurer un achat')),
+          ),
+        if (subs == null)
+          Text(
+            kDebugMode ? 'Debug : l’abonnement est simulé, aucun paiement.' : 'L’abonnement arrive bientôt sur cet appareil.',
+            style: body(13, weight: 700, color: OupiColors.muted),
+          )
+        else
+          // Mentions demandées par Apple pour un abonnement à renouvellement automatique.
+          Text(
+            '7 jours gratuits, puis le prix choisi. Le paiement est débité sur votre compte Apple à la fin de l’essai. '
+            'L’abonnement se renouvelle automatiquement sauf résiliation au moins 24 heures avant la fin de la période. '
+            'Vous pouvez le gérer ou le résilier dans les réglages de votre compte App Store.',
+            style: body(12.5, color: OupiColors.muted),
+          ),
       ],
     );
 

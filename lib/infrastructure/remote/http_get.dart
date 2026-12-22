@@ -31,3 +31,22 @@ HttpGet ioHttpGet({HttpClient? client, Duration timeout = const Duration(seconds
     return HttpReply(response.statusCode, utf8.decode(bytes), replyHeaders);
   };
 }
+
+/// Une requête POST avec un corps JSON.
+typedef HttpPost = Future<HttpReply> Function(Uri uri, Map<String, String> headers, String body);
+
+HttpPost ioHttpPost({HttpClient? client, Duration timeout = const Duration(seconds: 15), int maxBytes = 1 << 20}) {
+  final http = client ?? (HttpClient()..connectionTimeout = timeout);
+  return (uri, headers, body) async {
+    final request = await http.postUrl(uri).timeout(timeout);
+    headers.forEach(request.headers.set);
+    request.add(utf8.encode(body));
+    final response = await request.close().timeout(timeout);
+    final bytes = <int>[];
+    await for (final chunk in response.timeout(timeout)) {
+      bytes.addAll(chunk);
+      if (bytes.length > maxBytes) throw const HttpException('Réponse trop volumineuse');
+    }
+    return HttpReply(response.statusCode, utf8.decode(bytes));
+  };
+}
