@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Catalogue des épisodes servi par le serveur Oupi. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Oupi"
         android:name="${applicationName}"

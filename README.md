@@ -90,7 +90,13 @@ Les écrans parents (onboarding, espace parents) suivent la charte du dashboard 
 
 ## Données
 
-- `assets/data/catalog.json` : les 10 épisodes. Il sera aussi publié en ligne pour ajouter des épisodes sans mettre à jour l’appli.
+- `assets/data/catalog.json` : les 10 épisodes embarqués, utilisés quand l’appli n’a pas de serveur ou pas de réseau.
+- Catalogue en ligne : compilée avec `--dart-define=OUPI_API_URL=https://…`, l’appli lit `GET /v1/catalog` sur le serveur Oupi (`backend/`). Sans cette option, elle n’utilise que les épisodes embarqués et ne fait aucune requête réseau.
+  - Le dernier catalogue reçu est gardé sur l’appareil et s’affiche tout de suite au lancement ; le serveur est interrogé en arrière-plan (avec ETag) et les nouveautés apparaissent au lancement suivant.
+  - Au tout premier lancement, l’appli attend le serveur 4 secondes au plus, puis prend les épisodes embarqués.
+  - Un catalogue vide ou illisible ne remplace jamais celui qui marche. Les pauses tactiles reçues sont gardées pour jouer hors ligne.
+  - Les vidéos des épisodes abonnés ne sont pas dans le catalogue (route `/playback`, pas encore branchée) : l’appli joue leur maquette.
+  - En local : `flutter run --dart-define=OUPI_API_URL=http://localhost:3000` sur le simulateur iPhone, `http://10.0.2.2:3000` sur l’émulateur Android (http autorisé en debug seulement).
 - `assets/data/interactions/ep04.json` : pauses tactiles et zones à toucher de l’épisode 4.
 - Tout l’état reste sur l’appareil (`shared_preferences`) : aucun compte, aucun SDK de mesure ou de publicité.
 - Polices Fredoka et Nunito embarquées (licence SIL OFL, `assets/fonts/`) : aucune requête vers un serveur tiers.
@@ -100,5 +106,5 @@ Les écrans parents (onboarding, espace parents) suivent la charte du dashboard 
 1. Brancher une vraie vidéo d’épisode, dès que le pilote existe.
 2. Ajout des photos au mur des trésors (appareil photo, stockage local).
 3. Achats intégrés et restauration.
-4. Catalogue en ligne et téléchargement des épisodes pour le hors ligne.
+4. Vidéos des épisodes abonnés via `/playback`, et téléchargement des épisodes pour le hors ligne.
 5. Voix d’Oupi sur les écrans (« Oups ! Demande à papa ou maman », « Il fait dodo »).
