@@ -22,6 +22,9 @@ workflows:
         - app_store_credentials
       vars:
         BUNDLE_ID: fr.oupi.oupi
+        # Bouton « Abo premium test » dans les builds TestFlight : débloque la version payante sans payer.
+        # À passer à "false" avant le build envoyé à la validation Apple, sinon tout le monde l'aurait.
+        OUPI_TEST_PREMIUM: "true"
       flutter: "3.47.9"
       xcode: "26.6"
 
@@ -88,6 +91,7 @@ workflows:
           echo "Dernier build sur TestFlight : ${DERNIER:-aucun}. Build envoyé : $NUMERO"
           flutter build ipa --release \
             --build-number="$NUMERO" \
+            --dart-define=OUPI_TEST_PREMIUM="$OUPI_TEST_PREMIUM" \
             --export-options-plist="$HOME/export_options.plist"
 
     artifacts:

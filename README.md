@@ -96,7 +96,7 @@ Les écrans parents (onboarding, espace parents) suivent la charte du dashboard 
 - Hors iOS (et dans les tests), il n’y a pas de boutique : l’abonnement est simulé en debug seulement.
 - Les prix affichés sont ceux de l’App Store ; si la boutique ne répond pas, aucun prix n’est inventé et le bouton reste désactivé.
 - Liens obligatoires sous l’écran d’abonnement : conditions d’utilisation (contrat standard d’Apple) et politique de confidentialité, fixée à la compilation avec `--dart-define=OUPI_PRIVACY_URL=https://…` (obligatoire pour publier).
-- Bouton « Abo premium test » (espace parents, rubrique Abonnement, et écran d’abonnement) : débloque la version payante sans paiement. Il existe en debug, ou dans un build compilé avec `--dart-define=OUPI_TEST_PREMIUM=true` ; il est absent de l’appli publiée. Ne pas mettre cette option dans un build envoyé à la relecture Apple.
+- Bouton « Abo premium test » (espace parents, rubrique Abonnement, et écran d’abonnement) : débloque la version payante sans paiement. Il existe en debug, ou dans un build compilé avec `--dart-define=OUPI_TEST_PREMIUM=true` ; `codemagic.yaml` l’active pour TestFlight (`OUPI_TEST_PREMIUM: "true"`). Passer cette variable à `"false"` avant le build envoyé à la relecture Apple.
 - Pour tester un vrai achat : créer les deux abonnements dans App Store Connect, puis acheter avec un compte Sandbox sur un iPhone (build Xcode ou TestFlight).
 
 ## Données
