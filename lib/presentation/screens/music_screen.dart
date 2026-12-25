@@ -6,6 +6,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../domain/entities/episode.dart';
 import '../../application/app_scope.dart';
+import '../media.dart';
 import '../theme.dart';
 import '../widgets/candy.dart';
 import '../widgets/common.dart';
@@ -51,7 +52,7 @@ class _MusicScreenState extends State<MusicScreen> {
       return;
     }
     await _stop();
-    final player = VideoPlayerController.asset(audio);
+    final player = mediaPlayer(audio);
     setState(() {
       _player = player;
       _current = e.id;
@@ -101,7 +102,11 @@ class _MusicScreenState extends State<MusicScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final songs = AppScope.of(context).catalog.episodes;
+    // Seules les chansons qui existent vraiment : pas de vignette « bientôt » qu'on ne peut pas toucher.
+    final songs = [
+      for (final e in AppScope.of(context).catalog.episodes)
+        if (e.songAudio != null && vignetteArts.containsKey(e.id)) e,
+    ];
     const back = 112.0;
     final notch = MediaQuery.paddingOf(context);
     return Scaffold(

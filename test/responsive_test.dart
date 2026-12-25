@@ -18,14 +18,35 @@ import 'package:oupi/presentation/screens/sleep_screen.dart';
 import 'helpers.dart';
 
 /// Les tailles d'écran à couvrir : téléphones et tablettes, dans les deux sens, grand écran.
+/// Tailles en points logiques, dans les deux sens quand l'appareil tourne.
 const sizes = <String, Size>{
+  // Petits téléphones.
+  'petit Android en portrait': Size(360, 640),
+  'petit Android à l’horizontale': Size(640, 360),
+  'iPhone SE en portrait': Size(375, 667),
+  'iPhone SE à l’horizontale': Size(667, 375),
   'téléphone compact à l’horizontale': Size(640, 320),
-  'iPhone à l’horizontale': Size(844, 390),
+  // Téléphones courants et grands.
+  'iPhone 17 en portrait': Size(402, 874),
   'iPhone 17 à l’horizontale': Size(874, 402),
-  'iPhone en portrait (première image, écran partagé)': Size(402, 874),
-  'iPad à l’horizontale': Size(1194, 834),
-  'iPad en portrait': Size(834, 1194),
+  'iPhone 17 Pro Max en portrait': Size(440, 956),
+  'iPhone 17 Pro Max à l’horizontale': Size(956, 440),
+  'Android allongé 20:9 à l’horizontale': Size(915, 412),
+  'Android allongé 20:9 en portrait': Size(412, 915),
+  // Pliables.
+  'pliable fermé (écran extérieur)': Size(344, 882),
+  'pliable ouvert': Size(884, 1104),
+  // Tablettes.
+  'iPad mini en portrait': Size(744, 1133),
+  'iPad mini à l’horizontale': Size(1133, 744),
+  'iPad en portrait': Size(820, 1180),
+  'iPad à l’horizontale': Size(1180, 820),
+  'iPad en écran partagé (un tiers)': Size(375, 1024),
+  'iPad en écran partagé (moitié)': Size(678, 1024),
+  'iPad Pro 13" en portrait': Size(1032, 1376),
+  'iPad Pro 13" à l’horizontale': Size(1376, 1032),
   'tablette Android 10"': Size(1280, 800),
+  // Ordinateur et grand écran.
   'grand écran': Size(1920, 1080),
 };
 

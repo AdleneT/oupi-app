@@ -22,13 +22,13 @@ Le domaine ne dépend ni de Flutter ni du stockage. Les écrans ne parlent qu'à
 lib/
 ├── domain/                      Dart pur, testable sans Flutter
 │   ├── entities/                Episode, Catalog, ParentalSettings, ViewingHistory, Interactions
-│   ├── rules/                   ViewingRules (verrou > dodo > limite, réveil par le parent), ParentGateChallenge
+│   ├── rules/                   ViewingRules (verrou > dodo > limite, réveil par le parent), ParentGateChallenge, CatalogIntegrity
 │   ├── ports/                   CatalogRepository, SettingsRepository, HistoryRepository, Clock
 │   └── usecases/                BootstrapApp, StartEpisode, FinishEpisode, UpdateSettings, ResetApp, ScreenTimeReport
-├── application/                 AppState (façade ChangeNotifier pour les widgets), AppScope
+├── application/                 AppState (façade ChangeNotifier pour les widgets), AppScope, SerialQueue
 ├── infrastructure/              adaptateurs des ports
 │   ├── assets/                  AssetCatalogRepository + mapping JSON
-│   ├── persistence/             SharedPrefs{Settings,History}Repository (mêmes clés que le prototype)
+│   ├── persistence/             SharedPrefs{Settings,History}Repository (mêmes clés que le prototype), StorageSchema
 │   ├── memory/                  dépôts en mémoire pour les tests
 │   └── clock.dart               SystemClock, FakeClock
 ├── presentation/                écrans, widgets, thème, navigation, responsive.dart
@@ -37,9 +37,17 @@ lib/
 
 Règles de dépendance : `presentation → application → domain ← infrastructure`. Rien dans `domain/` n'importe `package:flutter`. Pour changer de stockage (fichier, base locale, nuage) ou de source de catalogue (en ligne), on écrit un nouvel adaptateur et on le branche dans `main.dart` : les écrans et les règles ne bougent pas.
 
+### Garanties du back-end
+
+- **Écritures en file.** Toutes les modifications d'état passent par `SerialQueue`, l'une après l'autre, à partir de l'état le plus récent. Un double appui ne contourne pas la limite du jour, et deux réglages changés coup sur coup se cumulent. L'état en mémoire ne change qu'après une écriture réussie.
+- **Invariants dans les entités.** `ParentalSettings` borne la limite (1 à 3) et l'heure du dodo (17 h à 21 h), même si le stockage est corrompu.
+- **Contenu vérifié.** `CatalogIntegrity` contrôle le catalogue (identifiants et numéros uniques, famille connue, durée plausible) et les pauses tactiles (au moins une bonne réponse, zones dans l'image, instant dans l'épisode). L'adaptateur écarte ce qui est invalide et le signale en debug, sans jamais empêcher l'appli de démarrer. Les interactions sont lues une seule fois.
+- **Stockage tolérant et versionné.** Une valeur du mauvais type ou un historique abîmé sont ignorés, le reste est gardé. `StorageSchema` pose un numéro de version au démarrage ; pour changer de format, on ajoute une étape de migration.
+- **Tests.** `test/backend_test.dart` couvre la concurrence, les invariants, l'intégrité du contenu, la tolérance des adaptateurs et la migration.
+
 ## Responsive
 
-Chaque écran se construit à partir de `Layout` (`lib/presentation/responsive.dart`) et d'un `LayoutBuilder` : tailles en proportion de la hauteur et de la largeur, jamais en pixels fixes.
+L'appli reste à l'horizontale, sur téléphone et tablette. Chaque écran se construit à partir de `Layout` (`lib/presentation/responsive.dart`) et d'un `LayoutBuilder` : tailles en proportion de la hauteur et de la largeur, jamais en pixels fixes.
 
 - `Layout.screenClass` (compact, medium, expanded) selon le côté le plus court, `isPortrait`, `isNarrow`.
 - `Layout.scale` met les tailles à l'échelle (1 sur un iPhone à l'horizontale, jusqu'à 1,5 sur grand écran) ; `textScale` agrandit doucement les textes sur tablette en respectant le réglage d'accessibilité.
@@ -58,8 +66,8 @@ Chaque écran se construit à partir de `Layout` (`lib/presentation/responsive.d
 | Lecteur | `lib/presentation/screens/player_screen.dart` | Plein écran, un badge pause discret, pas de barre de progression, pauses tactiles |
 | Écran de repos | `lib/presentation/screens/rest_screen.dart` | Parc de nuit, Oupi (et Lala) dorment sur un nuage, badge maison de nuit |
 | Musique | `lib/presentation/screens/music_screen.dart` | Juke-box pour les abonnés, cadenas en gratuit. Une vignette par chanson (carte blanche, personnage qui sort du cadre, titre, durée, badge lecture). « Les couleurs » (épisode 1) se joue d’un toucher ; les autres sont « Bientôt » |
-| Exercices | `lib/presentation/screens/exercises_screen.dart` | Place réservée, « Bientôt, des jeux avec Oupi ! » |
-| Galerie souvenirs | `lib/presentation/screens/gallery_screen.dart` | État vide pour l’instant |
+| Exercices | `lib/presentation/screens/exercises_screen.dart`, `lib/presentation/screens/games/` | Quatre mini-jeux liés aux épisodes gratuits (couleurs, formes, chiffres, émotions), 5 manches chacun, sans lecture ni score : une erreur fait juste réessayer, la fin est un « Bravo ! » calme. Logique pure dans `lib/domain/games/`. Gratuits, hors limite d’épisodes, fermés pendant le dodo |
+| Galerie souvenirs | `lib/presentation/screens/gallery_screen.dart` | Les photos des créations prises par le parent, en grands polaroïds ; un toucher les ouvre en grand. L’enfant ne peut ni ajouter ni supprimer |
 | Contrôle parental | `lib/presentation/screens/parent_gate_screen.dart` | « Écris en chiffres : quarante-sept » |
 | Espace parents | `lib/presentation/screens/parent_space_screen.dart` | Une couleur et un bandeau illustré par rubrique (temps d’écran, activités, mur des trésors, repères, pourquoi Oupi, abonnement, réglages) ; carte « Mode dodo » de nuit pour réveiller Oupi |
 | Il fait dodo | `lib/presentation/screens/sleep_screen.dart` | Parc de nuit, Oupi dort sur un nuage qui flotte ; on n’en sort qu’avec le code parent |
@@ -77,20 +85,36 @@ Les écrans parents (onboarding, espace parents) suivent la charte du dashboard 
 ## Ce qui est simulé
 
 - **Les épisodes :** aucune vidéo n’existe encore. Sans vidéo (`"video": null` dans le catalogue), le lecteur affiche une maquette minutée qui suit la structure du GDD. L’épisode 4 déclenche la vraie pause tactile de son fichier d’interactions (à 2:13). L’espace parents propose une lecture ×10 pour tester vite.
-- **L’abonnement :** l’écran est réel, le paiement non. « Commencer l’essai » simule l’abonnement. Les achats intégrés (`in_app_purchase`) restent à brancher.
 - **Les voix et chansons d’Oupi :** la voix est à venir. Première chanson : « Les couleurs » (Suno, fichier « Quelle est ta couleur », `assets/audio/`), jouée dans le juke-box et pendant la séquence Chanson de la maquette de l’épisode 1. La boucle vidéo de l’accueil existe (`assets/videos/home_bande.mp4`, 10 s, 2208 × 936) ; si l’appareil ne la lit pas, une scène animée dans l’appli prend le relais.
+
+## Abonnement (achats intégrés)
+
+- Sur iPhone et iPad, l’achat passe par l’App Store en StoreKit 2 (`in_app_purchase`) : `lib/infrastructure/store/storekit_app_store.dart`, piloté par `lib/application/subscription_controller.dart`. Abonnements attendus dans App Store Connect : `fr.oupi.oupi.abonnement.mensuel` et `fr.oupi.oupi.abonnement.annuel` (même liste que `APPLE_SUBSCRIPTION_PRODUCT_IDS` côté serveur), dans un même groupe, avec l’essai gratuit de 7 jours.
+- Chaque transaction est vérifiée par le serveur (`POST /v1/entitlements/apple`) quand l’appli en a un ; s’il est absent, injoignable ou la refuse, StoreKit fait foi (il ne remonte que des transactions signées par Apple) : un parent qui a payé n’est jamais bloqué. La transaction n’est terminée auprès d’Apple qu’après avoir été enregistrée.
+- Au lancement, les abonnements en cours sont redemandés à l’App Store sans mot de passe ; le dernier accès connu est gardé sur l’appareil et reste valable hors ligne jusqu’à sa date de fin.
+- L’achat n’est accessible que derrière le contrôle parental. « Restaurer un achat » est dans l’écran d’abonnement et dans l’espace parents.
+- Hors iOS (et dans les tests), il n’y a pas de boutique : l’abonnement est simulé en debug seulement.
+- Les prix affichés sont ceux de l’App Store ; si la boutique ne répond pas, aucun prix n’est inventé et le bouton reste désactivé.
+- Liens obligatoires sous l’écran d’abonnement : conditions d’utilisation (contrat standard d’Apple) et politique de confidentialité, fixée à la compilation avec `--dart-define=OUPI_PRIVACY_URL=https://…` (obligatoire pour publier).
+- Pour tester : créer les deux abonnements dans App Store Connect, puis acheter avec un compte Sandbox sur un iPhone (build Xcode ou TestFlight).
 
 ## Données
 
-- `assets/data/catalog.json` : les 10 épisodes. Il sera aussi publié en ligne pour ajouter des épisodes sans mettre à jour l’appli.
+- `assets/data/catalog.json` : les 10 épisodes embarqués, utilisés quand l’appli n’a pas de serveur ou pas de réseau.
+- Catalogue en ligne : compilée avec `--dart-define=OUPI_API_URL=https://…`, l’appli lit `GET /v1/catalog` sur le serveur Oupi (`backend/`). Sans cette option, elle n’utilise que les épisodes embarqués et ne fait aucune requête réseau.
+  - Le dernier catalogue reçu est gardé sur l’appareil et s’affiche tout de suite au lancement ; le serveur est interrogé en arrière-plan (avec ETag) et les nouveautés apparaissent au lancement suivant.
+  - Au tout premier lancement, l’appli attend le serveur 4 secondes au plus, puis prend les épisodes embarqués.
+  - Un catalogue vide ou illisible ne remplace jamais celui qui marche. Les pauses tactiles reçues sont gardées pour jouer hors ligne.
+  - Les vidéos des épisodes abonnés ne sont pas dans le catalogue (route `/playback`, pas encore branchée) : l’appli joue leur maquette.
+  - En local : `flutter run --dart-define=OUPI_API_URL=http://localhost:3000` sur le simulateur iPhone, `http://10.0.2.2:3000` sur l’émulateur Android (http autorisé en debug seulement).
 - `assets/data/interactions/ep04.json` : pauses tactiles et zones à toucher de l’épisode 4.
+- Photos du mur des trésors : prises ou choisies par le parent (`image_picker`, 1600 px, qualité 85), copiées dans `documents/souvenirs/` ; seuls les chemins relatifs sont gardés dans les préférences. Elles ne quittent jamais l’appareil et « Réinitialiser » les efface.
 - Tout l’état reste sur l’appareil (`shared_preferences`) : aucun compte, aucun SDK de mesure ou de publicité.
 - Polices Fredoka et Nunito embarquées (licence SIL OFL, `assets/fonts/`) : aucune requête vers un serveur tiers.
 
 ## Prochaines étapes
 
 1. Brancher une vraie vidéo d’épisode, dès que le pilote existe.
-2. Ajout des photos au mur des trésors (appareil photo, stockage local).
-3. Achats intégrés et restauration.
-4. Catalogue en ligne et téléchargement des épisodes pour le hors ligne.
-5. Voix d’Oupi sur les écrans (« Oups ! Demande à papa ou maman », « Il fait dodo »).
+2. Créer les abonnements dans App Store Connect et tester un achat Sandbox de bout en bout.
+3. Vidéos des épisodes abonnés via `/playback`, et téléchargement des épisodes pour le hors ligne.
+4. Voix d’Oupi sur les écrans (« Oups ! Demande à papa ou maman », « Il fait dodo »).

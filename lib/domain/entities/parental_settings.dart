@@ -3,21 +3,30 @@ class ParentalSettings {
   const ParentalSettings({
     this.onboardingDone = false,
     int dailyLimit = defaultDailyLimit,
-    this.sleepHour = defaultSleepHour,
+    int sleepHour = defaultSleepHour,
     this.premium = false,
     this.sound = true,
     this.fastPlayback = false,
     this.wakeUntil,
-  }) : dailyLimit = dailyLimit < minDailyLimit
+  })  : dailyLimit = dailyLimit < minDailyLimit
             ? minDailyLimit
             : dailyLimit > maxDailyLimit
                 ? maxDailyLimit
-                : dailyLimit;
+                : dailyLimit,
+        // Invariant : l'heure du dodo reste entre 17 h et 21 h, même si le stockage est corrompu.
+        // Sans ce garde-fou, une valeur comme 3 ferait dormir l'appli de 3 h à 7 h... puis toute la journée.
+        sleepHour = sleepHour < minSleepHour
+            ? minSleepHour
+            : sleepHour > maxSleepHour
+                ? maxSleepHour
+                : sleepHour;
 
   static const minDailyLimit = 1;
   static const maxDailyLimit = 3;
   static const defaultDailyLimit = 1;
   static const defaultSleepHour = 19;
+  static const minSleepHour = 17;
+  static const maxSleepHour = 21;
   static const sleepHourChoices = [17, 18, 19, 20, 21];
 
   /// Heure du réveil : l'appli dort entre l'heure du dodo et 7 h.

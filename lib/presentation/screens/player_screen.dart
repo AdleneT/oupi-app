@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +11,7 @@ import '../../domain/entities/episode.dart';
 import '../../domain/entities/interactions.dart';
 import '../navigation.dart';
 import '../../application/app_scope.dart';
+import '../media.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/premium.dart';
@@ -71,18 +73,19 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     _interactions = await AppScope.read(context).interactionsFor(widget.episode);
     if (!mounted) return;
     final source = widget.episode.video;
-    if (source != null) {
-      final controller = source.startsWith('http')
-          ? VideoPlayerController.networkUrl(Uri.parse(source))
-          : VideoPlayerController.asset(source);
+    final controller = source == null ? null : await _openVideo(source);
+    if (!mounted) {
+      await controller?.dispose();
+      return;
+    }
+    if (controller != null) {
       _video = controller;
-      await controller.initialize();
       controller.addListener(_onVideoTick);
       await controller.play();
     } else {
       final audio = widget.episode.songAudio;
       if (audio != null) {
-        final song = VideoPlayerController.asset(audio);
+        final song = mediaPlayer(audio);
         try {
           await song.initialize();
           if (!mounted) {
@@ -98,6 +101,19 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
       _ticker = createTicker(_onTick)..start();
     }
     if (mounted) setState(() => _loading = false);
+  }
+
+  /// La vidéo, ou `null` si elle ne se charge pas (réseau coupé, fichier absent) :
+  /// l'épisode se joue alors en maquette minutée au lieu de rester bloqué.
+  Future<VideoPlayerController?> _openVideo(String source) async {
+    final controller = mediaPlayer(source);
+    try {
+      await controller.initialize();
+      return controller;
+    } on Exception {
+      await controller.dispose();
+      return null;
+    }
   }
 
   void _onTick(Duration elapsed) {
@@ -347,10 +363,12 @@ class _MockScene extends StatelessWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(h * 0.08),
                       border: Border.all(color: Colors.white, width: h * 0.014),
-                      boxShadow: [BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 30, offset: const Offset(0, 10))],
+                      boxShadow: [
+                        BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 30, offset: const Offset(0, 10)),
+                      ],
                     ),
                     clipBehavior: Clip.antiAlias,
-                    child: Image.asset(cover, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+                    child: mediaImage(cover, fit: BoxFit.cover),
                   ),
                 ),
               )
@@ -375,19 +393,30 @@ class _MockScene extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     BreathingCharacter(asset: withLala ? oupiSideRight : oupiImage, height: h * 0.66),
-                    if (withLala) ...[SizedBox(width: h * 0.08), BreathingCharacter(asset: lalaSideLeft, height: h * 0.54)],
+                    if (withLala) ...[
+                      SizedBox(width: h * 0.08),
+                      BreathingCharacter(asset: lalaSideLeft, height: h * 0.54),
+                    ],
                   ],
                 ),
               ),
-            Positioned(
-              left: 20,
-              top: 16,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(99)),
-                child: Text('Maquette · $segment · $minutes:$seconds', style: body(14, weight: 800, color: Vivid.plum)),
+            // Repère de développement : jamais visible dans l'appli publiée.
+            if (kDebugMode)
+              Positioned(
+                left: 20,
+                top: 16,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Text(
+                    'Maquette · $segment · $minutes:$seconds',
+                    style: body(14, weight: 800, color: Vivid.plum),
+                  ),
+                ),
               ),
-            ),
             if (ritual)
               Positioned(
                 left: 40,
@@ -447,7 +476,11 @@ class _TouchLayer extends StatelessWidget {
                           borderRadius: BorderRadius.circular(28),
                           border: Border.all(color: Vivid.sunny, width: 5),
                           boxShadow: [
-                            BoxShadow(color: Vivid.plum.withValues(alpha: 0.3), blurRadius: 14, offset: const Offset(0, 6)),
+                            BoxShadow(
+                              color: Vivid.plum.withValues(alpha: 0.3),
+                              blurRadius: 14,
+                              offset: const Offset(0, 6),
+                            ),
                           ],
                         ),
                         child: Text(zone.symbol ?? '?', style: TextStyle(fontSize: zone.h * size.height * 0.5)),

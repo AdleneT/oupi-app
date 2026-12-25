@@ -1,14 +1,21 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/episode.dart';
 import '../../domain/entities/parental_settings.dart';
+import '../../domain/entities/subscription.dart';
 import '../navigation.dart';
 import '../../application/app_scope.dart';
 import '../../application/app_state.dart';
+import '../../application/gallery_state.dart';
+import '../../domain/entities/keepsake.dart';
+import '../../domain/ports/photo_repository.dart';
+import '../../application/subscription_controller.dart';
 import '../responsive.dart';
 import '../theme.dart';
+import '../widgets/keepsake_photo.dart';
 import '../widgets/parent_ui.dart';
 import 'paywall_screen.dart';
 
@@ -774,7 +781,7 @@ class _ActivityCardState extends State<_ActivityCard> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Fiche détaillée à venir : durée, matériel, 3 étapes illustrées et une question à poser.',
+                  'À faire ensemble après l’épisode, avec ce que vous avez à la maison.',
                   style: body(14.5, color: OupiColors.muted),
                 ),
               ),
@@ -827,62 +834,292 @@ class _ActivityCardState extends State<_ActivityCard> {
   }
 }
 
+/// Mur des trésors : le parent photographie les créations de son enfant (ou les choisit dans la
+/// photothèque) ; elles apparaissent dans la galerie souvenirs de l'enfant. Sans galerie branchée
+/// ([GalleryScope] absent), les boutons restent désactivés.
 class _Treasures extends StatelessWidget {
   const _Treasures();
 
   @override
   Widget build(BuildContext context) {
     final narrow = context.layout.isNarrow;
-    return ParentCard(
-      child: AdaptiveFlex(
-        column: narrow,
-        mainAxisSize: narrow ? MainAxisSize.min : MainAxisSize.max,
-        spacing: 22,
-        children: [
-          const SizedBox(width: 170, height: 132, child: _Polaroids()),
-          Flexible(
-            flex: narrow ? 0 : 1,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Photographiez les créations de votre enfant : elles apparaîtront dans sa galerie souvenirs.',
-                  style: body(16),
-                ),
-                const SizedBox(height: 10),
-                Row(
+    final gallery = GalleryScope.maybeOf(context);
+    final photos = gallery?.photos ?? const <Keepsake>[];
+    final canAdd = gallery?.canAdd ?? false;
+    return Column(
+      children: [
+        ParentCard(
+          child: AdaptiveFlex(
+            column: narrow,
+            mainAxisSize: narrow ? MainAxisSize.min : MainAxisSize.max,
+            spacing: 22,
+            children: [
+              const SizedBox(width: 170, height: 132, child: _Polaroids()),
+              Flexible(
+                flex: narrow ? 0 : 1,
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.only(top: 2),
-                      child: Icon(Icons.lock_outline_rounded, size: 18, color: OupiColors.sageInk),
+                    Text(
+                      'Photographiez les créations de votre enfant : elles apparaîtront dans sa galerie souvenirs.',
+                      style: body(16),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Les photos restent uniquement sur ce téléphone. Elles ne sont jamais envoyées sur un serveur.',
-                        style: body(14.5, color: OupiColors.muted),
+                    const SizedBox(height: 10),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.only(top: 2),
+                          child: Icon(Icons.lock_outline_rounded, size: 18, color: OupiColors.sageInk),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Les photos restent uniquement sur ce téléphone. Elles ne sont jamais envoyées sur un serveur.',
+                            style: body(14.5, color: OupiColors.muted),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        FilledButton.icon(
+                          onPressed: canAdd ? () => _add(context, gallery!, PhotoSource.camera) : null,
+                          icon: const Icon(Icons.photo_camera_outlined),
+                          label: const Text('Prendre une photo'),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: canAdd ? () => _add(context, gallery!, PhotoSource.library) : null,
+                          icon: const Icon(Icons.photo_library_outlined),
+                          label: const Text('Choisir dans la galerie'),
+                        ),
+                        if (gallery != null && gallery.busy)
+                          const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(strokeWidth: 2.5, color: OupiColors.apricot),
+                          ),
+                      ],
+                    ),
+                    if (gallery != null && gallery.isFull) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        'Le mur est plein (${Keepsake.maxCount} photos) : supprimez-en une pour en ajouter une autre.',
+                        style: body(14, color: OupiColors.apricotInk),
                       ),
-                    ),
+                    ],
                   ],
                 ),
-                const SizedBox(height: 14),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: null,
-                      icon: const Icon(Icons.photo_camera_outlined),
-                      label: const Text('Prendre une photo'),
-                    ),
-                    const SoftChip('Prochaine version', tone: Tone.eye),
-                  ],
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
+        ),
+        if (gallery != null)
+          ParentCard(
+            title: photos.isEmpty
+                ? 'Le mur des trésors'
+                : '${photos.length} ${photos.length > 1 ? 'photos' : 'photo'} dans la galerie',
+            icon: Icons.collections_outlined,
+            tone: Tone.eye,
+            child: photos.isEmpty
+                ? Text(
+                    'Aucune photo pour l’instant. La première apparaîtra ici, et dans la galerie de votre enfant.',
+                    style: body(15, color: OupiColors.muted),
+                  )
+                : Wrap(
+                    spacing: 14,
+                    runSpacing: 14,
+                    children: [
+                      for (final k in photos)
+                        _TreasureThumb(
+                          key: ValueKey(k.id),
+                          keepsake: k,
+                          path: gallery.pathOf(k),
+                          onDelete: () => _confirmDelete(context, gallery, k),
+                        ),
+                    ],
+                  ),
+          ),
+      ],
+    );
+  }
+
+  /// Choisit une image, demande un titre facultatif, puis la garde.
+  static Future<void> _add(BuildContext context, GalleryState gallery, PhotoSource source) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    void say(String text) => messenger?.showSnackBar(SnackBar(content: Text(text)));
+    final String? path;
+    try {
+      path = await gallery.pick(source);
+    } on PhotoUnavailableException {
+      say(source == PhotoSource.camera
+          ? 'Impossible d’ouvrir l’appareil photo. Autorisez-le pour Oupi dans les Réglages du téléphone.'
+          : 'Impossible d’ouvrir la photothèque. Autorisez-la pour Oupi dans les Réglages du téléphone.');
+      return;
+    } on GalleryFullException {
+      say('Le mur est plein : supprimez une photo pour en ajouter une autre.');
+      return;
+    }
+    if (path == null || !context.mounted) return;
+    final title = await showDialog<String>(context: context, builder: (_) => _TitleDialog(path: path!));
+    if (title == null) return;
+    try {
+      await gallery.keep(path, title: title);
+      say('Photo ajoutée à la galerie de votre enfant.');
+    } on GalleryFullException {
+      say('Le mur est plein : supprimez une photo pour en ajouter une autre.');
+    } catch (_) {
+      say('La photo n’a pas pu être enregistrée. Réessayez.');
+    }
+  }
+
+  static Future<void> _confirmDelete(BuildContext context, GalleryState gallery, Keepsake k) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Supprimer cette photo ?'),
+        content: Text(
+          '« ${keepsakeCaption(k)} » disparaîtra aussi de la galerie de votre enfant. On ne peut pas revenir en arrière.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Annuler')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: OupiColors.bad),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await gallery.remove(k.id);
+    } catch (_) {
+      messenger?.showSnackBar(const SnackBar(content: Text('La photo n’a pas pu être supprimée. Réessayez.')));
+    }
+  }
+}
+
+/// Après le choix d'une image : un aperçu et un titre facultatif. Renvoie le titre (vide : la date
+/// servira de légende), ou `null` si le parent annule.
+class _TitleDialog extends StatefulWidget {
+  const _TitleDialog({required this.path});
+  final String path;
+
+  @override
+  State<_TitleDialog> createState() => _TitleDialogState();
+}
+
+class _TitleDialogState extends State<_TitleDialog> {
+  final _title = TextEditingController();
+
+  @override
+  void dispose() {
+    _title.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Ajouter au mur des trésors'),
+        scrollable: true,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(width: 140, height: 140, child: KeepsakeImage(path: widget.path, decodeWidth: 140)),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _title,
+              autofocus: false,
+              maxLength: Keepsake.maxTitleLength,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => Navigator.of(context).pop(_title.text),
+              decoration: const InputDecoration(
+                labelText: 'Titre (facultatif)',
+                hintText: 'Par exemple « Maison de Lala »',
+                helperText: 'Sans titre, la date du jour sera écrite sous la photo.',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Annuler')),
+          FilledButton(onPressed: () => Navigator.of(context).pop(_title.text), child: const Text('Ajouter')),
+        ],
+      );
+}
+
+/// Miniature d'une photo du mur, avec sa légende et un bouton pour la supprimer.
+class _TreasureThumb extends StatelessWidget {
+  const _TreasureThumb({super.key, required this.keepsake, required this.path, required this.onDelete});
+  final Keepsake keepsake;
+  final String path;
+  final VoidCallback onDelete;
+
+  static const size = 118.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final caption = keepsakeCaption(keepsake);
+    return SizedBox(
+      width: size,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            children: [
+              Container(
+                width: size,
+                height: size,
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: OupiColors.line),
+                  boxShadow: parentShadow,
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Semantics(
+                    image: true,
+                    label: caption,
+                    child: KeepsakeImage(path: path, decodeWidth: size),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 2,
+                right: 2,
+                child: Material(
+                  color: Colors.white,
+                  shape: const CircleBorder(),
+                  elevation: 1,
+                  child: IconButton(
+                    tooltip: 'Supprimer « $caption »',
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.delete_outline_rounded, color: OupiColors.bad, size: 20),
+                    onPressed: onDelete,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: body(13.5, weight: 700)),
+          if (keepsake.title != null)
+            Text(frenchDate(keepsake.takenAt), maxLines: 1, overflow: TextOverflow.ellipsis, style: body(12.5, color: OupiColors.muted)),
         ],
       ),
     );
@@ -1065,34 +1302,42 @@ class _Subscription extends StatelessWidget {
       title: s.premium ? 'Abonnement actif' : 'Version gratuite',
       icon: s.premium ? Icons.verified_rounded : Icons.card_membership_rounded,
       tone: s.premium ? Tone.sage : Tone.apricot,
-      trailing: SoftChip(s.premium ? 'Simulé' : '5 épisodes', tone: s.premium ? Tone.sage : Tone.neutral),
+      trailing: SoftChip(
+        s.premium ? (s.subscriptions == null ? 'Simulé' : 'Actif') : '5 épisodes',
+        tone: s.premium ? Tone.sage : Tone.neutral,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             s.premium
-                ? 'Tous les épisodes, le juke-box et les fiches activités sont débloqués.'
+                ? 'Tous les épisodes, le juke-box et les fiches activités sont débloqués.${_renewal(s.subscriptions)}'
                 : 'Les 5 premiers épisodes sont gratuits. L’abonnement débloque les autres, le juke-box et les fiches.',
             style: body(15.5),
           ),
           const SizedBox(height: 14),
-          const IntrinsicHeight(
+          IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: _PriceTile(title: 'Mensuel', price: '2,99 €', unit: '/ mois'),
+                  child: _PriceTile(title: 'Mensuel', price: planPrice(s.subscriptions, PlanPeriod.monthly), unit: '/ mois'),
                 ),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: _PriceTile(title: 'Annuel', price: '19,99 €', unit: '/ an', note: 'Le plus avantageux'),
+                  child: _PriceTile(
+                    title: 'Annuel',
+                    price: planPrice(s.subscriptions, PlanPeriod.yearly),
+                    unit: '/ an',
+                    note: 'Le plus avantageux',
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 10),
           Text(
-            '7 jours d’essai gratuit. Le contrôle du temps d’écran reste gratuit, et il n’y a jamais de publicité.',
+            '7 jours gratuits pour un premier abonnement. Le contrôle du temps d’écran reste gratuit, et il n’y a jamais de publicité.',
             style: body(14, color: OupiColors.muted),
           ),
           const SizedBox(height: 16),
@@ -1104,19 +1349,33 @@ class _Subscription extends StatelessWidget {
                 onPressed: () => Navigator.of(context).push(gentleRoute(const PaywallScreen())),
                 child: Text(s.premium ? 'Voir l’abonnement' : 'S’abonner'),
               ),
-              OutlinedButton(
-                onPressed: () =>
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('La restauration arrivera avec les achats intégrés.'))),
-                child: const Text('Restaurer un achat'),
-              ),
-              if (s.premium) OutlinedButton(onPressed: () => s.setPremium(false), child: const Text('Annuler la simulation')),
+              if (s.subscriptions case final subs?)
+                OutlinedButton(
+                  onPressed: subs.busy
+                      ? null
+                      : () async {
+                          final messenger = ScaffoldMessenger.of(context);
+                          final notice = await subs.restore();
+                          if (notice != null) messenger.showSnackBar(SnackBar(content: Text(subscriptionMessage(notice))));
+                        },
+                  child: const Text('Restaurer un achat'),
+                ),
+              if (s.premium && s.subscriptions == null)
+                OutlinedButton(onPressed: () => s.setPremium(false), child: const Text('Annuler la simulation')),
             ],
           ),
         ],
       ),
     );
   }
+}
+
+/// « Accès jusqu'au 12 janvier » : la date de fin ou de renouvellement, quand l'App Store l'a donnée.
+String _renewal(SubscriptionController? subs) {
+  final end = subs?.status.expiresAt?.toLocal();
+  if (end == null) return '';
+  const months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  return ' Prochaine échéance : le ${end.day} ${months[end.month - 1]} ${end.year}.';
 }
 
 class _PriceTile extends StatelessWidget {
@@ -1372,15 +1631,18 @@ class _SettingsState extends State<_Settings> {
                 value: s.sound,
                 onChanged: s.setSound,
               ),
-              const Divider(height: 12, color: OupiColors.line),
-              SwitchRow(
-                icon: Icons.fast_forward_rounded,
-                tone: Tone.eye,
-                title: 'Lecture accélérée ×10',
-                subtitle: 'Test du prototype : un épisode maquette en 30 secondes.',
-                value: s.fastPlayback,
-                onChanged: s.setFastPlayback,
-              ),
+              // Outil de test : absent de l'appli publiée.
+              if (kDebugMode) ...[
+                const Divider(height: 12, color: OupiColors.line),
+                SwitchRow(
+                  icon: Icons.fast_forward_rounded,
+                  tone: Tone.eye,
+                  title: 'Lecture accélérée ×10',
+                  subtitle: 'Debug : un épisode en 30 secondes.',
+                  value: s.fastPlayback,
+                  onChanged: s.setFastPlayback,
+                ),
+              ],
             ],
           ),
         ),
@@ -1421,7 +1683,10 @@ class _SettingsState extends State<_Settings> {
                       style: FilledButton.styleFrom(backgroundColor: OupiColors.bad),
                       onPressed: () async {
                         final navigator = Navigator.of(context);
+                        final gallery = GalleryScope.read(context);
                         await s.resetAll();
+                        // Les photos du mur des trésors font partie de « tout » : elles restent sur l'appareil sinon.
+                        await gallery?.clear();
                         navigator.popUntil((route) => route.isFirst);
                       },
                       child: const Text('Oui, tout effacer'),

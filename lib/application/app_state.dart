@@ -15,6 +15,8 @@ import '../domain/usecases/reset_app.dart';
 import '../domain/usecases/screen_time_report.dart';
 import '../domain/usecases/start_episode.dart';
 import '../domain/usecases/update_settings.dart';
+import 'serial_queue.dart';
+import 'subscription_controller.dart';
 
 export '../domain/rules/viewing_rules.dart' show SleepReason, StartCheck;
 export '../domain/usecases/screen_time_report.dart' show DayReport;
@@ -32,12 +34,15 @@ class AppState extends ChangeNotifier {
     required SettingsRepository settingsRepository,
     required HistoryRepository historyRepository,
     ViewingRules rules = const ViewingRules(),
+    this.subscriptions,
   })  : _clock = clock,
         _rules = rules,
         _startEpisode = StartEpisode(history: historyRepository, clock: clock, rules: rules),
         _finishEpisode = FinishEpisode(history: historyRepository),
         _updateSettings = UpdateSettings(settings: settingsRepository),
-        _resetApp = ResetApp(settings: settingsRepository, history: historyRepository);
+        _resetApp = ResetApp(settings: settingsRepository, history: historyRepository) {
+    subscriptions?.addListener(notifyListeners);
+  }
 
   /// Charge tout puis construit l'état. C'est la racine de composition appelée par `main`.
   static Future<AppState> bootstrap({
@@ -45,6 +50,7 @@ class AppState extends ChangeNotifier {
     required SettingsRepository settings,
     required HistoryRepository history,
     required Clock clock,
+    SubscriptionController? subscriptions,
   }) async {
     final snapshot = await BootstrapApp(catalogs: catalogs, settings: settings, history: history)();
     return AppState(
@@ -55,10 +61,15 @@ class AppState extends ChangeNotifier {
       catalogs: catalogs,
       settingsRepository: settings,
       historyRepository: history,
+      subscriptions: subscriptions,
     );
   }
 
   final Catalog catalog;
+
+  /// Les vrais achats intégrés. `null` (tests, plateformes sans boutique) : l'abonnement est simulé
+  /// par le réglage `premium`.
+  final SubscriptionController? subscriptions;
   final Clock _clock;
   final CatalogRepository _catalogs;
   final ViewingRules _rules;
@@ -67,6 +78,7 @@ class AppState extends ChangeNotifier {
   final UpdateSettings _updateSettings;
   final ResetApp _resetApp;
   static const _report = ScreenTimeReport();
+  final _queue = SerialQueue();
 
   ParentalSettings _settings;
   ViewingHistory _history;
@@ -79,7 +91,13 @@ class AppState extends ChangeNotifier {
   bool get onboardingDone => _settings.onboardingDone;
   int get dailyLimit => _settings.dailyLimit;
   int get sleepHour => _settings.sleepHour;
-  bool get premium => _settings.premium;
+  bool get premium => subscriptions?.isActive ?? _settings.premium;
+
+  /// Les réglages tels que les règles doivent les voir : l'abonnement vient de la boutique quand elle existe.
+  ParentalSettings get _effective {
+    final sub = subscriptions;
+    return sub == null ? _settings : _settings.copyWith(premium: sub.isActive);
+  }
   bool get sound => _settings.sound;
   bool get fastPlayback => _settings.fastPlayback;
 
@@ -92,54 +110,66 @@ class AppState extends ChangeNotifier {
 
   /// Pourquoi Oupi dort, ou `null` s'il est réveillé. Tant qu'il dort, l'enfant n'a accès qu'à l'écran
   /// « Il fait dodo » : seul le code parent ouvre l'espace parents, d'où l'on peut le réveiller.
-  SleepReason? get sleepReason => _rules.sleepReason(_settings, _history, now);
+  SleepReason? get sleepReason => _rules.sleepReason(_effective, _history, now);
 
   int get startedToday => _history.startedOn(now);
-  int get episodesLeftToday => _rules.episodesLeft(_settings, _history, now);
-  bool get limitReached => _rules.limitReached(_settings, _history, now);
-  bool isLocked(Episode e) => _rules.isLocked(e, _settings);
+  int get episodesLeftToday => _rules.episodesLeft(_effective, _history, now);
+  bool get limitReached => _rules.limitReached(_effective, _history, now);
+  bool isLocked(Episode e) => _rules.isLocked(e, _effective);
   bool isWatched(Episode e) => _history.hasWatched(e.id);
 
   /// Ce qui se passerait si on lançait l'épisode maintenant, sans rien enregistrer.
-  StartCheck checkStart(Episode e) => _rules.checkStart(e, _settings, _history, now);
+  StartCheck checkStart(Episode e) => _rules.checkStart(e, _effective, _history, now);
 
   List<DayReport> lastDays(int days) => _report.lastDays(days, _history, catalog, now);
 
   Future<EpisodeInteractions> interactionsFor(Episode e) => _catalogs.loadInteractions(e);
 
   /// Applique les règles et, si l'épisode peut démarrer, compte le lancement.
-  Future<StartCheck> startEpisode(Episode e) async {
-    final outcome = await _startEpisode(e, _settings, _history);
-    if (outcome.check == StartCheck.ok) _setHistory(outcome.history);
-    return outcome.check;
-  }
+  /// Passe par la file : la vérification et l'enregistrement se font sur l'état le plus récent.
+  Future<StartCheck> startEpisode(Episode e) => _queue.run(() async {
+        final outcome = await _startEpisode(e, _effective, _history);
+        if (outcome.check == StartCheck.ok) _setHistory(outcome.history);
+        return outcome.check;
+      });
 
-  Future<void> finishEpisode(Episode e) async => _setHistory(await _finishEpisode(e, _history));
+  Future<void> finishEpisode(Episode e) => _queue.run(() async => _setHistory(await _finishEpisode(e, _history)));
 
   Future<void> completeOnboarding({required int dailyLimit, required int sleepHour}) =>
-      _save(_settings.copyWith(dailyLimit: dailyLimit, sleepHour: sleepHour, onboardingDone: true));
-  Future<void> setDailyLimit(int value) => _save(_settings.copyWith(dailyLimit: value));
-  Future<void> setSleepHour(int hour) => _save(_settings.copyWith(sleepHour: hour));
-  Future<void> setPremium(bool value) => _save(_settings.copyWith(premium: value));
-  Future<void> setSound(bool value) => _save(_settings.copyWith(sound: value));
-  Future<void> setFastPlayback(bool value) => _save(_settings.copyWith(fastPlayback: value));
+      _update((s) => s.copyWith(dailyLimit: dailyLimit, sleepHour: sleepHour, onboardingDone: true));
+  Future<void> setDailyLimit(int value) => _update((s) => s.copyWith(dailyLimit: value));
+  Future<void> setSleepHour(int hour) => _update((s) => s.copyWith(sleepHour: hour));
+  Future<void> setPremium(bool value) => _update((s) => s.copyWith(premium: value));
+  Future<void> setSound(bool value) => _update((s) => s.copyWith(sound: value));
+  Future<void> setFastPlayback(bool value) => _update((s) => s.copyWith(fastPlayback: value));
 
   /// Réveille Oupi pour [duration], depuis l'espace parents.
-  Future<void> wakeUp(Duration duration) => _save(_settings.withWakeUntil(now.add(duration)));
+  Future<void> wakeUp(Duration duration) => _update((s) => s.withWakeUntil(now.add(duration)));
 
   /// Annule le réveil : Oupi suit de nouveau l'heure du dodo et la limite du jour.
-  Future<void> sendBackToSleep() => _save(_settings.withWakeUntil(null));
+  Future<void> sendBackToSleep() => _update((s) => s.withWakeUntil(null));
 
-  Future<void> resetAll() async {
-    final (s, h) = await _resetApp();
-    _settings = s;
-    _history = h;
-    notifyListeners();
-  }
+  Future<void> resetAll() => _queue.run(() async {
+        final (s, h) = await _resetApp();
+        _settings = s;
+        _history = h;
+        notifyListeners();
+      });
 
-  Future<void> _save(ParentalSettings next) async {
-    _settings = await _updateSettings(next);
-    notifyListeners();
+  /// Le changement est calculé à partir des réglages au moment où il s'exécute, pas au moment de l'appel :
+  /// deux réglages changés coup sur coup se cumulent au lieu de s'écraser.
+  /// L'état n'est modifié qu'une fois l'écriture réussie.
+  Future<void> _update(ParentalSettings Function(ParentalSettings current) change) => _queue.run(() async {
+        final next = change(_settings);
+        if (next == _settings) return;
+        _settings = await _updateSettings(next);
+        notifyListeners();
+      });
+
+  @override
+  void dispose() {
+    subscriptions?.removeListener(notifyListeners);
+    super.dispose();
   }
 
   void _setHistory(ViewingHistory next) {

@@ -26,8 +26,8 @@ class Layout {
   ScreenClass get screenClass => shortestSide < 600
       ? ScreenClass.compact
       : shortestSide < 900
-          ? ScreenClass.medium
-          : ScreenClass.expanded;
+      ? ScreenClass.medium
+      : ScreenClass.expanded;
 
   bool get isCompact => screenClass == ScreenClass.compact;
   bool get isExpanded => screenClass == ScreenClass.expanded;
@@ -49,10 +49,10 @@ class Layout {
 
   /// Marge extérieure des écrans.
   double get gutter => switch (screenClass) {
-        ScreenClass.compact => 16,
-        ScreenClass.medium => 24,
-        ScreenClass.expanded => 32,
-      };
+    ScreenClass.compact => 16,
+    ScreenClass.medium => 24,
+    ScreenClass.expanded => 32,
+  };
 
   /// Largeur maximale d'une colonne de lecture (textes des parents).
   double get readingWidth => math.min(width - 2 * gutter, 760);
@@ -104,14 +104,47 @@ class AdaptiveFlex extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Flex(
-        direction: column ? Axis.vertical : Axis.horizontal,
-        spacing: spacing,
-        crossAxisAlignment: crossAxisAlignment,
-        mainAxisAlignment: mainAxisAlignment,
-        mainAxisSize: mainAxisSize,
-        children: children,
-      );
+    direction: column ? Axis.vertical : Axis.horizontal,
+    spacing: spacing,
+    crossAxisAlignment: crossAxisAlignment,
+    mainAxisAlignment: mainAxisAlignment,
+    mainAxisSize: mainAxisSize,
+    children: children,
+  );
 }
+
+/// Contenu qui défile si l'écran est trop petit, et qui se centre (verticalement et horizontalement)
+/// avec une largeur bornée quand l'écran est grand : pas de bloc tassé en haut à gauche d'une tablette.
+class CenteredScroll extends StatelessWidget {
+  const CenteredScroll({super.key, required this.child, this.maxWidth = 900, this.padding = EdgeInsets.zero});
+  final Widget child;
+  final double maxWidth;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) => SingleChildScrollView(
+      padding: padding,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: (c.maxHeight - padding.vertical).clamp(0, double.infinity)),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: child,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Grille dont le nombre de colonnes dépend de la largeur : 2 sur téléphone, 3 sur iPad mini, 4 sur grand iPad.
+SliverGridDelegate adaptiveGrid(Layout l, {double childAspectRatio = 0.82}) => SliverGridDelegateWithMaxCrossAxisExtent(
+  maxCrossAxisExtent: 300,
+  childAspectRatio: childAspectRatio,
+  mainAxisSpacing: l.sp(16),
+  crossAxisSpacing: l.sp(16),
+);
 
 /// Centre un contenu de lecture et borne sa largeur sur les grands écrans.
 class ReadingColumn extends StatelessWidget {
@@ -120,6 +153,11 @@ class ReadingColumn extends StatelessWidget {
   final double maxWidth;
 
   @override
-  Widget build(BuildContext context) =>
-      Align(alignment: Alignment.topCenter, child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child));
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: child,
+    ),
+  );
 }

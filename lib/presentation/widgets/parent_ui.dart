@@ -356,9 +356,11 @@ class _Pill extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (selected) ...[Icon(Icons.check_rounded, size: 18, color: ink), const SizedBox(width: 6)],
-                Text(
-                  text,
-                  style: body(16, weight: selected ? 800 : 700, color: ink),
+                Flexible(
+                  child: Text(
+                    text,
+                    style: body(16, weight: selected ? 800 : 700, color: ink),
+                  ),
                 ),
                 if (recommended) ...[
                   const SizedBox(width: 8),
