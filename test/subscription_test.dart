@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oupi/application/app_state.dart';
 import 'package:oupi/application/subscription_controller.dart';
@@ -9,6 +10,7 @@ import 'package:oupi/domain/ports/app_store.dart';
 import 'package:oupi/infrastructure/clock.dart';
 import 'package:oupi/infrastructure/remote/http_get.dart';
 import 'package:oupi/infrastructure/store/entitlement_verifiers.dart';
+import 'package:oupi/presentation/screens/paywall_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers.dart';
@@ -274,6 +276,46 @@ void main() {
     expect(state.premium, isTrue);
     expect(state.isLocked(premiumEpisode), isFalse);
     expect(notified, greaterThan(0));
+  });
+
+  group('Abo premium test', () {
+    AppState build(SubscriptionController c, TestHarness h, {required bool allowed}) => AppState(
+          catalog: h.state.catalog,
+          settings: h.state.settings,
+          history: h.state.history,
+          clock: clock,
+          catalogs: h.catalogRepo,
+          settingsRepository: h.settingsRepo,
+          historyRepository: h.historyRepo,
+          subscriptions: c,
+          testPremiumAllowed: allowed,
+        );
+
+    testWidgets('le bouton débloque puis reverrouille les épisodes, sans achat', (tester) async {
+      final state = build(controller(), TestHarness(at: _now), allowed: true);
+      final episode = state.catalog.episodes.firstWhere((e) => e.premium);
+      await pumpScreen(tester, const PaywallScreen(), state: state, size: const Size(1024, 768));
+
+      await tester.tap(find.text('Abo premium test'));
+      await tester.pump();
+      expect(state.premium, isTrue);
+      expect(state.isLocked(episode), isFalse);
+
+      await tester.tap(find.text('Arrêter l’abo test'));
+      await tester.pump();
+      expect(state.premium, isFalse);
+      expect(state.isLocked(episode), isTrue);
+      expect(store.bought, isEmpty);
+    });
+
+    testWidgets('dans l’appli publiée, pas de bouton et un ancien abo test ne débloque rien', (tester) async {
+      final state = build(controller(), TestHarness(at: _now), allowed: false);
+      await state.setPremium(true);
+      await pumpScreen(tester, const PaywallScreen(), state: state, size: const Size(1024, 768));
+      expect(find.text('Abo premium test'), findsNothing);
+      expect(find.text('Arrêter l’abo test'), findsNothing);
+      expect(state.premium, isFalse);
+    });
   });
 
   group('adaptateurs', () {

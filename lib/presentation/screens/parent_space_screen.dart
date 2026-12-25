@@ -1303,7 +1303,7 @@ class _Subscription extends StatelessWidget {
       icon: s.premium ? Icons.verified_rounded : Icons.card_membership_rounded,
       tone: s.premium ? Tone.sage : Tone.apricot,
       trailing: SoftChip(
-        s.premium ? (s.subscriptions == null ? 'Simulé' : 'Actif') : '5 épisodes',
+        s.testPremium ? 'Test' : (s.premium ? (s.subscriptions == null ? 'Simulé' : 'Actif') : '5 épisodes'),
         tone: s.premium ? Tone.sage : Tone.neutral,
       ),
       child: Column(
@@ -1360,7 +1360,8 @@ class _Subscription extends StatelessWidget {
                         },
                   child: const Text('Restaurer un achat'),
                 ),
-              if (s.premium && s.subscriptions == null)
+              if (s.testPremiumAllowed && (s.testPremium || !s.premium)) const TestPremiumButton(),
+              if (s.premium && s.subscriptions == null && !s.testPremiumAllowed)
                 OutlinedButton(onPressed: () => s.setPremium(false), child: const Text('Annuler la simulation')),
             ],
           ),

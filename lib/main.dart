@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,6 +25,10 @@ import 'infrastructure/store/storekit_app_store.dart';
 /// `flutter run --dart-define=OUPI_API_URL=https://api.exemple.fr`.
 /// Vide (par défaut) : l'appli n'utilise que ses épisodes embarqués et ne fait aucune requête réseau.
 const apiUrl = String.fromEnvironment('OUPI_API_URL');
+
+/// Bouton « Abo premium test » : présent en debug, ou dans un build de test compilé avec
+/// `--dart-define=OUPI_TEST_PREMIUM=true`. Ne jamais l'activer pour un build envoyé à la relecture Apple.
+const testPremiumAllowed = kDebugMode || bool.fromEnvironment('OUPI_TEST_PREMIUM');
 
 /// Racine de composition : c'est le seul endroit qui branche les adaptateurs sur les ports.
 Future<void> main() async {
@@ -57,6 +62,7 @@ Future<void> main() async {
     history: SharedPrefsHistoryRepository(prefs),
     clock: clock,
     subscriptions: subscriptions,
+    testPremiumAllowed: testPremiumAllowed,
   );
   // Galerie souvenirs : les photos restent dans le dossier de l'appli, sur l'appareil.
   final gallery = GalleryState(repository: await FilePhotoRepository.open(prefs), picker: ImagePickerPhotoPicker());

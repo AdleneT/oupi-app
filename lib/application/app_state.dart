@@ -35,6 +35,7 @@ class AppState extends ChangeNotifier {
     required HistoryRepository historyRepository,
     ViewingRules rules = const ViewingRules(),
     this.subscriptions,
+    this.testPremiumAllowed = false,
   })  : _clock = clock,
         _rules = rules,
         _startEpisode = StartEpisode(history: historyRepository, clock: clock, rules: rules),
@@ -51,6 +52,7 @@ class AppState extends ChangeNotifier {
     required HistoryRepository history,
     required Clock clock,
     SubscriptionController? subscriptions,
+    bool testPremiumAllowed = false,
   }) async {
     final snapshot = await BootstrapApp(catalogs: catalogs, settings: settings, history: history)();
     return AppState(
@@ -62,6 +64,7 @@ class AppState extends ChangeNotifier {
       settingsRepository: settings,
       historyRepository: history,
       subscriptions: subscriptions,
+      testPremiumAllowed: testPremiumAllowed,
     );
   }
 
@@ -70,6 +73,10 @@ class AppState extends ChangeNotifier {
   /// Les vrais achats intégrés. `null` (tests, plateformes sans boutique) : l'abonnement est simulé
   /// par le réglage `premium`.
   final SubscriptionController? subscriptions;
+
+  /// Builds de test seulement : le bouton « Abo premium test » débloque la version payante sans achat.
+  /// Toujours faux dans l'appli publiée, où le réglage `premium` est alors ignoré.
+  final bool testPremiumAllowed;
   final Clock _clock;
   final CatalogRepository _catalogs;
   final ViewingRules _rules;
@@ -91,13 +98,13 @@ class AppState extends ChangeNotifier {
   bool get onboardingDone => _settings.onboardingDone;
   int get dailyLimit => _settings.dailyLimit;
   int get sleepHour => _settings.sleepHour;
-  bool get premium => subscriptions?.isActive ?? _settings.premium;
+  bool get premium => (subscriptions?.isActive ?? _settings.premium) || testPremium;
+
+  /// L'accès abonné vient du bouton de test, pas d'un achat.
+  bool get testPremium => testPremiumAllowed && _settings.premium && !(subscriptions?.isActive ?? false);
 
   /// Les réglages tels que les règles doivent les voir : l'abonnement vient de la boutique quand elle existe.
-  ParentalSettings get _effective {
-    final sub = subscriptions;
-    return sub == null ? _settings : _settings.copyWith(premium: sub.isActive);
-  }
+  ParentalSettings get _effective => _settings.copyWith(premium: premium);
   bool get sound => _settings.sound;
   bool get fastPlayback => _settings.fastPlayback;
 

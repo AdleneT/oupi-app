@@ -150,6 +150,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 : Text(state.premium ? 'Vous êtes abonné' : 'S’abonner'),
           ),
         ),
+        if (state.testPremiumAllowed && (state.testPremium || !state.premium)) ...[
+          const SizedBox(height: 10),
+          const SizedBox(width: double.infinity, child: TestPremiumButton()),
+        ],
         const SizedBox(height: 8),
         if (subs != null)
           Align(
@@ -217,6 +221,30 @@ class _PaywallScreenState extends State<PaywallScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// « Abo premium test » : active ou coupe la version payante sans achat, dans les builds de test seulement.
+class TestPremiumButton extends StatelessWidget {
+  const TestPremiumButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final active = state.testPremium;
+    return OutlinedButton.icon(
+      onPressed: () async {
+        final messenger = ScaffoldMessenger.of(context);
+        await state.setPremium(!active);
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(active ? 'Abo test arrêté : retour à la version gratuite.' : 'Abo test activé : tout est débloqué, sans paiement.'),
+          ),
+        );
+      },
+      icon: const Icon(Icons.science_rounded),
+      label: Text(active ? 'Arrêter l’abo test' : 'Abo premium test'),
     );
   }
 }
