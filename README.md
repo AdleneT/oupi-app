@@ -108,7 +108,7 @@ Les écrans parents (onboarding, espace parents) suivent la charte du dashboard 
   - Un catalogue vide ou illisible ne remplace jamais celui qui marche. Les pauses tactiles reçues sont gardées pour jouer hors ligne.
   - Les vidéos des épisodes abonnés ne sont pas dans le catalogue (route `/playback`, pas encore branchée) : l’appli joue leur maquette.
   - En local : `flutter run --dart-define=OUPI_API_URL=http://localhost:3000` sur le simulateur iPhone, `http://10.0.2.2:3000` sur l’émulateur Android (http autorisé en debug seulement).
-- `assets/data/interactions/ep04.json` : pauses tactiles et zones à toucher de l’épisode 4.
+- `assets/data/interactions/ep04.json` : pauses tactiles et zones à toucher de l’épisode 4 ; `ep11.json` : celles de l’épisode de Noël (choix de la fête à 1:21, étoile à 1:53).
 - Photos du mur des trésors : prises ou choisies par le parent (`image_picker`, 1600 px, qualité 85), copiées dans `documents/souvenirs/` ; seuls les chemins relatifs sont gardés dans les préférences. Elles ne quittent jamais l’appareil et « Réinitialiser » les efface.
 - Tout l’état reste sur l’appareil (`shared_preferences`) : aucun compte, aucun SDK de mesure ou de publicité.
 - Polices Fredoka et Nunito embarquées (licence SIL OFL, `assets/fonts/`) : aucune requête vers un serveur tiers.
