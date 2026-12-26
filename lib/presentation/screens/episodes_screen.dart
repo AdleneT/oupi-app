@@ -94,10 +94,10 @@ class _EpisodeCard extends StatelessWidget {
   final bool watched;
   final bool locked;
 
-  /// Qui sort de la carte : Lala dans ses épisodes, Oupi ailleurs, les deux face à face dans l'épisode 4.
+  /// Qui sort de la carte : Lala dans ses épisodes, Oupi ailleurs, les deux face à face dans les épisodes 4 et 11.
   List<(String, Alignment)> get _cast {
     final n = episode.number;
-    if (n == 4) return const [(oupiSideRight, Alignment.bottomLeft), (lalaSideLeft, Alignment.bottomRight)];
+    if (n == 4 || n == 11) return const [(oupiSideRight, Alignment.bottomLeft), (lalaSideLeft, Alignment.bottomRight)];
     if (n == 2 || n == 8) return const [(lalaSideLeft, Alignment.bottomRight)];
     return const [(oupiSideLeft, Alignment.bottomRight)];
   }

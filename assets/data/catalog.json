@@ -82,6 +82,13 @@
       "pitch": "Jeu « Jacques a dit » avec Oupi.",
       "activity": { "title": "Tracer le contour de sa main et la décorer" },
       "song": null, "access": "premium", "durationSeconds": 300, "video": null, "interactions": null
+    },
+    {
+      "id": "ep11", "number": 11, "family": "emotions", "theme": "Noël", "title": "La Pousse Magique de Noël",
+      "notion": "La chaleur, la joie et la sagesse",
+      "pitch": "Le vent a soufflé la magie de Noël. Oupi, Lala, Totu et Papi Ibou cherchent trois étincelles pour rallumer les pousses et le parc.",
+      "activity": { "title": "Fabriquer une étoile de Noël en papier et l'accrocher ensemble" },
+      "song": null, "access": "free", "durationSeconds": 146, "video": "assets/videos/ep11_pousse_magique_noel.mp4", "interactions": null
     }
   ]
 }

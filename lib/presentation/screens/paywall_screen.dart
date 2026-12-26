@@ -101,7 +101,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final line in const [
-          'Les 10 épisodes, puis les nouveaux dès leur sortie',
+          'Les 11 épisodes, puis les nouveaux dès leur sortie',
           'Toutes les chansons dans le juke-box, à tout moment',
           'Toutes les fiches activités à faire ensemble',
         ])

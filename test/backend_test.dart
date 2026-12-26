@@ -212,7 +212,7 @@ void main() {
       final reports = <String>[];
       final repo = AssetCatalogRepository(bundle, report: reports.add);
       final catalog = await repo.loadCatalog();
-      expect(catalog.episodes, hasLength(10));
+      expect(catalog.episodes, hasLength(11));
       final pauses = (await repo.loadInteractions(catalog.byId('ep04')!)).touchPauses;
       expect(pauses.single.id, 'choix-cadeau');
       expect(reports, isEmpty);

@@ -50,14 +50,21 @@ void main() {
   });
 
   group('Catalogue', () {
-    test('10 épisodes, 5 gratuits et 5 abonnés, l’épisode 4 a ses interactions', () {
+    test('11 épisodes, 6 gratuits et 5 abonnés, l’épisode 4 a ses interactions', () {
       final c = testCatalog();
-      expect(c.episodes, hasLength(10));
-      expect(c.episodes.where((e) => !e.premium), hasLength(5));
+      expect(c.episodes, hasLength(11));
+      expect(c.episodes.where((e) => !e.premium), hasLength(6));
       final ep4 = c.byId('ep04')!;
       expect(ep4.title, 'Un cadeau pour Lala');
       expect(ep4.activity.isDetailed, isTrue);
       expect(ep4.interactionsAsset, 'assets/data/interactions/ep04.json');
+    });
+
+    test('l’épisode de Noël est gratuit et sa vidéo est embarquée', () {
+      final ep11 = testCatalog().byId('ep11')!;
+      expect(ep11.title, 'La Pousse Magique de Noël');
+      expect(ep11.premium, isFalse);
+      expect(File(ep11.video!).existsSync(), isTrue);
     });
 
     test('la chanson des couleurs est embarquée avec sa miniature', () {

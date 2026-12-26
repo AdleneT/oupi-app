@@ -81,6 +81,8 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     if (controller != null) {
       _video = controller;
       controller.addListener(_onVideoTick);
+      await controller.setVolume(AppScope.read(context).sound ? 1 : 0);
+      if (!mounted) return;
       await controller.play();
     } else {
       final audio = widget.episode.songAudio;

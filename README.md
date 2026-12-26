@@ -84,7 +84,7 @@ Les écrans parents (onboarding, espace parents) suivent la charte du dashboard 
 
 ## Ce qui est simulé
 
-- **Les épisodes :** aucune vidéo n’existe encore. Sans vidéo (`"video": null` dans le catalogue), le lecteur affiche une maquette minutée qui suit la structure du GDD. L’épisode 4 déclenche la vraie pause tactile de son fichier d’interactions (à 2:13). L’espace parents propose une lecture ×10 pour tester vite.
+- **Les épisodes :** seul l’épisode 11, « La Pousse Magique de Noël », a sa vidéo (`assets/videos/ep11_pousse_magique_noel.mp4`, 2 min 26, 1080p, 46 Mo, embarquée dans l’appli). Sans vidéo (`"video": null` dans le catalogue), le lecteur affiche une maquette minutée qui suit la structure du GDD. L’épisode 4 déclenche la vraie pause tactile de son fichier d’interactions (à 2:13). L’espace parents propose une lecture ×10 pour tester vite.
 - **Les voix et chansons d’Oupi :** la voix est à venir. Première chanson : « Les couleurs » (Suno, fichier « Quelle est ta couleur », `assets/audio/`), jouée dans le juke-box et pendant la séquence Chanson de la maquette de l’épisode 1. La boucle vidéo de l’accueil existe (`assets/videos/home_bande.mp4`, 10 s, 2208 × 936) ; si l’appareil ne la lit pas, une scène animée dans l’appli prend le relais.
 
 ## Abonnement (achats intégrés)
@@ -101,7 +101,7 @@ Les écrans parents (onboarding, espace parents) suivent la charte du dashboard 
 
 ## Données
 
-- `assets/data/catalog.json` : les 10 épisodes embarqués, utilisés quand l’appli n’a pas de serveur ou pas de réseau.
+- `assets/data/catalog.json` : les 11 épisodes embarqués, utilisés quand l’appli n’a pas de serveur ou pas de réseau.
 - Catalogue en ligne : compilée avec `--dart-define=OUPI_API_URL=https://…`, l’appli lit `GET /v1/catalog` sur le serveur Oupi (`backend/`). Sans cette option, elle n’utilise que les épisodes embarqués et ne fait aucune requête réseau.
   - Le dernier catalogue reçu est gardé sur l’appareil et s’affiche tout de suite au lancement ; le serveur est interrogé en arrière-plan (avec ETag) et les nouveautés apparaissent au lancement suivant.
   - Au tout premier lancement, l’appli attend le serveur 4 secondes au plus, puis prend les épisodes embarqués.
@@ -115,7 +115,7 @@ Les écrans parents (onboarding, espace parents) suivent la charte du dashboard 
 
 ## Prochaines étapes
 
-1. Brancher une vraie vidéo d’épisode, dès que le pilote existe.
+1. Produire les vidéos des 10 autres épisodes.
 2. Créer les abonnements dans App Store Connect et tester un achat Sandbox de bout en bout.
 3. Vidéos des épisodes abonnés via `/playback`, et téléchargement des épisodes pour le hors ligne.
 4. Voix d’Oupi sur les écrans (« Oups ! Demande à papa ou maman », « Il fait dodo »).

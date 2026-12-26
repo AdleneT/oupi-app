@@ -1303,7 +1303,7 @@ class _Subscription extends StatelessWidget {
       icon: s.premium ? Icons.verified_rounded : Icons.card_membership_rounded,
       tone: s.premium ? Tone.sage : Tone.apricot,
       trailing: SoftChip(
-        s.testPremium ? 'Test' : (s.premium ? (s.subscriptions == null ? 'Simulé' : 'Actif') : '5 épisodes'),
+        s.testPremium ? 'Test' : (s.premium ? (s.subscriptions == null ? 'Simulé' : 'Actif') : '6 épisodes'),
         tone: s.premium ? Tone.sage : Tone.neutral,
       ),
       child: Column(
@@ -1312,7 +1312,7 @@ class _Subscription extends StatelessWidget {
           Text(
             s.premium
                 ? 'Tous les épisodes, le juke-box et les fiches activités sont débloqués.${_renewal(s.subscriptions)}'
-                : 'Les 5 premiers épisodes sont gratuits. L’abonnement débloque les autres, le juke-box et les fiches.',
+                : '6 épisodes sont gratuits. L’abonnement débloque les autres, le juke-box et les fiches.',
             style: body(15.5),
           ),
           const SizedBox(height: 14),
